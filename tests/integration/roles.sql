@@ -1,0 +1,13 @@
+-- Synthetic credentials confined to the disposable test network.
+CREATE ROLE statusrook_owner LOGIN PASSWORD 'fixture-only';
+CREATE ROLE statusrook_app LOGIN PASSWORD 'fixture-only';
+CREATE ROLE statusrook_collector LOGIN PASSWORD 'fixture-only';
+REVOKE CREATE, TEMPORARY ON DATABASE statusrook FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT CREATE ON DATABASE statusrook TO statusrook_owner;
+
+CREATE DATABASE statusrook_web OWNER statusrook_owner;
+REVOKE CREATE, TEMPORARY ON DATABASE statusrook_web FROM PUBLIC;
+
+CREATE DATABASE statusrook_upgrade OWNER statusrook_owner;
+REVOKE CREATE, TEMPORARY ON DATABASE statusrook_upgrade FROM PUBLIC;

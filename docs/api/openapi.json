@@ -1283,7 +1283,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/UserProvisioned"
                 }
               }
             },
@@ -1418,7 +1418,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserInput"
+                "$ref": "#/components/schemas/UserAccessInput"
               }
             }
           }
@@ -2973,6 +2973,102 @@
           }
         }
       }
+    },
+    "/password-setup": {
+      "post": {
+        "operationId": "redeemPasswordSetup",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 43,
+                    "maxLength": 43
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 15,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "token",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Passphrase saved"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/session": {
+      "get": {
+        "operationId": "currentSession",
+        "responses": {
+          "200": {
+            "description": "Current user access and write token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "admin",
+                        "operator",
+                        "viewer"
+                      ]
+                    },
+                    "csrfToken": {
+                      "type": "string"
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "read",
+                          "operate",
+                          "admin"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "csrfToken",
+                    "permissions"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3961,12 +4057,17 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           }
         },
         "required": [
           "email",
           "role",
-          "enabled"
+          "name"
         ]
       },
       "User": {
@@ -3995,6 +4096,9 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "name": {
+            "type": "string"
           }
         },
         "required": [
@@ -4092,6 +4196,10 @@
           },
           "secret": {
             "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "One-use setup token for password recovery"
           }
         },
         "required": [
@@ -4110,11 +4218,13 @@
           },
           "retentionDays": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 30,
+            "maximum": 400
           },
           "intervalFloorSeconds": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 60,
+            "maximum": 86400
           },
           "deliveryPaused": {
             "type": "boolean"
@@ -4227,37 +4337,51 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "actorId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "action": {
             "type": "string"
           },
-          "requestId": {
+          "targetType": {
             "type": "string"
+          },
+          "targetId": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "occurredAt": {
             "type": "string",
             "format": "date-time"
           },
-          "target": {
-            "type": "string"
+          "changes": {
+            "type": "object"
           }
         },
         "required": [
+          "id",
           "actorId",
-          "action",
           "requestId",
+          "action",
+          "targetType",
+          "targetId",
           "occurredAt",
-          "target"
+          "changes"
         ]
       },
       "Probe": {
@@ -4438,14 +4562,33 @@
           },
           "retentionDays": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 30,
+            "maximum": 400
           },
           "intervalFloorSeconds": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 60,
+            "maximum": 86400
           },
           "deliveryPaused": {
             "type": "boolean"
+          },
+          "locks": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "minimumPollFloor": {
+                "type": "integer",
+                "minimum": 60
+              },
+              "deliveryPaused": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "minimumPollFloor",
+              "deliveryPaused"
+            ]
           }
         },
         "required": [
@@ -4455,7 +4598,8 @@
           "zone",
           "retentionDays",
           "intervalFloorSeconds",
-          "deliveryPaused"
+          "deliveryPaused",
+          "locks"
         ]
       },
       "ChannelCreate": {
@@ -4572,6 +4716,70 @@
         "required": [
           "issuer",
           "subject"
+        ]
+      },
+      "UserProvisioned": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "operator",
+              "viewer"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "email",
+          "role",
+          "enabled",
+          "token"
+        ]
+      },
+      "UserAccessInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "operator",
+              "viewer"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "role",
+          "enabled"
         ]
       }
     },

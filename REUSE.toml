@@ -17,3 +17,9 @@ path = ["docs/**", "branding/**", "*.md", "**/*.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 StatusRook contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["packages/db/src/migrations/005-jobs.sql"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016 Tim Jones"
+SPDX-License-Identifier = "MIT"
