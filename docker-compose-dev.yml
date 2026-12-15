@@ -1,8 +1,102 @@
-# Scaffold only. No runtime services have been implemented.
-# Development will build both images locally with hot reload and separate volumes.
-# Keep PostgreSQL on an internal network and store PG17 data in a named volume.
-# For an external DB omit the bundled profile and configure verified TLS in .env.
-# Bind only the app to loopback by default. Configure trusted proxy addresses
-# explicitly and disable reverse proxy buffering for the event stream.
-# See docs/installation/README.md for the intended configuration contract.
-services: {}
+# Run through node packages/db/src/develop.mjs up --build.
+x-node: &node
+  build:
+    context: .
+    dockerfile: packages/db/Dockerfile.dev
+  user: "${STATUSROOK_DEV_UID:?Use develop.mjs}:${STATUSROOK_DEV_GID:?Use develop.mjs}"
+x-pg: &postgres-image postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+
+services:
+  postgres:
+    image: *postgres-image
+    environment:
+      POSTGRES_DB: statusrook
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "statusrook"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+  provision:
+    image: *postgres-image
+    command: ["sh", "/opt/statusrook/provision.sh"]
+    volumes:
+      - ./packages/db/src/grants/provision-dev.sh:/opt/statusrook/provision.sh:ro
+    secrets: [postgres_password, owner_password, app_password, collector_password]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+  migrate:
+    <<: *node
+    command: ["node", "packages/db/src/migrate.mjs"]
+    environment:
+      MIGRATION_DB_URL_FILE: /run/secrets/owner_db_url
+    secrets: [owner_db_url]
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    networks: [data]
+  app:
+    <<: *node
+    command: ["node", "--watch", "apps/app/src/server.mjs"]
+    environment:
+      APP_DB_URL_FILE: /run/secrets/app_db_url
+      AUTH_SECRET_FILE: /run/secrets/auth_secret
+      KEYRING_FILE: /run/secrets/keyring
+      STATUSROOK_LOCAL_DEV: "1"
+      PUBLIC_URL: "http://localhost:${STATUSROOK_DEV_PORT:-8080}"
+      BIND_ADDRESS: 0.0.0.0
+      APP_PORT: 8080
+    ports:
+      - "127.0.0.1:${STATUSROOK_DEV_PORT:-8080}:8080"
+    volumes:
+      - ./apps/app/src:/workspace/apps/app/src:ro
+    secrets: [app_db_url, auth_secret, keyring]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [data, web]
+  collector:
+    <<: *node
+    command: ["node", "--watch", "apps/collector/src/worker.mjs"]
+    environment:
+      COLLECTOR_DB_URL_FILE: /run/secrets/collector_db_url
+    volumes:
+      - ./apps/collector/src:/workspace/apps/collector/src:ro
+    secrets: [collector_db_url]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [data]
+
+volumes:
+  pgdata:
+networks:
+  data:
+    internal: true
+  web:
+
+secrets:
+  postgres_password:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/postgres-password
+  owner_password:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/owner-password
+  app_password:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/app-password
+  collector_password:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/collector-password
+  owner_db_url:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/owner-db-url
+  app_db_url:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/app-db-url
+  collector_db_url:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/collector-db-url
+  auth_secret:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/auth-secret
+  keyring:
+    file: ${STATUSROOK_DEV_SECRETS:?Use develop.mjs}/keyring.json

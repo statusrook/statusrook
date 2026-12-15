@@ -13,3 +13,9 @@ done
 Give each GitHub publishing environment an independently revocable credential with read and write access and no delete permission. Scope it to the two repositories where supported. With an account-wide [personal access token](https://docs.docker.com/security/access-tokens/personal-access-tokens/), verify what the publisher identity can write and record any broader scope before enabling publication. Prefer an [organization access token](https://docs.docker.com/security/access-tokens/organization-access-tokens/) scoped to both repositories if the plan supports it. Set `DOCKERHUB_USERNAME` as an environment variable and `DOCKERHUB_TOKEN` as a secret. Follow the [release workflow](../../.github/WORKFLOWS.md) for branch restrictions and release gates.
 
 Revisit [Docker-Sponsored Open Source](https://www.docker.com/community/open-source/application/) once source and both images are public and releases or dependency updates demonstrate active maintenance. The project must meet the open-source definition and have a non-commercial project model. Approval and renewal are separate from free public publishing.
+
+## Staging release evidence
+
+The public repositories exist under the verified project namespace. The CI publication path requires both publishable service targets, the release acceptance suites and write credentials in the `docker-staging` environment. The local development images have a separate entry point and test role setup.
+
+After an authorized staging run publishes candidates and both final tags, verify from a client with no stored Docker Hub credentials. Inspect and pull both `stg` and `stg-<commit SHA>` for each service. Check that each index includes linux/amd64 and linux/arm64 and that both tags point to the same index for that service. Add the verified workflow and anonymous pull results to [issue #20](https://github.com/statusrook/statusrook/issues/20).

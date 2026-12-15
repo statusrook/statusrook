@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --line: color-mix(in srgb, currentColor 20%, Canvas);
+}
+body { margin: 0; background: Canvas; color: CanvasText; }
+header { border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 1rem max(1.25rem, calc((100vw - 60rem) / 2)); }
+header a { color: inherit; font-weight: 750; text-decoration: none; }
+main { max-width: 60rem; margin: 2.5rem auto; padding: 0 1.25rem 3rem; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.035em; }
+h2 { margin-top: 2rem; }
+form, .user-row { display: grid; gap: .75rem; max-width: 34rem; margin-block: 1rem; }
+label { display: grid; gap: .3rem; }
+label:has(input[type=checkbox]) { display: flex; align-items: center; }
+input, button, select { font: inherit; padding: .48rem .62rem; }
+button { justify-self: start; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+.user-row { border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+.user-row p { margin: 0; overflow-wrap: anywhere; }
+output { display: block; overflow-wrap: anywhere; padding-block: .5rem; }

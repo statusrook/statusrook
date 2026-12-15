@@ -45,7 +45,8 @@ jobs:
           python .github/ci/test_contracts.py
           python .github/ci/test_release.py
           docker compose config --quiet
-          docker compose -f docker-compose-dev.yml config --quiet
+          STATUSROOK_DEV_UID=1000 STATUSROOK_DEV_GID=1000 STATUSROOK_DEV_SECRETS=/tmp/statusrook-dev \
+            docker compose -f docker-compose-dev.yml config --quiet
       - name: Audit dependencies and run workspace checks
         run: |
           pnpm audit --audit-level high
@@ -58,6 +59,10 @@ jobs:
         run: |
           bash tests/feasibility/run.sh amd64
           bash tests/feasibility/run.sh arm64
+      - name: Verify production schema and auth on PostgreSQL 17
+        run: bash tests/integration/run.sh
+      - name: Verify Compose development watch and secret isolation
+        run: bash tests/integration/development.sh
       - name: Container and integration gate
         id: runtime
         env:

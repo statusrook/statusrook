@@ -12,3 +12,6 @@ third-party material. See LICENSES/, REUSE.toml and TRADEMARKS.md.
 The licenses cover original contributions. They grant no permission to
 poll third-party sources, redistribute vendor content or imply endorsement.
 Keep attribution and identify modifications when reusing project materials.
+
+The reviewed pg-boss jobs schema in packages/db/src/migrations/005-jobs.sql
+is generated from pg-boss 12.42.1, copyright 2016 Tim Jones, under MIT.
