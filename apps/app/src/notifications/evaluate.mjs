@@ -14,11 +14,55 @@ function transition(event) {
   return type
 }
 
+const eventSql = `SELECT e.*,s.provider_id,i.kind,v.phase,v.impact,
+      CASE WHEN jsonb_array_length(v.scope_snapshot)=0 THEN '[{"mode":"unspecified"}]'::jsonb
+        ELSE (SELECT jsonb_agg(jsonb_build_object('mode','specific',
+          'component_id',CASE WHEN d.kind='component' THEN d.id END,
+          'region_id',CASE WHEN d.kind='region' THEN d.id END))
+          FROM jsonb_to_recordset(v.scope_snapshot) dim(kind text,key text)
+          JOIN catalog.dimension d ON d.provider_id=s.provider_id AND d.kind=dim.kind AND d.upstream_key=dim.key)
+      END AS scopes
+      FROM facts.event e LEFT JOIN facts.revision v ON e.revision_id=v.id
+      LEFT JOIN facts.incident i ON i.id=e.incident_id LEFT JOIN catalog.source s ON s.id=e.source_id
+`
+
+function eligible(event, selection, floor, alerted) {
+  if (event.type.startsWith('health-')) return true
+  if (!event.scopes?.some((scope) => matches(selection, scope))) return false
+  const severity = Math.max(levels.indexOf(event.impact), levels.indexOf(event.bounded_payload.priorImpact))
+  return event.kind !== 'incident' || severity >= levels.indexOf(floor) || (event.type === 'resolved' && alerted)
+}
+
+export async function preview(db, rule) {
+  const { rows } = await db.query(
+    `SELECT recent.*,w.frozen_selection AS selection,c.id AS channel,
+    EXISTS(SELECT FROM app.delivery d JOIN facts.event e ON e.seq=d.event_seq
+      WHERE e.incident_id=recent.incident_id AND d.channel_id=c.id AND d.state IN ('accepted','leased')
+      AND e.seq<recent.seq AND e.type<>'resolved') AS alerted
+    FROM (${eventSql} ORDER BY e.seq DESC LIMIT 100) recent
+    JOIN watch.monitor m ON m.enabled AND m.id=ANY($1)
+      AND (recent.provider_id IS NULL OR m.provider_id=recent.provider_id)
+    JOIN watch.period w ON w.monitor_id=m.id AND w.start_at<=recent.observed_at
+      AND (w.end_at IS NULL OR w.end_at>recent.observed_at)
+    JOIN app.channel c ON c.enabled AND c.id=ANY($2)`,
+    [rule.monitorIds, rule.channelIds],
+  )
+  const matched = new Set(),
+    destinations = new Set()
+  for (const event of rows) {
+    const kind = event.type.startsWith('health-') ? 'health' : event.kind
+    if (!rule.kinds.includes(kind) || !rule.transitions.includes(transition(event))) continue
+    if (!eligible(event, event.selection, rule.severityFloor, event.alerted)) continue
+    matched.add(event.seq)
+    destinations.add(event.channel)
+  }
+  return { matchingEvents: matched.size, destinations: destinations.size }
+}
+
 async function evaluateOne(db, event) {
   const action = transition(event)
   const health = event.type.startsWith('health-')
   const kind = health ? 'health' : event.kind
-  const severity = Math.max(levels.indexOf(event.impact), levels.indexOf(event.bounded_payload.priorImpact))
   const { rows } = await db.query(
     `SELECT r.id,r.severity_floor,m.id AS monitor,w.frozen_selection AS selection,
     c.id AS channel,c.version,
@@ -36,15 +80,7 @@ async function evaluateOne(db, event) {
   const destinations = new Map()
   const matched = new Set()
   for (const row of rows) {
-    if (!health) {
-      if (!event.scopes?.some((scope) => matches(row.selection, scope))) continue
-      if (
-        kind === 'incident' &&
-        severity < levels.indexOf(row.severity_floor) &&
-        !(action === 'resolved' && row.alerted)
-      )
-        continue
-    }
+    if (!eligible(event, row.selection, row.severity_floor, row.alerted)) continue
     const target = destinations.get(row.channel) ?? { rules: new Set(), monitors: new Set(), version: row.version }
     target.rules.add(row.id)
     matched.add(row.id)
@@ -81,17 +117,9 @@ async function evaluateOne(db, event) {
 export function evaluate(pool) {
   return transaction(pool, async (db) => {
     if (!(await db.query('SELECT pg_try_advisory_xact_lock(84040) AS acquired')).rows[0].acquired) return 0
-    const { rows } = await db.query(`SELECT e.*,s.provider_id,i.kind,v.phase,v.impact,
-      CASE WHEN jsonb_array_length(v.scope_snapshot)=0 THEN '[{"mode":"unspecified"}]'::jsonb
-        ELSE (SELECT jsonb_agg(jsonb_build_object('mode','specific',
-          'component_id',CASE WHEN d.kind='component' THEN d.id END,
-          'region_id',CASE WHEN d.kind='region' THEN d.id END))
-          FROM jsonb_to_recordset(v.scope_snapshot) dim(kind text,key text)
-          JOIN catalog.dimension d ON d.provider_id=s.provider_id AND d.kind=dim.kind AND d.upstream_key=dim.key)
-      END AS scopes
-      FROM facts.event e LEFT JOIN facts.revision v ON e.revision_id=v.id
-      LEFT JOIN facts.incident i ON i.id=e.incident_id LEFT JOIN catalog.source s ON s.id=e.source_id
-      WHERE NOT EXISTS (SELECT FROM app.receipt a WHERE a.seq=e.seq) ORDER BY e.seq LIMIT 100`)
+    const { rows } = await db.query(
+      `${eventSql}      WHERE NOT EXISTS (SELECT FROM app.receipt a WHERE a.seq=e.seq) ORDER BY e.seq LIMIT 100`,
+    )
     for (const row of rows) await evaluateOne(db, row)
     return rows.length
   })

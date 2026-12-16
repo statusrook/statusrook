@@ -6,6 +6,7 @@ COPY apps/app/package.json ./apps/app/
 COPY apps/collector/package.json ./apps/collector/
 COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
+COPY packages/shared/src ./packages/shared/src
 
 FROM workspace AS build
 RUN pnpm install --frozen-lockfile
@@ -33,6 +34,7 @@ COPY LICENSES ./LICENSES
 COPY --from=production-dependencies /workspace/node_modules ./node_modules
 COPY --from=production-dependencies /workspace/apps/app/node_modules ./apps/app/node_modules
 COPY --from=production-dependencies /workspace/packages/db/node_modules ./packages/db/node_modules
+COPY --from=production-dependencies /workspace/packages/shared ./packages/shared
 COPY packages/db/package.json ./packages/db/
 COPY packages/db/src ./packages/db/src
 COPY apps/app/package.json ./apps/app/

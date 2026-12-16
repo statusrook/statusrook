@@ -22,7 +22,7 @@ const run = promisify(execFile)
 test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 60_000 }, async (t) => {
   const pool = connect('statusrook_app')
   const owner = connect('statusrook_owner')
-  const config = { origin, secret, development: false, pollFloor: 300, pauseDelivery: true }
+  const config = { origin, secret, ring:keyring({active:'web',keys:{web:randomBytes(32).toString('base64')}}),lookup:async()=> '93.184.216.34',development: false, pollFloor: 300, pauseDelivery: true }
   let server = await buildServer(pool, config)
   const workspace = await mkdtemp(join(tmpdir(), 'statusrook-test-'))
   const dbFile = join(workspace, 'database-url')
@@ -251,7 +251,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.equal((await req('GET','/api/v1/'+detail,{session:admin})).statusCode,404)
   })
 
-  await t.test('RBAC, CSRF, forwarding headers, expiry, settings and user lifecycle', async () => {
+  await t.test('RBAC, CSRF, forwarding headers, expiry, settings and user lifecycle', async (t) => {
     const people = {}
     for (const role of ['viewer','operator']) {
       const email = role + '@example.test'
@@ -269,6 +269,65 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.equal((await req('GET','/api/v1/health',{session:people.viewer})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.operator})).statusCode,200)
     assert.equal((await req('GET','/api/v1/health',{session:admin})).statusCode,200)
+    await t.test('notification editor, preview, rotation, test isolation, history and audited replay',async()=>{
+      const operator=people.operator
+      const path='/api/v1/'
+      const call=(method,url,session,body,headers={})=>req(method,path+url,{session,body,headers})
+      const post=(url,body,session=operator,key=randomUUID())=>call('POST',url,session,body,{'idempotency-key':key})
+      const get=async url=>{
+        const response=await call('GET',url,operator)
+        assert.equal(response.statusCode,200,response.body)
+        return response.json()
+      }
+      const secret=randomBytes(32).toString('hex')
+      const body={kind:'webhook',enabled:true,label:'Alerts',secretConfig:{url:'https://notify.example.org/private',signingSecret:secret}}
+      assert.equal((await post('channels',body)).statusCode,403)
+      assert.equal((await post('channels',{...body,secretConfig:{...body.secretConfig,url:'https://127.0.0.1/'}},admin)).statusCode,422)
+      const created=await post('channels',body,admin)
+      assert.equal(created.statusCode,201,created.body)
+      const channel=created.json()
+      assert.equal((await call('GET','channels',people.viewer)).statusCode,403)
+      assert.ok(!JSON.stringify(await get('channels')).includes(secret))
+      assert.equal((await get('channels/'+channel.id)).secretConfig,undefined)
+      const [monitor]=(await get('monitors')).items
+      const rule={name:'Health',enabled:true,monitorIds:[monitor.id],channelIds:[channel.id],severityFloor:'unknown',kinds:['health'],transitions:['unavailable','restored']}
+      const preview=await post('rules/preview',rule)
+      assert.equal(preview.statusCode,200,preview.body)
+      assert.deepEqual(preview.json(),{matchingEvents:2,destinations:1})
+      const saved=await post('rules',rule)
+      assert.equal(saved.statusCode,201,saved.body)
+      const updated=await call('PUT','rules/'+saved.json().id,operator,{...rule,enabled:false},{'if-match':'"1"'})
+      assert.equal(updated.statusCode,200,updated.body)
+      assert.equal(updated.json().version,2)
+      assert.equal((await get('rules')).items.length,1)
+      const testKey=randomUUID()
+      const test=(await post('channels/'+channel.id+'/test',{},operator,testKey)).json()
+      assert.equal(test.test,true)
+      assert.equal(test.eventSeq,null)
+      assert.equal((await post('channels/'+channel.id+'/test',{},operator,testKey)).json().id,test.id)
+      const rotate=await call('PUT','channels/'+channel.id,admin,{...body,secretConfig:{...body.secretConfig,signingSecret:randomBytes(32).toString('hex')}},{'if-match':'"1"'})
+      assert.equal(rotate.statusCode,200,rotate.body)
+      const {claim}=await import('../../apps/app/src/notifications/dispatch.mjs')
+      await claim(pool,test.id,['webhook'])
+      assert.equal((await get('deliveries/'+test.id)).state,'suppressed')
+      const {rows:[failed]}=await pool.query(`INSERT INTO app.delivery(event_seq,channel_id,channel_version,state,dedup_key)
+        VALUES(1,$1,2,'dead','test-replay') RETURNING id`,[channel.id])
+      const query='deliveries?state=dead&channelId='+channel.id+'&eventSeq=1&from=2000-01-01T00:00:00Z'
+      assert.deepEqual((await get(query)).items.map(row=>row.id),[failed.id])
+      assert.equal((await get(query+'&to=2001-01-01T00:00:00Z')).items.length,0)
+      const key=randomUUID()
+      const replay=()=>post('deliveries/'+failed.id+'/replay',{},operator,key)
+      const [a,b]=await Promise.all([replay(),replay()])
+      assert.equal(a.statusCode,202,a.body)
+      assert.equal(a.json().id,b.json().id)
+      assert.equal((await pool.query("SELECT FROM app.audit WHERE action='deliveries.replay'")).rowCount,1)
+      assert.ok(!(await call('GET','audit',admin)).body.includes(secret))
+      assert.equal((await get('deliveries/'+failed.id+'/attempts')).items.length,0)
+      const edit=await call('PUT','channels/'+channel.id,admin,{kind:'webhook',label:'New label',enabled:true},{'if-match':'"2"'})
+      assert.equal(edit.statusCode,200,edit.body)
+      assert.equal(edit.json().configured,true)
+      assert.equal((await call('DELETE','channels/'+channel.id,admin,undefined,{'if-match':'"3"'})).statusCode,204)
+    })
     const canary = 'Synthetic canary instance name'
     const values = { name: canary, zone:'America/Chicago', retentionDays:90, intervalFloorSeconds:300, deliveryPaused:true }
     const writeSettings = (overrides) => req('PUT','/api/v1/settings',{session:admin,body:values,...overrides})

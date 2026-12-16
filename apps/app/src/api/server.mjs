@@ -1,3 +1,4 @@
+import { notificationRoutes } from './notifications.mjs'
 import { incidentRoutes } from './incidents.mjs'
 import { readFile } from 'node:fs/promises'
 import { eventRoute } from './events.mjs'
@@ -12,6 +13,7 @@ import { catalogRoutes } from './catalog.mjs'
 import { health, overview } from './evidence.mjs'
 
 const staticFiles = [
+  ['/assets/notifications.js', 'notifications.js', 'text/javascript; charset=utf-8'],
   ['/assets/catalog.js', 'catalog.js', 'text/javascript; charset=utf-8'],
   ['/', 'index.html', 'text/html; charset=utf-8'],
   ['/assets/statusrook.css', 'statusrook.css', 'text/css; charset=utf-8'],
@@ -112,6 +114,7 @@ export async function buildServer(pool, config) {
   }, { write: true }))
   catalogRoutes(server, pool, guarded, config)
   incidentRoutes(server, pool, guarded, config)
+  notificationRoutes(server, pool, guarded, config)
   server.get('/api/v1/overview', guarded('read', () => overview(pool)))
   server.get('/api/v1/health', guarded('operate', () => health(pool)))
   server.get('/api/v1/settings', guarded('admin', () => readSettings(pool, config)))

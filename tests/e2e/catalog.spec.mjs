@@ -265,3 +265,78 @@ test('maintenance shows dual times, unknown ends and overlap without inferring r
   await expect(page.getByText('investigating · major · fresh')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('notification editor, preview, synthetic send and filtered replay work by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  let admin = true
+  const writes = []
+  const channel = { id: 'c1', version: 1, kind: 'webhook', enabled: true, label: 'Operations' }
+  const delivery = {
+    id: 'd1',
+    state: 'dead',
+    eventSeq: '42',
+    attemptCount: 1,
+    channelId: 'c1',
+    createdAt: new Date().toISOString(),
+  }
+  let filter
+  await page.route('**/*', async (route) => {
+    const req = route.request(),
+      url = new URL(req.url()),
+      path = url.pathname
+    if (url.origin !== origin) return route.abort()
+    if (path === '/' || path.startsWith('/assets/')) {
+      const file = path === '/' ? 'index.html' : path.split('/').at(-1)
+      return route.fulfill({
+        body: await readFile('apps/app/src/web/' + file),
+        contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html',
+      })
+    }
+    if (path === '/api/v1/setup') return route.fulfill({ json: { claimed: true } })
+    if (path === '/api/v1/session')
+      return route.fulfill({
+        json: { permissions: admin ? ['read', 'operate', 'admin'] : ['read', 'operate'], csrfToken: 'fixture' },
+      })
+    if (req.method() !== 'GET') {
+      writes.push({ path, body: req.postDataJSON(), headers: req.headers() })
+      return route.fulfill({ json: { matchingEvents: 2, destinations: 1 } })
+    }
+    if (path.endsWith('/deliveries')) filter = url.searchParams.get('state')
+    const items = {
+      channels: [channel],
+      monitors: [{ id: 'm1', name: 'Cloud', providerId: 'demo' }],
+      rules: [],
+      deliveries: [delivery],
+    }
+    return route.fulfill({ json: { items: items[path.split('/').at(-1)] ?? [], nextCursor: null } })
+  })
+  await page.goto(origin + '/?view=notifications')
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Edit destination').press('Enter')
+  await expect(page.getByLabel('Public HTTPS URL')).toHaveCount(0)
+  await page.getByLabel('Replace connection settings').press('Space')
+  await expect(page.getByLabel('Public HTTPS URL')).toHaveValue('')
+  await page.keyboard.press('Escape')
+  await button('Add rule').press('Enter')
+  await page.getByLabel('Rule name').fill('Page operator')
+  for (const name of ['Cloud · demo', 'Operations', 'incident', 'opened'])
+    await page.getByRole('checkbox', { name, exact: true }).press('Space')
+  await button('Preview matches').press('Enter')
+  await expect(page.getByText(/2 of the latest 100/)).toBeVisible()
+  expect(writes[0].body.monitorIds).toEqual(['m1'])
+  await page.keyboard.press('Escape')
+  page.on('dialog', (dialog) => dialog.accept())
+  await button('Send test').press('Enter')
+  await expect.poll(() => writes[1]?.path).toBe('/api/v1/channels/c1/test')
+  await page.getByLabel('Outcome').selectOption('dead')
+  await button('Refresh history').press('Enter')
+  await expect.poll(() => filter).toBe('dead')
+  await button('Replay').press('Enter')
+  await expect.poll(() => writes[2]?.path).toBe('/api/v1/deliveries/d1/replay')
+  expect(writes[2].headers['idempotency-key']).toBeTruthy()
+  admin = false
+  await page.reload()
+  await expect(button('Send test')).toBeVisible()
+  await expect(button('Edit destination')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

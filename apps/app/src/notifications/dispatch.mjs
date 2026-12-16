@@ -41,6 +41,8 @@ export function claim(pool, id, kinds) {
       e.type,e.incident_id,e.observed_at,s.provider_id,v.phase,v.impact,
       CASE WHEN e.type='health-open' THEN e.bounded_payload->>'reason' END AS reason,
       v.scope_snapshot,v.schedule_snapshot,
+      (SELECT recipient_outcomes FROM app.attempt WHERE delivery_id=d.id
+        AND recipient_outcomes IS NOT NULL ORDER BY ordinal DESC LIMIT 1) AS previous,
       d.created_at<=now()-interval '24 hours' AS expired,
       c.enabled AND c.version=d.channel_version AND (d.test OR EXISTS(
         SELECT FROM app.rule r JOIN app.rule_monitor rm ON rm.rule_id=r.id JOIN watch.monitor m ON m.id=rm.monitor_id
@@ -156,7 +158,16 @@ export function finish(pool, lease, result) {
       result.protocol !== 'smtp'
         ? result.status
         : null
-    const code = status ? 'http-' + status : result?.protocol === 'smtp' ? 'smtp-' + outcome : outcome
+    const partial = result?.slots && Object.values(result.slots).includes('accepted') && outcome !== 'accepted'
+    const code = partial
+      ? 'smtp-partial'
+      : ['unsafe-address', 'configuration', 'certificate', 'timeout', 'network'].includes(result?.error)
+        ? result.error
+        : status
+          ? 'http-' + status
+          : result?.protocol === 'smtp'
+            ? 'smtp-' + outcome
+            : outcome
     await db.query(
       `UPDATE app.attempt SET finished_at=clock_timestamp(),outcome=$3,safe_reason=$4,http_status=$5,
       retry_after=CASE WHEN $6::int>0 THEN now()+make_interval(secs=>$6) END,
@@ -201,10 +212,20 @@ export async function dispatch(pool, id, transports, ring) {
     summaryCount: lease.summary_count,
     test: lease.test,
   }
+  async function checkpoint(slots) {
+    signal.throwIfAborted()
+    const saved = await pool.query(
+      `UPDATE app.attempt a SET recipient_outcomes=$3 FROM app.delivery d
+      WHERE a.delivery_id=$1 AND d.id=a.delivery_id AND d.generation=$2 AND a.outcome='started'
+        AND d.state='leased' AND d.lease_until>clock_timestamp()`,
+      [id, lease.generation, slots],
+    )
+    if (!saved.rowCount) throw new Error('lease-expired')
+  }
   let result
   try {
     result = await Promise.race([
-      transports[lease.kind](config, payload, signal),
+      transports[lease.kind](config, payload, signal, lease.previous ?? {}, checkpoint),
       new Promise((resolve) =>
         signal.addEventListener('abort', () => resolve({ error: 'timeout' }), { once: true }),
       ),

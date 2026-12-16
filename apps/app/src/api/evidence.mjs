@@ -156,7 +156,7 @@ export function health(pool) {
     } = await db.query(`SELECT (SELECT last_event::text FROM facts.counter) AS "asOfSeq",
     coalesce(h.build,'unknown') build,h.seen_at AS "lastHeartbeat",
     coalesce(h.seen_at>now()-interval '60 seconds',false) AS "collectorRunning",
-    greatest(0,floor(extract(epoch FROM now()- (SELECT min(next_at) FROM app.delivery WHERE state='pending'))))::int AS "queueAgeSeconds"
+    greatest(0,floor(extract(epoch FROM now()- (SELECT min(created_at) FROM app.delivery WHERE state IN ('pending','leased')))))::int AS "queueAgeSeconds"
     FROM (SELECT 1) seed LEFT JOIN ingest.heartbeat h ON h.worker='collector'`)
     const { rows: sources } = await db.query(
       'SELECT *, "nextAt"<=now() AS overdue FROM (' + sourcesSql + ') source',

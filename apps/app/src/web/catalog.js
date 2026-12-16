@@ -11,7 +11,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
     'Providers',
     'Incidents',
     'Maintenance',
-    ...(operate ? ['Health'] : []),
+    ...(operate ? ['Notifications', 'Health'] : []),
     ...(session.permissions.includes('admin') ? ['Settings'] : []),
   ]
   const query = new URLSearchParams(location.search)
@@ -42,6 +42,10 @@ export async function dashboard({ api, element: el, action, session, view, notic
       if (!page.nextCursor) return items
       search.set('cursor', page.nextCursor)
     } while (true)
+  }
+  if (current === 'Notifications') {
+    const { notifications } = await import('./notifications.js')
+    return notifications({ el, api, action, all, section, announce, admin: session.permissions.includes('admin') })
   }
   if (current === 'Incidents' || current === 'Maintenance') {
     const maintenance = current === 'Maintenance'
@@ -150,6 +154,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
   if (current === 'Settings') return adminView()
   if (current === 'Health' || current === 'Overview') {
     const health = current === 'Health'
+    if (health) view.append(el('a', 'Delivery history', { href: '/?view=notifications#history' }))
     let stream,
       timer,
       expiry,

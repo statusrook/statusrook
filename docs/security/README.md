@@ -74,3 +74,11 @@ The read permission and enabled monitor scope apply to incident lists, details a
 The collector supplies structured facts. The app matches rules using the saved revision and monitor period. Only the app reads encrypted channel settings. Queue messages carry a delivery UUID. The worker checks the current destination version, rule, monitor and pause state before opening credentials. A changed configuration suppresses the old intent. Only registered transports can receive decrypted settings. The adapter must respect its abort signal, validate its destination and return a bounded outcome. Response bodies, exception messages and credentials stay out of the attempt log.
 
 Migration 010 preserves the restricted health writer and records the cause when the episode opens. The app and collector keep their separate database grants. Treat an ambiguous attempt as potentially accepted. Receivers should deduplicate on delivery ID.
+
+## Destination and replay controls
+
+The same [public address checks](../../packages/shared/src/network.mjs) protect collector and notification connections. Configuration validates the hostname and DNS answers before encryption. Each send resolves again, pins one approved address and verifies the peer and certificate against the intended service. Redirects are terminal. There is no private relay exception in this version. Restrict service egress at the host too.
+
+Only administrators with recent authentication can write destination settings. Operators receive the label, protocol, state, configuration flag and version. Credentials, URLs, recipients and remote response bodies never appear in the read API. SMTP stores outcomes by numeric slot so retries can skip recipients already accepted or permanently refused. Test sends share a five-per-minute process limit. Replay keys are scoped to the actor and route. Audit entries contain internal IDs only.
+
+The installation helper creates independent random credentials in an empty host directory. It runs without network access or a Docker socket. Mount only the specific role secret each service needs. PostgreSQL reads bootstrap passwords from separate files during cluster initialization. Treat the database host and directory owner as trusted.

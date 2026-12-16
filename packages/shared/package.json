@@ -2,5 +2,11 @@
   "name": "@statusrook/shared",
   "private": true,
   "license": "AGPL-3.0-only",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "ipaddr.js": "2.5.0"
+  },
+  "exports": {
+    "./network": "./src/network.mjs"
+  }
 }

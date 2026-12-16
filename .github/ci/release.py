@@ -160,9 +160,15 @@ def publish():
         images[s] = index
     docs = {p.as_posix(): p.read_text() for p in sorted(Path("docs").rglob("*.md")) if not p.is_symlink()}
     write("catalog.json", {"schemaVersion": 1, "sha": sha, "docs": docs, "providers": catalog()})
-    for name in ["docker-compose.yml", ".env.example", "NOTICE"]:
+    for name in ["docker-compose.yml", ".env.example", "init-roles.sql", "init-secrets.mjs", "NOTICE"]:
         target = "env.example" if name == ".env.example" else name
         (DIR / target).write_bytes(Path(name).read_bytes())
+    env = (DIR / "env.example").read_text()
+    for service, index in images.items():
+        key = service.upper() + "_IMAGE"
+        env, count = re.subn(f"^{key}=.*$", f"{key}={image(service)}@{index}", env, flags=re.M)
+        require(count == 1, "Expected exactly one image setting")
+    (DIR / "env.example").write_text(env)
     write("candidate.json", {
         "revision": sha, "channel": channel, "run": int(os.environ["GITHUB_RUN_ID"]),
         "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "repository": REPO,
@@ -180,7 +186,7 @@ def validate_evidence(sha, run_id, attempt):
     require((record["repository"], record["revision"], record["channel"], record["run"], record["attempt"])
             == (REPO, sha, "beta", run_id, attempt), "Untrusted beta record")
     require(set(record["images"]) == set(SERVICES), "Two image indexes required")
-    expected = {"catalog.json", "env.example", "docker-compose.yml", "NOTICE"}
+    expected = {"catalog.json", "env.example", "docker-compose.yml", "init-roles.sql", "init-secrets.mjs", "NOTICE"}
     for s in SERVICES:
         expected.update([s+".platforms.json", s+".digest", *(f"{s}-{a}.spdx.json" for a in ARCHES)])
     require(set(record["files"]) == expected, "Incomplete evidence")

@@ -6,6 +6,7 @@ COPY apps/app/package.json ./apps/app/
 COPY apps/collector/package.json ./apps/collector/
 COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
+COPY packages/shared/src ./packages/shared/src
 COPY tests/feasibility/package.json ./tests/feasibility/
 RUN pnpm install --frozen-lockfile
 COPY providers ./providers
