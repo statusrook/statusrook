@@ -4,6 +4,8 @@
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
+    "test:smoke": "bash tests/images/smoke.sh",
+    "test:integration": "bash tests/images/integration.sh",
     "build": "pnpm -r --filter './apps/*' run build"
   },
   "engines": {

@@ -16,9 +16,15 @@ jobs:
       - run: bash .github/ci/tools.sh check
       - run: trivy fs --no-progress --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
       - name: Scan available release indexes without registry credentials
-        if: vars.PUBLISH_IMAGES == 'true'
+        if: vars.PUBLISH_STAGING == 'true' || vars.PUBLISH_IMAGES == 'true'
+        env:
+          STAGING: ${{ vars.PUBLISH_STAGING }}
+          RELEASE: ${{ vars.PUBLISH_IMAGES }}
         run: |
-          for tag in stg beta latest; do
+          tags=()
+          if [[ "$STAGING" == true ]]; then tags+=(stg); fi
+          if [[ "$RELEASE" == true ]]; then tags+=(beta latest); fi
+          for tag in "${tags[@]}"; do
             if [[ "$tag" == latest && -z "$(git ls-remote --tags https://github.com/statusrook/statusrook.git 'refs/tags/v*')" ]]; then continue; fi
             for service in app collector; do
               for platform in linux/amd64 linux/arm64; do

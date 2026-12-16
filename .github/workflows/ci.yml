@@ -66,14 +66,16 @@ jobs:
       - name: Container and integration gate
         id: runtime
         env:
-          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
+          PUBLISH_IMAGES: ${{ (github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') || (github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true') }}
         run: bash .github/ci/runtime.sh
   candidates:
     name: Build and scan ${{ matrix.service }}
     needs: checks
     if: >-
       github.event_name == 'push' && github.repository == 'statusrook/statusrook' &&
-      needs.checks.outputs.runtime == 'true' && vars.PUBLISH_IMAGES == 'true'
+      needs.checks.outputs.runtime == 'true' &&
+      ((github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') ||
+       (github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true'))
     strategy:
       fail-fast: false
       matrix:
