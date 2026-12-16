@@ -1,6 +1,6 @@
 # Notification architecture
 
-The [app evaluator](../../apps/app/src/notifications/evaluate.mjs) processes up to 100 events in sequence every five seconds. Each transaction records zero-match receipts too. The [dispatcher](../../apps/app/src/notifications/dispatch.mjs) accepts transport implementations by channel kind. Until SMTP (#42) and signed webhooks (#43) register their adapters, the default app evaluates rules and leaves matching deliveries pending. The integration suite registers an in-process receiver. Destination editing and history are tracked in #44 and #45.
+The [app evaluator](../../apps/app/src/notifications/evaluate.mjs) processes up to 100 events in sequence every five seconds. Each transaction records zero-match receipts too. The [dispatcher](../../apps/app/src/notifications/dispatch.mjs) accepts transport implementations by channel kind. With KEYRING_FILE mounted, the app registers [SMTP and signed webhook transports](../../apps/app/src/notifications/transports.mjs). Without it, new destination configuration is unavailable and dispatch remains inactive. DELIVERY_PAUSED pauses dispatch while evaluation continues. Operators manage rules, preview matches and inspect history under Notifications. Only recently authenticated administrators can change destination credentials.
 
 **Guarantee** — one durable intent per event and destination for normal matching, at-least-once external attempts with bounded retries. A remote receiver can accept a request just before the sender crashes. Only a cooperating receiver can suppress every duplicate.
 
@@ -36,3 +36,24 @@ The fixture grants DML on the queue and its common job partition, access to the 
 The durable intent is the delivery authority. After an interruption, the queue job expires with zero queue-managed retries. The sweeper finds the expired intent lease and re-enqueues its ID. The replacement worker increments the generation and records ambiguity. A late acknowledgement from the old generation is ignored. This does not prevent a duplicate at an external receiver. The loaded fixture has one synthetic destination and does not exercise transport or per-channel ordering.
 
 If a pg-boss upgrade needs owner privileges during ordinary delivery, keep the migration role separate and use direct table leases instead. Select due records with `FOR UPDATE SKIP LOCKED`, update their expiry and generation in the same transaction, and settle results with a generation guard. Keep the same intent deduplication and retry schedule. Re-run interruption and duplicate-attempt tests before switching.
+
+## Validating a webhook
+
+Pass the unmodified bytes to the verifier before JSON parsing. The timestamp is Unix time in seconds. The key is the UTF-8 signing secret configured on the destination. Reject timestamps outside a five-minute window and reject mismatched delivery IDs.
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+function verify(headers, raw, secret) {
+  const id = headers['x-statusrook-id']
+  const time = headers['x-statusrook-timestamp']
+  const signature = headers['x-statusrook-signature']
+  if (!/^\d{10}$/.test(time) || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false
+  if (!/^v1=[0-9a-f]{64}$/.test(signature) || typeof id !== 'string') return false
+  const expected = createHmac('sha256', secret).update(time + '.' + id + '.').update(raw).digest()
+  if (!timingSafeEqual(expected, Buffer.from(signature.slice(3), 'hex'))) return false
+  return JSON.parse(raw.toString('utf8')).deliveryId === id
+}
+```
+
+Handle invalid JSON as a rejected delivery. Store each verified ID and the downstream action in one transaction. Keep the IDs for at least 24 hours and acknowledge repeats without repeating the action. Automatic retries retain the same body and ID and compute a fresh signature. Manual replays intentionally use a new ID.

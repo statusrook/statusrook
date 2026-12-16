@@ -2,7 +2,7 @@
 
 StatusRook is a free, open-source, self-hosted project for monitoring the third-party services your team depends on. The goal is to put vendor incidents, regional status, maintenance and notifications in one place while making it clear when a feed has gone stale.
 
-**Development status** — repository scaffold. There is no runnable release yet. The first target is a private pilot with ten reviewed providers. The first stable release targets 100–250.
+**Development status** — [public staging images and a Compose installation](docs/installation/README.md) are available for testing. The approved catalog is currently empty. The first target is a private pilot with ten reviewed providers. The first stable release targets 100–250.
 
 ## Explore the project
 
@@ -25,9 +25,9 @@ StatusRook is a free, open-source, self-hosted project for monitoring the third-
 |[providers](providers/README.md)|Reviewed provider definitions by category|
 |[tests](tests/README.md)|Fixtures, integrations, browser tests, migrations and load tests|
 
-The planned runtime has two public images, `statusrook/app` and `statusrook/collector`, and PostgreSQL. A temporary job runs migrations. Operators retain their data. No project account, mandatory telemetry or subscription is required. See the [deployment design](docs/installation/README.md).
+The bundled runtime has two public images, `statusrook/app` and `statusrook/collector`, and PostgreSQL. A temporary job runs migrations. Operators retain their data. No project account, mandatory telemetry or subscription is required. See the [installation guide](docs/installation/README.md).
 
-See the [workspace build guide](docs/architecture/workspace.md) for pinned tools and local builds of the app and collector scaffolds.
+See the [workspace build guide](docs/architecture/workspace.md) for pinned tools and local builds of the app and collector.
 
 ## Licensing
 

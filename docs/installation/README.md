@@ -1,50 +1,36 @@
-# Docker deployment and operator procedures
+# First installation with Docker Compose
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+The bundled installation runs the app, collector and PostgreSQL 17. One temporary container applies database migrations. Only the app binds a host port, on loopback. Use Docker Engine and Compose v2 with Linux AMD64 or ARM64 containers. A public pull needs no Docker Hub login, local build or website checkout. [Docker Hub rate limits](https://docs.docker.com/docker-hub/usage/pulls/) may apply.
 
-Design contract for future Compose files. Commands below describe the intended release interface. They will become runnable when the images, manifests and CLI exist.
+Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`, `init-secrets.mjs` and the environment example. Keep all four from the same build. The repository example pins **staging revision 7623627** for installation testing. That pair predates the new notification editor. Published candidate bundles substitute their own image digests. Do not deploy staging as a stable release. For release verification see the [workflow guide](../../.github/WORKFLOWS.md).
 
-The target release will let operators download the public Compose bundle and pull both public Docker Hub images without a project account or subscription. Document [Docker Hub pull limits](https://docs.docker.com/docker-hub/usage/pulls/) and local caching or offline import for repeated installations. The complete application can also be built from the public repository without any website source, credentials or proprietary build step.
+## Start a new bundled instance
 
-## Deployment files
+1. In an empty installation directory, copy the environment example to `.env` without overwriting existing settings. In a repository checkout use `.env.example`. In a candidate bundle use `env.example`. Set `PUBLIC_URL` to the exact HTTPS origin without a trailing slash. Configure your reverse proxy for loopback port 8080 or your chosen `APP_PORT`. Disable caching and buffering for the event stream, preserve Last-Event-ID and set the proxy read timeout to at least 75 seconds.
+2. Confirm the digests match the verified manifest. Exported shell variables take precedence over `.env`. Check for stale image overrides. The following initialization uses a network-isolated app container with only the fresh secret directory mounted. The running app, collector and migrator use their non-root image user.
 
-|Concern|docker-compose.yml|docker-compose-dev.yml|
-|---|---|---|
-|Images|Pull statusrook/app and statusrook/collector by signed release digest, official pinned PostgreSQL 17. No build sections.|Separate local app and collector build targets with dependency cache and pinned dev Node. Same DB major.|
-|Configuration|Use explicit --env-file .env for interpolation. Inject only allowlisted per-service keys and mounted secrets.|Same names with separate project, local volumes, mock endpoints and explicit loopback-only development mode. Never copy production secrets.|
-|Services|app, collector, postgres, one-shot migrate using app image. External DB mode omits postgres.|Add hot reload via Vite HMR and TypeScript watch processes, bind source dirs and keep container node_modules in named volumes.|
-|Networking|Private DB network shared by dependants, outbound network for app and collector. DNS by service name. No public DB or collector port.|Loopback app and HMR ports. Proxy /api and SSE through Vite to preserve origin. Optional debug DB binding on loopback only.|
-|Persistence|Named PG17 volume at /var/lib/postgresql/data, local secrets and optional read-only custom catalog. No app state in writable image layers.|Distinct volumes. Document explicit dev-only reset and data loss warning.|
-|Health|DB pg_isready, migration exit 0, app /api/v1/live and /api/v1/ready, collector local heartbeat probe.|Same readiness semantics, watchers report failed compilation.|
-|Proxy|Default 127.0.0.1:8080 to app 8080, TLS via operator proxy, exact trusted addresses. Container proxy can join a named ingress network instead.|Document localhost origin, HMR websocket and session-cookie exception. Never allow dev profile on shared network.|
+```sh
+set -eu
+umask 077
+chmod 0644 init-roles.sql
+mkdir -p secrets
+mkdir secrets/production
+docker compose --env-file .env config --quiet
+docker compose --env-file .env pull
+image=$(docker compose --env-file .env config --images | grep '^statusrook/app@sha256:' | sort -u)
+docker run -i --rm --pull never --network none --read-only --user 0 \
+  --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE -v "$PWD/secrets/production:/output" \
+  "$image" node --input-type=module - < init-secrets.mjs
+docker compose --env-file .env up -d --no-build --wait --wait-timeout 120
+docker compose --env-file .env ps -a
+```
 
-Both files must contain inline comments covering external DB, networks, proxy/SSE, bindings, volumes and backup paths, environment precedence, supported version and digest selection. Validate resolved configs in CI without disclosing values. Use [Compose dependencies](https://docs.docker.com/compose/how-tos/startup-order/) and [official PostgreSQL image behavior](https://hub.docker.com/_/postgres). Keep PG17 path version-specific.
+3. Confirm that migrate exited with code 0 and the three other services are healthy. PostgreSQL uses the internal data network and the named `pgdata` volume at `/var/lib/postgresql/data`. The app and collector also have outbound access. Restrict outbound destinations with the [host egress policy](../security/README.md#outbound-policy).
+4. From a trusted terminal run `docker compose exec app node apps/app/src/cli/host.mjs setup-token`. Use the one-use token at the configured HTTPS origin. Sign in, confirm the zone, skip SMTP and choose a provider. An empty approved catalog leaves provider selection pending. The app can still serve settings and health checks.
 
-## Configuration contract
+The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
 
-|Input in .env or secret path|Default and validation|
-|---|---|
-|APP_IMAGE, COLLECTOR_IMAGE, POSTGRES_IMAGE|Release-generated full references including sha256 digests. Both StatusRook images must be from one manifest. No floating production upgrade.|
-|COMPOSE_PROFILES, DB_HOST, DB_PORT, DB_NAME|bundled, postgres, 5432, statusrook. For external mode unset bundled profile, set DNS name and verified TLS.|
-|DB_SSLMODE, DB_CA_FILE|Local isolated network mode documented explicitly. External requires verify-full plus trusted CA. Reject insecure downgrade.|
-|APP_DB_URL_FILE, COLLECTOR_DB_URL_FILE, MIGRATION_DB_URL_FILE|Distinct secrets, mounted individually. Initial DBA password file only for database initialization. Never inject all of .env into services.|
-|PUBLIC_URL, BIND_ADDRESS, APP_PORT, TRUSTED_PROXIES|Require canonical https origin or localhost setup mode. Loopback and 8080, empty proxy trust by default. Reject wildcard trust.|
-|AUTH_SECRET_FILE, KEYRING_FILE|Independent random ≥32-byte secrets mounted only to app. Fail readiness if missing.|
-|OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_SECRET_FILE|All absent by default. Require complete set and approved endpoint policy.|
-|POLL_FLOOR_SECONDS, POLL_CONCURRENCY, CUSTOM_PROVIDER_DIR|60, 8, absent. Reject below provider limits. Local directory requires separate explicit host policy.|
-|LOG_LEVEL, DELIVERY_PAUSED, TZ|info, false, UTC. Host pause always wins over UI during recovery. Display timezone is an app setting.|
-
-Use .env.example with explanatory comments and no working credentials. Init command generates protected files with mode 0600 in a 0700 directory for an appropriate host UID. Verify non-root container readability without world-readable mounts. Provide a documented manual alternative. Exclude files from source, image contexts, diagnostics and backups stored with the DB.
-
-## Fresh installation
-
-1. Check supported Docker Engine with Compose v2, architecture, memory/disk, DNS, clock and chosen HTTPS origin. Download release bundle. Verify signed manifest, source revision, app/collector digests and architecture before running. Offline transfers can import matching images with the checksums and local documentation.
-2. Run the documented one-shot init from the verified app image with only a new configuration directory mounted. It writes .env defaults and random role passwords and key files without a Docker socket. Set public URL and proxy. Validate with `docker compose --env-file .env config --quiet`.
-3. Bundled DB initialization creates dedicated logins through a reviewed first-boot script mounted only in postgres. Grant no runtime owner rights. Initialization runs only on a fresh volume. External DBA prepares matching roles and database from a documented grant script. Disable the bundled profile. Migrator uses a bounded readiness loop for both modes, avoiding a hard dependency on a missing postgres service.
-4. Run `docker compose --env-file .env pull` and `docker compose --env-file .env up -d`. Migration holds a DB advisory lock and exits successfully before runtime services via service_completed_successfully. On failure inspect redacted logs, fix configuration and retry the one-shot operation. Never drop data automatically.
-5. Run `docker compose exec app statusrook setup-token` in a trusted console. Visit setup over the configured origin or a loopback tunnel, claim, choose services and send a test. Verify dashboard, health, normal heartbeat and backup. For local development use `docker compose --env-file .env -f docker-compose-dev.yml up --build`.
-
-Set proxy read timeout ≥75 seconds, disable SSE buffering/caching and preserve Last-Event-ID. Health probes every 15 seconds with 5-second timeout, startup grace 60 seconds and three failures. Liveness checks process responsiveness. Readiness checks DB access, migration version and required secrets. Collector heartbeat every 15 seconds, overdue at 60 seconds. App remains ready during provider failures. A Docker unhealthy flag alone does not repair a wedged process. Document restart policy unless-stopped, bounded startup retries and clear operator alerts.
+Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External database support and the remaining operational procedures below are design targets.
 
 ## Backups and recovery
 

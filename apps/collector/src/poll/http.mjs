@@ -1,64 +1,9 @@
-import { Resolver } from 'node:dns/promises'
+import { dial, resolve, publicUrl } from '@statusrook/shared/network'
+export { dial, resolve }
 import { Agent, get } from 'node:https'
-import { connect } from 'node:tls'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
-import ipaddr from 'ipaddr.js'
-import { publicUrl } from './url.mjs'
-
 const limit = 2 * 1024 * 1024
-
-export async function resolve(host, signal, resolver = new Resolver()) {
-  signal.throwIfAborted()
-  const cancel = () => resolver.cancel()
-  signal.addEventListener('abort', cancel, { once: true })
-  try {
-    const answers = (
-      await Promise.all(
-        ['resolve4', 'resolve6'].map((method) =>
-          resolver[method](host + '.').catch((error) => {
-            if (error.code === 'ENODATA') return []
-            throw error
-          }),
-        ),
-      )
-    ).flat()
-    if (
-      !answers.length ||
-      answers.some((value) => {
-        const ip = ipaddr.parse(value)
-        return (
-          ip.range() !== 'unicast' ||
-          value === '168.63.129.16' ||
-          (ip.kind() === 'ipv6' && !ip.match(ipaddr.parseCIDR('2000::/3')))
-        )
-      })
-    )
-      throw new Error('unsafe-dns')
-    return answers[0]
-  } finally {
-    signal.removeEventListener('abort', cancel)
-  }
-}
-
-// Do not hand a socket to the HTTP writer until TLS and peer checks finish.
-export function dial(host, address, signal, done, open = connect) {
-  const socket = open({ host: address, port: 443, servername: host, rejectUnauthorized: true, signal })
-  const fail = (error) => done(error)
-  socket.once('error', fail)
-  socket.once('secureConnect', () => {
-    socket.off('error', fail)
-    if (
-      !socket.authorized ||
-      !socket.remoteAddress ||
-      ipaddr.parse(socket.remoteAddress).toString() !== ipaddr.parse(address).toString()
-    ) {
-      socket.destroy()
-      return done(new Error('unsafe-peer'))
-    }
-    done(null, socket)
-  })
-}
 
 export async function read(response, signal) {
   const { headers, statusCode: status } = response

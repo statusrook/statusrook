@@ -13,8 +13,8 @@
     "@statusrook/db": "workspace:*",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "ipaddr.js": "2.5.0",
     "saxes": "6.0.0",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "@statusrook/shared": "workspace:*"
   }
 }

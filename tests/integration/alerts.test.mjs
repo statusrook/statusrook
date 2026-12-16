@@ -234,4 +234,31 @@ test('durable rules, recovery, leases and bounded delivery', async (t) => {
       assert.equal((await delivery(calls[0].payload.deliveryId)).state, 'accepted')
     },
   )
+  await t.test('SMTP checkpoints survive retries and contain only recipient slots', async () => {
+    const key = randomUUID()
+    const wrapped = seal(key, { label: 'mail-fixture' }, ring)
+    await rows(
+      `INSERT INTO app.channel(id,kind,label,key_id,nonce,encrypted_config,enabled)
+      VALUES($1,'smtp','Mail fixture',$2,$3,$4,true)`,
+      [key, wrapped.keyId, wrapped.nonce, wrapped.ciphertext],
+    )
+    const { id } = await first(
+      "INSERT INTO app.delivery(test,channel_id,channel_version,dedup_key) VALUES(true,$1,1,'fixture-mail') RETURNING id",
+      [key],
+    )
+    const slots = { 0: 'accepted', 1: 'permanent', 2: 'transient' }
+    const seen = []
+    const transports = {
+      smtp: async (_, payload, signal, previous, checkpoint) => {
+        seen.push(previous)
+        await checkpoint(slots)
+        return { protocol: 'smtp', status: 450, slots }
+      },
+    }
+    await dispatch(pool, id, transports, ring)
+    assert.equal((await delivery(id)).last_code, 'smtp-partial')
+    await rows('UPDATE app.delivery SET next_at=now() WHERE id=$1', [id])
+    await dispatch(pool, id, transports, ring)
+    assert.deepEqual(seen, [{}, slots])
+  })
 })

@@ -6,14 +6,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "dev": "node --watch src/server.mjs"
+    "dev": "node --watch src/server.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@statusrook/db": "workspace:*",
     "@node-rs/argon2": "2.2.2",
+    "@statusrook/db": "workspace:*",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.10",
-    "pg": "8.23.1"
+    "nodemailer": "10.6.7",
+    "pg": "8.23.1",
+    "@statusrook/shared": "workspace:*"
   }
 }
