@@ -103,7 +103,32 @@ test('PG17 catalog, shared quotas, fencing and evidence', async (t) => {
   )
   advance(6000)
   const [sixth] = await next()
-  const warnings = await save(sixth, good('new'))
+  const response = good('new')
+  const payload = JSON.parse(response.body)
+  payload.incidents.push({
+    id: 'outage',
+    status: 'investigating',
+    impact: 'major',
+    components: [{ id: 'new' }],
+    created_at: now.toISOString(),
+    updated_at: now.toISOString(),
+  })
+  response.body = Buffer.from(JSON.stringify(payload))
+  // Fail after both the reducer and the validator write, just before commit.
+  await owner.query(`CREATE FUNCTION ingest.interrupt_test() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'fixture failure'; END $$;
+    CREATE TRIGGER stop_test BEFORE INSERT ON ingest.hour FOR EACH ROW EXECUTE FUNCTION ingest.interrupt_test()`)
+  await assert.rejects(save(sixth, response), /fixture failure/)
+  assert.deepEqual((await poll()).last_valid, evidence.last_valid)
+  assert.deepEqual(await query('SELECT upstream_key FROM catalog.dimension WHERE retired_at IS NULL'), [
+    { upstream_key: 'old' },
+  ])
+  for (const table of ['incident', 'incident_scope', 'revision', 'event']) {
+    assert.deepEqual(await query('SELECT FROM facts.' + table), [])
+  }
+  await owner.query('DROP TRIGGER stop_test ON ingest.hour')
+  const warnings = await save(sixth, response)
+  assert.deepEqual(await query('SELECT type FROM facts.event'), [{ type: 'opened' }])
   assert.equal(warnings[0].code, 'retired-dimension')
   assert.equal(
     (

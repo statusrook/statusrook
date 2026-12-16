@@ -6,6 +6,8 @@ import { claim, finish, plan } from './poll/leases.mjs'
 import { conditional, evaluate } from './poll/result.mjs'
 import { request } from './poll/http.mjs'
 import { summary } from './adapters/statuspage.mjs'
+import { googleCloud, instatusSummary } from './adapters/cloud.mjs'
+import { feed } from './adapters/xml.mjs'
 
 const controller = new AbortController()
 const { signal } = controller
@@ -14,7 +16,13 @@ process.once('SIGTERM', () => controller.abort())
 const catalog = await build()
 const policy = plan(catalog)
 const pool = database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
-const parsers = new Map([['statuspage', summary]])
+const parsers = new Map([
+  ['statuspage', summary],
+  ['gcp', googleCloud],
+  ['instatus', instatusSummary],
+  ['atom', feed('atom')],
+  ['rss', feed('rss')],
+])
 
 function warn(warnings) {
   for (const warning of warnings ?? []) console.warn(warning.code, warning.id)

@@ -36,6 +36,7 @@ export function evaluate(job, response, now, parser) {
     const result = parser(body, headers)
     if (
       result.coverage !== job.source.coverage ||
+      result.incidents?.some((item) => Date.parse(item.reportedAt) > +now) ||
       !Number.isInteger(result.count) ||
       result.count < 0 ||
       result.count > 2000 ||

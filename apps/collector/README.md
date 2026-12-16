@@ -1,6 +1,6 @@
 # @statusrook/collector
 
-The development worker uses the collector database role. It revalidates the bundled catalog at startup, synchronizes it in one transaction, then records the catalog hash in the heartbeat. An empty approved catalog is valid. Only the Statuspage summary envelope and component inventory are wired into this polling milestone. Unsupported adapters fail closed before network access. Incident reduction and live provider qualification remain separate work.
+The development worker uses the collector database role. It revalidates the bundled catalog at startup, synchronizes it in one transaction, then records the catalog hash in the heartbeat. An empty approved catalog is valid. The worker supports Statuspage summaries, RSS, Atom, Google Cloud incidents and the Instatus public summary. Unsupported adapters fail closed before network access. No live providers are approved.
 
 ## Reproduce the acceptance checks
 
@@ -13,6 +13,8 @@ Run from the repository root with the pinned Node and pnpm versions, OpenSSL and
 |#23| `bash tests/integration/run.sh` |Two concurrent PostgreSQL claimers, eight global leases, one per origin, shared quota groups, restart and enable jitter, rolling cap, expired generation and duplicate monitors.|
 |#24|Both commands|Conditional requests, changed mapping, invalid validators, dated host block, schema drift, backoff and an in-flight disable.|
 |#25| `bash tests/integration/run.sh` |Repeat import checks PostgreSQL row versions. Changing a component key retires the old row with a warning while both monitor selections retain their original IDs.|
+|#26–29| `pnpm --filter @statusrook/collector test` |Synthetic Statuspage component, resolution, scheduled work and partial input cases, RSS and Atom identity and limits, Google Cloud scope changes and Instatus version drift.|
+|#30| `bash tests/integration/run.sh` |Replay, late and simultaneous changes, historical scope preservation, reopening and rollback after event and validator writes.|
 
 Run `bash tests/integration/development.sh` for watch reload, readiness and secret isolation. Tests use generated local certificates and synthetic payloads. They require no publisher credentials or live feeds.
 
