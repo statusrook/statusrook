@@ -119,6 +119,72 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 3600
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "collection",
+              "id",
+              "label",
+              "status",
+              "states"
+            ],
+            "properties": {
+              "collection": {
+                "enum": [
+                  "/components",
+                  "/services",
+                  "/data",
+                  "/data/components"
+                ]
+              },
+              "id": {
+                "enum": [
+                  "/id",
+                  "/key"
+                ]
+              },
+              "label": {
+                "enum": [
+                  "/name",
+                  "/label",
+                  "/attributes/name"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "/status",
+                  "/state",
+                  "/attributes/status"
+                ]
+              },
+              "states": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 32,
+                "propertyNames": {
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "prototype",
+                      "constructor"
+                    ]
+                  }
+                },
+                "additionalProperties": {
+                  "enum": [
+                    "operational",
+                    "degraded",
+                    "partial",
+                    "major",
+                    "unknown",
+                    "maintenance"
+                  ]
+                }
+              }
+            }
           }
         },
         "required": [
@@ -132,7 +198,79 @@
           "staleAfterSeconds",
           "requestsPerHour"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "json"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mapping": {}
+              },
+              "required": [
+                "mapping"
+              ]
+            },
+            "else": {
+              "properties": {
+                "mapping": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "json",
+                    "better-stack"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "type": "array",
+                  "contains": {
+                    "const": "components"
+                  },
+                  "items": {
+                    "enum": [
+                      "components",
+                      "impact"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "better-stack"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "pattern": "^https://[^/?#]+/index[.]json$"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "review": {

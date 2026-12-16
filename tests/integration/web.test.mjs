@@ -123,7 +123,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       ('other','Other','{}','saas','https://other.example.org',decode(repeat('ab',32),'hex'),'[]'),
       ('held','Held','{}','saas','https://held.example.org',decode(repeat('cd',32),'hex'),'[]')`)
     await owner.query(`INSERT INTO catalog.source(provider_id,source_key,adapter,origin,interval_s,coverage)
-      SELECT id,'feed','statuspage',homepage,300,'snapshot' FROM catalog.provider WHERE id<>'held'`)
+      SELECT id,'feed',CASE WHEN id='other' THEN 'better-stack' ELSE 'json' END,homepage,300,'snapshot' FROM catalog.provider WHERE id<>'held'`)
     await owner.query(`INSERT INTO catalog.dimension(id,provider_id,kind,upstream_key,label) VALUES
       ($1,'demo','component','api','API'),($2,'demo','region','west','West'),($3,'demo','region','east','East')`,[component,region,other])
     await owner.query("INSERT INTO catalog.scope(provider_id,mode,component_id,region_id) VALUES('demo','specific',$1,$2)",[component,region])
@@ -135,6 +135,8 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     const query='providers?q=NIMb&category=ClOud&region=wEST&capability=COMPONENTS'
     const [provider]=(await get(query+'&monitored=false')).items
     assert.equal(provider.id,'demo')
+    assert.match(provider.limitations[0],/Mapped JSON/)
+    assert.match((await get('providers/other')).limitations[0],/Better Stack public snapshots may be cached/)
     assert.equal((await get('providers/held')).retired,true)
     const page=await get('providers?limit=1')
     assert.ok(page.nextCursor)

@@ -1,3 +1,4 @@
+import { betterStack, mappedComponents } from './adapters/components.mjs'
 import { setTimeout } from 'node:timers/promises'
 import { connectionStringFromFile, database, ready } from '@statusrook/db'
 import { build } from './catalog/build.mjs'
@@ -18,6 +19,8 @@ const policy = plan(catalog)
 const pool = database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
 const parsers = new Map([
   ['statuspage', summary],
+  ['json', mappedComponents],
+  ['better-stack', betterStack],
   ['gcp', googleCloud],
   ['instatus', instatusSummary],
   ['atom', feed('atom')],

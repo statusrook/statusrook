@@ -40,3 +40,9 @@ Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow 
 - For #42–43 run `pnpm --filter @statusrook/app test` with OpenSSL available. Local HTTPS and TLS mail receivers check raw signatures, retry IDs, redirect handling, partial recipient refusal, required TLS, certificate mismatch and header injection. They do not contact real recipients.
 - For #44–45 run `bash tests/integration/run.sh` and `pnpm exec playwright test tests/e2e/catalog.spec.mjs`. These cover role separation, version changes, preview, isolated tests, persisted recipient outcomes, filters, concurrent replay, one audit entry and mobile keyboard controls.
 - For #46 run `bash tests/images/first-run.sh` on a Docker host with Compose v2 and Python 3. It uses an empty Docker configuration, a fresh project, one temporary migration and no builds. It verifies three running services, no PostgreSQL host port and setup token generation. The test removes only its temporary project and volume. The release workflow passes the candidate digest pair through APP_IMAGE and COLLECTOR_IMAGE.
+
+## Recovery, pilot and component adapters
+
+- Run `bash tests/integration/run.sh` for #47, #48 and #50. It checks pilot data on a synthetic PostgreSQL instance, verifies catalog limitations through the API and runs the [encrypted restore drill](../docs/installation/README.md#rehearse-the-restore-offline). The final JSON line records counts, role denials and recovery time.
+- For #48, run `node tests/integration/pilot.mjs` to check readiness. A nonzero result is expected with fewer than ten approvals. Only a [private deployment and volunteer review](../docs/operations/private-pilot.md) can supply pilot evidence.
+- For #49–50 run `pnpm --filter @statusrook/collector test`. The synthetic component fixtures exercise strict YAML validation, unknown states, incomplete snapshots, stale third parties and cache revalidation without contacting providers.

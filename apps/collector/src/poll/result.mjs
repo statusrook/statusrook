@@ -19,6 +19,11 @@ export function evaluate(job, response, now, parser) {
     ? new Date(Math.min(8640000000000000, +now + Number(retry) * 1000))
     : date(retry)
   if (status !== 200 && status !== 304) return { error: 'http-' + status, retryAt }
+  if (job.source?.adapter === 'better-stack' && headers.age !== undefined &&
+      (!/^\d+$/.test(headers.age) || Number(headers.age) >= job.horizon))
+    return { error: 'invalid-payload' }
+  const cache = job.source?.adapter === 'better-stack' && headers.age !== undefined
+    ? { cacheAge: Number(headers.age) } : {}
   const etag = /^(?:W\/)?"[\x21\x23-\x7e]{0,512}"$/.test(headers.etag) ? headers.etag : null
   const modified = date(headers['last-modified'])
   if (status === 304) {
@@ -29,11 +34,11 @@ export function evaluate(job, response, now, parser) {
       ('last-modified' in headers && (!modified || +sent.modified !== +modified))
     )
       return { error: 'invalid-304' }
-    return { unchanged: true, ...sent, digest: job.snapshot_hash }
+    return { unchanged: true, ...cache, ...sent, digest: job.snapshot_hash }
   }
   try {
     if (!body?.length || modified > now) throw new Error()
-    const result = parser(body, headers)
+    const result = parser(body, headers, job.source)
     if (
       result.coverage !== job.source.coverage ||
       result.incidents?.some((item) => Date.parse(item.reportedAt) > +now) ||
@@ -46,7 +51,7 @@ export function evaluate(job, response, now, parser) {
           +now - result.timestamp >= job.horizon * 1000))
     )
       throw new Error()
-    return { digest: createHash('sha256').update(body).digest(), etag, modified, result }
+    return { ...cache, digest: createHash('sha256').update(body).digest(), etag, modified, result }
   } catch {
     return { error: 'invalid-payload', retryAt }
   }
