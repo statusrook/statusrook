@@ -8,8 +8,10 @@ COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
 COPY tests/feasibility/package.json ./tests/feasibility/
 RUN pnpm install --frozen-lockfile
+COPY providers ./providers
 COPY packages/db ./packages/db
 COPY apps/app ./apps/app
+COPY apps/collector/src ./apps/collector/src
 COPY tests/integration ./tests/integration
 USER node
 CMD ["node", "--test", "tests/integration/*.test.mjs"]

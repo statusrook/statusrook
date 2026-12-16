@@ -1,0 +1,183 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { database, migrate } from '../../packages/db/src/index.mjs'
+import { synchronize } from '../../apps/collector/src/catalog/sync.mjs'
+import { claim, finish, plan } from '../../apps/collector/src/poll/leases.mjs'
+import { conditional, evaluate } from '../../apps/collector/src/poll/result.mjs'
+import { summary } from '../../apps/collector/src/adapters/statuspage.mjs'
+
+test('PG17 catalog, shared quotas, fencing and evidence', async (t) => {
+  const connect = (role) => database('postgresql://statusrook_' + role + ':fixture-only@postgres/statusrook_poll')
+  const owner = connect('owner'),
+    app = connect('app'),
+    pool = connect('collector')
+  t.after(() => Promise.all([owner.end(), app.end(), pool.end()]))
+  await migrate(owner)
+  const source = {
+    key: 'feed',
+    endpoint: 'https://example.org/summary',
+    adapter: 'statuspage',
+    coverage: 'snapshot',
+    intervalSeconds: 300,
+    minimumSeconds: 60,
+    requestsPerHour: 12,
+    staleAfterSeconds: 900,
+  }
+  const provider = {
+    id: 'demo',
+    name: 'Demo',
+    category: 'cloud',
+    homepage: 'https://example.org/',
+    capabilities: ['components'],
+    sources: [source],
+    digest: 'ab'.repeat(32),
+  }
+  const catalog = { providers: [provider] }
+  const policy = plan(catalog)
+  const query = async (sql) => (await pool.query(sql)).rows
+  const poll = async () => (await query('SELECT * FROM ingest.poll'))[0]
+  await synchronize(pool, catalog)
+  const versions = 'SELECT p.xmin,s.xmin AS source FROM catalog.provider p,catalog.source s'
+  const initial = await query(versions)
+  await synchronize(pool, catalog)
+  assert.deepEqual(await query(versions), initial)
+  await app.query("INSERT INTO watch.monitor(name,provider_id) VALUES('first','demo'),('second','demo')")
+  let now = new Date(Date.now() + 1000)
+  const advance = (seconds) => {
+    now = new Date(+now + seconds * 1000)
+  }
+  const opts = { time: () => now, random: () => 0.5 }
+  const next = () => claim(pool, policy, opts)
+  const save = (job, response) => finish(pool, job, evaluate(job, response, now, summary), opts)
+  const good = (id) => ({
+    status: 200,
+    headers: { etag: '"v1"', 'content-type': 'application/json' },
+    body: Buffer.from(
+      JSON.stringify({
+        page: { id: 'demo' },
+        status: { indicator: 'none' },
+        incidents: [],
+        scheduled_maintenances: [],
+        components: [{ id, name: 'API', status: 'operational' }],
+      }),
+    ),
+  })
+  assert.deepEqual(await next(), [])
+  assert.equal(+(await poll()).due_at - now, 7500)
+  advance(8)
+  const jobs = (await Promise.all([next(), next()])).flat()
+  assert.equal(jobs.length, 1)
+  const [expired] = jobs
+  advance(31)
+  assert.deepEqual(await next(), [])
+  advance(269)
+  const [first] = await next()
+  assert.deepEqual(await save(first, good('old')), [])
+  assert.equal(await save(expired, good('lost')), null)
+  assert.equal(+(await poll()).due_at - now, 315000)
+  await app.query(
+    `INSERT INTO watch.selection SELECT m.id,m.provider_id,d.id FROM watch.monitor m,catalog.dimension d`,
+  )
+  advance(315)
+  const [second] = await next()
+  assert.equal(conditional(second).etag, '"v1"')
+  await save(second, { status: 304, headers: {} })
+  const evidence = await poll()
+  assert.deepEqual(evidence.last_valid, now)
+  advance(315)
+  const [third] = await next()
+  await save(third, { status: 304, headers: { etag: '"other"' } })
+  assert.equal((await poll()).etag, null)
+  advance(315)
+  const [fourth] = await next()
+  await save(fourth, { ...good('old'), body: Buffer.from('{}') })
+  assert.deepEqual((await poll()).last_valid, evidence.last_valid)
+  assert.deepEqual((await poll()).snapshot_hash, evidence.snapshot_hash)
+  advance(1260)
+  const [fifth] = await next()
+  const retry = new Date(+now + 6000000)
+  await save(fifth, { status: 429, headers: { 'retry-after': retry.toUTCString() } })
+  assert.equal(
+    +(await query('SELECT blocked_until FROM ingest.origin'))[0].blocked_until,
+    Date.parse(retry.toUTCString()),
+  )
+  advance(6000)
+  const [sixth] = await next()
+  const warnings = await save(sixth, good('new'))
+  assert.equal(warnings[0].code, 'retired-dimension')
+  assert.equal(
+    (
+      await query(`SELECT FROM watch.selection s JOIN catalog.dimension d ON d.id=s.dimension_id
+    WHERE d.retired_at IS NOT NULL AND upstream_key='old'`)
+    ).length,
+    2,
+  )
+  advance(316)
+  await pool.query(
+    `INSERT INTO ingest.request_window(quota_key,reserved_at)
+    SELECT 'https://example.org',$1 FROM generate_series(1,12)`,
+    [now],
+  )
+  assert.deepEqual(await next(), [])
+  advance(3600)
+  const [pending] = await next()
+  await app.query('UPDATE watch.monitor SET enabled=false')
+  const before = await poll()
+  assert.equal(await save(pending, good('disabled')), null)
+  assert.deepEqual(await next(), [])
+  assert.deepEqual((await poll()).last_valid, before.last_valid)
+  await synchronize(pool, { providers: [] })
+  assert.equal((await query('SELECT FROM catalog.source WHERE retired_at IS NULL')).length, 0)
+})
+
+test('eight global leases, one per origin and shared budgets across hosts', async (t) => {
+  const pool = database('postgresql://statusrook_collector:fixture-only@postgres/statusrook_poll')
+  const app = database('postgresql://statusrook_app:fixture-only@postgres/statusrook_poll')
+  t.after(() => Promise.all([app.end(), pool.end()]))
+  const catalog = {
+    providers: Array.from({ length: 11 }, (_, index) => ({
+      id: 'host' + index,
+      name: 'Host ' + index,
+      category: 'cloud',
+      homepage: 'https://example.org',
+      digest: 'cd'.repeat(32),
+      capabilities: [],
+      sources: [
+        {
+          key: 'feed',
+          endpoint: 'https://feed' + (index === 1 ? 0 : index) + '.example.org/' + index,
+          quotaGroup: index === 2 || index === 3 ? 'shared' : undefined,
+          adapter: 'statuspage',
+          coverage: 'snapshot',
+          intervalSeconds: 60,
+          minimumSeconds: 60,
+          requestsPerHour: 60,
+          staleAfterSeconds: 180,
+        },
+      ],
+    })),
+  }
+  await synchronize(pool, catalog)
+  await app.query(`INSERT INTO watch.monitor(name,provider_id)
+    SELECT name,id FROM catalog.provider WHERE retired_at IS NULL`)
+  let now = new Date(Date.now() + 20000000)
+  const opts = { time: () => now, random: () => 0.5, restart: true }
+  const next = () => claim(pool, plan(catalog), opts)
+  assert.deepEqual(await next(), [])
+  now = new Date(+now + 29000)
+  assert.deepEqual(await next(), [])
+  now = new Date(+now + 1000)
+  const jobs = (await Promise.all([next(), next()])).flat()
+  assert.equal(jobs.length, 8)
+  assert.equal(new Set(jobs.map((j) => j.origin)).size, 8)
+  assert.equal(new Set(jobs.map((j) => j.source.quotaGroup ?? j.origin)).size, 8)
+  for (const job of jobs) await finish(pool, job, { error: 'transport' }, opts)
+  const remaining = await next()
+  assert.equal(remaining.length, 1)
+  assert.equal(new Set([...jobs, ...remaining].map((j) => j.source.quotaGroup ?? j.origin)).size, 9)
+  await finish(pool, remaining[0], { error: 'transport' }, opts)
+  now = new Date(+now + 59000)
+  assert.deepEqual(await next(), [])
+  now = new Date(+now + 1000)
+  assert.equal((await next()).length, 2)
+})

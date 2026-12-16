@@ -8,6 +8,7 @@ COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
 COPY tests/feasibility/package.json ./tests/feasibility/
 RUN pnpm install --frozen-lockfile
+COPY providers ./providers
 COPY packages/db/src ./packages/db/src
 COPY apps/app/src ./apps/app/src
 COPY apps/collector/src ./apps/collector/src

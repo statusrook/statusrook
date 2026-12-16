@@ -16,13 +16,13 @@ Use PostgreSQL 17 for the first supported deployment. Tables below define the lo
 |app.api_token|owner_id → user, prefix U, digest U, scopes text[], expires_at, last_used_at?, revoked_at?.|
 |app.audit|actor_id?, action, target_type, target_id?, occurred_at, request_id, sanitized_diff jsonb. Allow inserts, disallow runtime mutation.|
 |catalog.provider|id text PK, name, category, aliases text[], homepage, definition_hash, capabilities jsonb, retired_at?, successor_id? → provider.|
-|catalog.source|provider_id → provider, source_key, adapter, origin, interval_s, coverage, U(provider_id,source_key). Exact endpoint from immutable definition.|
+|catalog.source|provider_id → provider, source_key, adapter, origin, interval_s, coverage, mapping_hash?, retired_at?, U(provider_id,source_key). Exact endpoint from immutable definition.|
 |catalog.dimension|provider_id → provider, kind component/region, upstream_key, label, retired_at?, U(provider_id,kind,upstream_key).|
 |catalog.scope|provider_id → provider, component_id? and region_id? → dimension, mode specific/global/unspecified. U NULLS NOT DISTINCT(provider_id,component_id,region_id,mode). Validate kind and provider using composite FKs or a constraint trigger.|
 |watch.monitor|name, provider_id → provider, enabled, interval_s?, include_unspecified bool, retired_at?. App owns writes.|
 |watch.selection|monitor_id → monitor, dimension_id → dimension, PK(both). Within-kind OR and across-kind AND. Empty kind means all.|
 |watch.period|monitor_id → monitor, start_at, end_at?, revision, frozen selection jsonb, U(monitor_id,revision). Close on disable or edit and open for next enabled revision.|
-|ingest.poll|source_id PK → source, due_at, lease_until?, generation bigint, etag?, modified?, last_attempt?, last_valid?, valid_until?, errors int, retry_after?, error_code?, latency_ms?, snapshot_hash?.|
+|ingest.poll|source_id PK → source, due_at, lease_until?, generation bigint, etag?, modified?, last_attempt?, last_valid?, valid_until?, errors int, retry_after?, error_code?, latency_ms?, snapshot_hash?, baseline_hash?, denied, quarantined, suspended.|
 |ingest.origin|origin PK, next_allowed, blocked_until?, lease_until?, lease_generation. Shared per-host cooldown.|
 |ingest.heartbeat|worker text PK, build, catalog_hash, seen_at, last_cycle_at, pending_count, last_error_code?.|
 |ingest.hour|source_id → source, utc_hour, attempts, valid, unchanged, failures, bytes, PK(source_id,utc_hour).|
