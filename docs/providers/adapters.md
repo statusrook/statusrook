@@ -92,3 +92,23 @@ The [offline checks](../../apps/collector/README.md) cover the following formats
 - The [Instatus public summary](https://instatus.com/help/api/public-data) uses the unversioned summary shape with active incident and maintenance lists. Versioned envelopes require a separate parser. A coarse issue flag leaves severity unknown.
 
 The collector namespaces incident keys by source and kind within a provider. It seeds the first valid response without sending historical transitions. Exact replay inserts no duplicate revision. A timestamp-only refresh emits no event. A late correction stays in history. A different payload at the same timestamp raises a conflict warning and preserves the accepted state. A newer explicit reopening creates a new opening event. The same PostgreSQL transaction commits the current scope links, revision, event, validators and hourly counters.
+
+## Component snapshots
+
+The `json` adapter requires a mapping like this source fragment. The [schema](../../providers/schema.json) lists every accepted collection and item pointer. Only components and impact may be advertised. Collection paths start at the document root. Each scalar path starts at one item.
+
+```yaml
+adapter: json
+coverage: snapshot
+capabilities: [components, impact]
+mapping:
+  collection: /data/components
+  id: /id
+  label: /name
+  status: /attributes/status
+  states: {ok: operational, outage: major, work: maintenance}
+```
+
+The parser requires a nonempty array of up to 2,000 unique components with string IDs, labels and states. Unknown literals produce unknown impact and a warning. Maintenance is a separate flag. Invalid rows reject the complete response. Mapping changes invalidate the existing validator baseline.
+
+The `better-stack` adapter uses the [public JSON subscription](https://betterstack.com/docs/uptime/status-pages/subscribing-to-status-updates/subscribing-to-api/) at the reviewed origin's `/index.json`. No mapping or account token is accepted. Resource references must match included resource IDs. Only current component status is mapped. Missing regions, incident history and maintenance schedules remain unavailable. Third-party resources marked stale have unknown impact. HTTP Age reduces remaining freshness, and responses at or beyond the horizon are rejected. A 304 requires a matching stored baseline and sent validator. The catalog discloses caching and scope limitations. Adapter support does not approve a publisher.

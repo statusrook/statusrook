@@ -141,12 +141,14 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
     const { errors, denied, due } = schedule(job, result, now, random)
     const warnings = []
     if (!result.error && !result.unchanged) {
+      warnings.push(...(result.result.warnings ?? []))
       for (const [kind, items] of Object.entries(result.result.dimensions ?? {})) {
         warnings.push(...(await dimensions(db, job.provider_id, kind, items)))
       }
       warnings.push(...(await reduce(db, job, result.result.incidents ?? [], now)))
     }
-    if (!result.error) await recordCoverage(db,job,result,now,after(now,job.horizon))
+    const validUntil = result.error ? job.valid_until : after(now, job.horizon - (result.cacheAge ?? 0))
+    if (!result.error) await recordCoverage(db, job, result, now, validUntil)
     await db.query(
       `UPDATE ingest.origin SET lease_until=NULL,blocked_until=greatest(blocked_until,$2)
       WHERE origin=$1`,
@@ -174,7 +176,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
         result.error === 'invalid-304' ? null : result.error ? job.modified : result.modified,
         result.error ? job.baseline_hash : job.mapping_hash,
         result.error ? job.last_valid : now,
-        result.error ? job.valid_until : after(now, job.horizon),
+        validUntil,
         result.error ? job.snapshot_hash : result.digest,
       ],
     )

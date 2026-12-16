@@ -30,13 +30,16 @@ async function providers(db, filters, minimum, id = null, limit = null, offset =
     `SELECT p.id,p.name,p.aliases,p.category,p.homepage,p.capabilities,
   p.retired_at IS NOT NULL OR s.cadence IS NULL AS retired,
   greatest(s.cadence,$7::int) AS "intervalSeconds",
-  CASE WHEN s.events THEN ARRAY['Event feeds cannot establish an all-clear.'] ELSE ARRAY[]::text[] END AS limitations,
+  CASE WHEN s.events THEN ARRAY['Event feeds cannot establish an all-clear.'] ELSE ARRAY[]::text[] END ||
+  CASE WHEN s.better THEN ARRAY['Better Stack public snapshots may be cached. Only current component status is mapped. Regions, incident history and maintenance schedules are unavailable.'] ELSE ARRAY[]::text[] END ||
+  CASE WHEN s.mapped THEN ARRAY['Mapped JSON provides current component status only. Unrecognized states are unknown.'] ELSE ARRAY[]::text[] END AS limitations,
   coalesce((SELECT jsonb_agg(jsonb_build_object('id',id,'name',label,'kind',kind,'retired',retired_at IS NOT NULL)
     ORDER BY label,id) FROM catalog.dimension WHERE provider_id=p.id),'[]') dimensions,
   coalesce((SELECT jsonb_agg(jsonb_build_array(component_id,region_id)) FROM catalog.scope
     WHERE provider_id=p.id AND component_id IS NOT NULL AND region_id IS NOT NULL),'[]') pairs
  FROM catalog.provider p CROSS JOIN LATERAL (
-   SELECT min(interval_s) cadence,bool_or(coverage='events') events FROM catalog.source
+   SELECT min(interval_s) cadence,bool_or(coverage='events') events,
+     bool_or(adapter='better-stack') better, bool_or(adapter='json') mapped FROM catalog.source
    WHERE provider_id=p.id AND retired_at IS NULL
  ) s
  WHERE ($1::text IS NULL OR p.id=$1)

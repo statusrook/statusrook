@@ -63,3 +63,11 @@ node packages/db/src/develop.mjs exec app node apps/app/src/cli/host.mjs reset-a
 ```
 
 The development browser currently supports account setup, sign-in, basic status, settings and user management. Provider polling and a production Compose deployment are separate milestone work.
+
+### Rehearse the restore offline
+
+From a source checkout with Node 24 and Docker Compose, run `node tests/integration/restore.mjs`. The drill builds the integration harness, then uses a private network and disposable PostgreSQL 17 storage. It creates a disabled synthetic channel, dumps with a separate read principal, encrypts the archive using AES-256-GCM and destroys the source cluster. A new cluster receives the original role grants and an authenticated restore in one transaction. Both the process and database pause delivery during verification. No collector or delivery worker runs.
+
+The timer starts before provisioning the replacement cluster and stops after verification. A local run on 2026-12-16 took 2.59 seconds. All 10 migration checksums matched, with one settings row and one channel before and after. Channel decryption succeeded, a modified archive failed authentication, the collector could not read channel secrets and the app could not delete migration records. No writes occurred after the snapshot.
+
+The fixture buffers up to 32 MiB in memory and deletes its temporary key and archive directories. For production use the separate off-host storage and key escrow procedure above. Measure recovery time and data loss again at installation scale.

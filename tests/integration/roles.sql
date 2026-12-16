@@ -20,3 +20,6 @@ REVOKE CREATE, TEMPORARY ON DATABASE statusrook_facts FROM PUBLIC;
 
 CREATE DATABASE statusrook_alerts OWNER statusrook_owner;
 REVOKE CREATE, TEMPORARY ON DATABASE statusrook_alerts FROM PUBLIC;
+
+CREATE DATABASE statusrook_pilot OWNER statusrook_owner;
+REVOKE CREATE, TEMPORARY ON DATABASE statusrook_pilot FROM PUBLIC;

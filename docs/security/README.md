@@ -82,3 +82,9 @@ The same [public address checks](../../packages/shared/src/network.mjs) protect 
 Only administrators with recent authentication can write destination settings. Operators receive the label, protocol, state, configuration flag and version. Credentials, URLs, recipients and remote response bodies never appear in the read API. SMTP stores outcomes by numeric slot so retries can skip recipients already accepted or permanently refused. Test sends share a five-per-minute process limit. Replay keys are scoped to the actor and route. Audit entries contain internal IDs only.
 
 The installation helper creates independent random credentials in an empty host directory. It runs without network access or a Docker socket. Mount only the specific role secret each service needs. PostgreSQL reads bootstrap passwords from separate files during cluster initialization. Treat the database host and directory owner as trusted.
+
+## Restore, pilot and component evidence
+
+Keep the dump encryption key, versioned channel keys and encrypted backup separately controlled. Verify archive authentication before restore. Use isolated storage, block egress, pause delivery and check role denials before reconnecting. The [private pilot](../operations/private-pilot.md) uses read-only aggregate SQL. Monitor choices, raw reports, credentials and volunteer records stay outside the checkout and CI.
+
+JSON source definitions permit only fixed field paths and literal state maps. No dynamic code, URL extraction or inherited property lookup is allowed. Better Stack uses the approved public index with the shared unauthenticated transport. Treat incomplete inventories as invalid. Keep source approval independent of parser availability.

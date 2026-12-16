@@ -5,3 +5,4 @@ compose=(docker compose --project-name "$project" --file tests/integration/compo
 trap '"${compose[@]}" down --volumes' EXIT
 "${compose[@]}" build tests
 "${compose[@]}" up --abort-on-container-exit --exit-code-from tests
+node tests/integration/restore.mjs

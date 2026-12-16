@@ -1,3 +1,4 @@
+import { betterStack } from '../../apps/collector/src/adapters/components.mjs'
 import { monitorTimeline } from '../../apps/app/src/api/evidence.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -223,4 +224,37 @@ test('eight global leases, one per origin and shared budgets across hosts', asyn
   assert.deepEqual(await next(), [])
   now = new Date(+now + 1000)
   assert.equal((await next()).length, 2)
+})
+
+test('Better Stack cache age limits poll and segment freshness across revalidation', async t => {
+  const pool = database('postgresql://statusrook_collector:fixture-only@postgres/statusrook_poll')
+  const app = database('postgresql://statusrook_app:fixture-only@postgres/statusrook_poll')
+  t.after(() => Promise.all([app.end(), pool.end()]))
+  const source = { key: 'feed', endpoint: 'https://cached.example.org/index.json', adapter: 'better-stack',
+    coverage: 'snapshot', intervalSeconds: 300, minimumSeconds: 300, requestsPerHour: 12, staleAfterSeconds: 900 }
+  const catalog = { providers: [{ id: 'cached', name: 'Cached', category: 'cloud',
+    homepage: 'https://cached.example.org/', digest: 'ef'.repeat(32), capabilities: ['components'], sources: [source] }] }
+  await synchronize(pool, catalog)
+  await app.query("INSERT INTO watch.monitor(name,provider_id) VALUES('Cached','cached')")
+  let now = new Date(Date.now() + 30000000)
+  const opts = { time: () => now, random: () => 0.5 }
+  const next = () => claim(pool, plan(catalog), opts)
+  const ref = { id: 'api', type: 'status_page_resource' }
+  const body = Buffer.from(JSON.stringify({
+    data: { id: 'page', type: 'status_page', relationships: { resources: { data: [ref] } } },
+    included: [{ ...ref, attributes: { public_name: 'API', status: 'degraded' } }],
+  }))
+  assert.deepEqual(await next(), [])
+  for (const [status, age, elapsed] of [[200, 60, 8], [304, 375, 315]]) {
+    now = new Date(+now + elapsed * 1000)
+    const [job] = await next()
+    const headers = { age: String(age), etag: '"v1"', 'content-type': 'application/json' }
+    const result = evaluate(job, { status, headers, body: status === 200 ? body : undefined }, now, betterStack)
+    assert.deepEqual(await finish(pool, job, result, opts), [])
+    const { rows: [row] } = await app.query(`SELECT valid_until,valid_through,impact FROM ingest.poll
+      JOIN facts.segment USING(source_id) WHERE source_id=$1 AND end_at IS NULL`, [job.id])
+    assert.equal(+row.valid_until - now, (900 - age) * 1000)
+    assert.deepEqual(row.valid_through, row.valid_until)
+    assert.equal(row.impact, 'degraded')
+  }
 })
