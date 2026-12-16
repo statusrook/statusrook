@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "StatusRook provider definition v1 (draft)",
+  "title": "StatusRook provider definition v1",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -110,6 +110,10 @@
           "staleAfterSeconds": {
             "type": "integer",
             "minimum": 120
+          },
+          "quotaGroup": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,62}$"
           },
           "requestsPerHour": {
             "type": "integer",

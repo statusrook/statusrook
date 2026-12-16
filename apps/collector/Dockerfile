@@ -7,6 +7,7 @@ COPY apps/collector/package.json ./apps/collector/
 COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
 RUN pnpm install --frozen-lockfile
+COPY providers ./providers
 COPY apps/collector/tsconfig.json ./apps/collector/
 COPY apps/collector/src ./apps/collector/src
 RUN pnpm --filter @statusrook/collector run build

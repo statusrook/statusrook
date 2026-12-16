@@ -11,3 +11,6 @@ REVOKE CREATE, TEMPORARY ON DATABASE statusrook_web FROM PUBLIC;
 
 CREATE DATABASE statusrook_upgrade OWNER statusrook_owner;
 REVOKE CREATE, TEMPORARY ON DATABASE statusrook_upgrade FROM PUBLIC;
+
+CREATE DATABASE statusrook_poll OWNER statusrook_owner;
+REVOKE CREATE, TEMPORARY ON DATABASE statusrook_poll FROM PUBLIC;

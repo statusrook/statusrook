@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["apps/**", "packages/**", "tests/**", ".github/**", "package.json", "pnpm-*.yaml", "tsconfig.json", ".gitignore", ".gitattributes", ".dockerignore", ".env.example", "docker-compose*.yml", "NOTICE", "REUSE.toml", ".nvmrc", ".npmrc", "providers/**/.gitkeep"]
+path = ["apps/**", "packages/**", "tests/**", ".github/**", "package.json", "pnpm-*.yaml", "tsconfig.json", ".gitignore", ".gitattributes", ".dockerignore", ".env.example", "docker-compose*.yml", "NOTICE", "REUSE.toml", ".nvmrc", ".npmrc", "providers/**/.gitkeep", "providers/approved.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 StatusRook contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"

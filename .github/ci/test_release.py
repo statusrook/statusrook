@@ -43,6 +43,21 @@ class ReleasePolicy(unittest.TestCase):
         self.assertEqual(tags["statusrook/collector:latest"], "old-collector")
         self.assertEqual(tags["statusrook/app:v1.0.0"], "new-app")
 
+    def test_staging_pulls_every_tag_and_platform_anonymously(self):
+        with patch.object(release, "existing", return_value=None), patch.object(release, "retag"), \
+                patch.object(release, "output", return_value="index"), \
+                patch.object(release, "platforms", return_value={"amd64":"a", "arm64":"b"}), \
+                patch.object(release, "run") as run:
+            release.promote_pair(dict.fromkeys(release.SERVICES, "index"), "stg-sha", "stg")
+        self.assertEqual(run.call_count, 8)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[:2], ("docker", "--config"))
+            self.assertTrue(call.args[2])
+        self.assertEqual({call.args[3:] for call in run.call_args_list},
+                         {("pull", "--platform", f"linux/{arch}", f"statusrook/{service}:{tag}")
+                          for arch in release.ARCHES for service in release.SERVICES
+                          for tag in ("stg", "stg-sha")})
+
     def test_retag_must_preserve_digest(self):
         with patch.object(release, "run"), patch.object(release, "inspect", return_value="changed"):
             with self.assertRaisesRegex(ValueError, "Digest changed"):

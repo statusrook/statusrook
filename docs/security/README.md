@@ -50,3 +50,9 @@ Non-root app and collector, no privileged mode or Docker socket, drop Linux capa
 ## Disclosure
 
 Publish SECURITY.md, private GitHub vulnerability reporting and a tested monitored fallback contact before launch. State supported versions, encrypted contact option and safe reproduction expectations. Target acknowledgment in three business days and triage within seven. Contain exposures, revoke affected credentials, prepare private fix and regression tests, coordinate disclosure, issue advisory with versions and mitigations and publish signed patched artifacts. Track dates and corrective actions without disclosing user data.
+
+### Collector enforcement and verification
+
+The [collector checks](../../apps/collector/README.md) run offline. The worker reads endpoints only from validated, digest-approved bundled definitions. Every GET uses a new DNS resolution and a single TLS connection pinned to a checked address. The worker checks the certificate against the original hostname and verifies the peer before giving the socket to HTTP. It accepts identity or gzip encoding and limits both wire and expanded bodies to 2 MiB. The 20-second deadline covers resolution, connection and reading. Errors recorded in the database contain bounded reason codes. Keep deployment egress restrictions in place.
+
+Migration 007 exposes only the interval floor through the read-only `ingest.policy` view. The collector retains read-only monitor access. Lease generation, mapping, expiry and enabled-monitor checks precede commits of validators and dimension changes. Runtime accounts cannot approve new destination files through the database.
