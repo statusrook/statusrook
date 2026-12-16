@@ -1,44 +1,86 @@
-// Validate the public summary envelope and authoritative component inventory.
-// Incident reduction is separate and must never consume the raw source text.
+import { check, id, instant, json, lookup, record, scopes } from './common.mjs'
+
+const phases = {
+  investigating: 'open',
+  identified: 'identified',
+  monitoring: 'monitoring',
+  resolved: 'resolved',
+  postmortem: 'resolved',
+}
+const maintenance = {
+  scheduled: 'planned',
+  in_progress: 'active',
+  verifying: 'active',
+  completed: 'completed',
+  cancelled: 'cancelled',
+}
+const impacts = { none: 'unknown', maintenance: 'unknown', minor: 'degraded', major: 'partial', critical: 'major' }
+const components = {
+  operational: 'operational',
+  degraded_performance: 'degraded',
+  partial_outage: 'partial',
+  major_outage: 'major',
+  under_maintenance: 'unknown',
+}
+
 export function summary(body, headers) {
-  if (!/^application\/json(?:;|$)/i.test(headers['content-type'])) throw new Error()
-  const data = JSON.parse(new TextDecoder('utf8', { fatal: true }).decode(body))
+  const data = json(body, headers)
+  id(data.page.id)
+  lookup(impacts, data.status.indicator)
   const lists = [data.components, data.incidents, data.scheduled_maintenances]
-  if (
-    !data.page?.id ||
-    !['none', 'minor', 'major', 'critical', 'maintenance'].includes(data.status?.indicator) ||
-    !lists.every(Array.isArray)
-  )
-    throw new Error()
-  const count = lists.reduce((n, list) => n + list.length, 0)
-  if (count > 2000) throw new Error()
-  for (const list of lists) {
-    const ids = new Set()
-    for (const { id, name, status } of list) {
-      if (
-        typeof id !== 'string' ||
-        !/^[a-zA-Z0-9_-]{1,128}$/.test(id) ||
-        ids.has(id) ||
-        typeof name !== 'string' ||
-        !name.trim() ||
-        name.length > 200 ||
-        /[<>\p{Cc}]/u.test(name) ||
-        typeof status !== 'string' ||
-        !status
-      )
-        throw new Error()
-      ids.add(id)
-    }
-  }
-  const component = data.components.map(({ id, name, status }) => {
-    if (
-      !['operational', 'under_maintenance', 'degraded_performance', 'partial_outage', 'major_outage'].includes(
-        status,
-      )
-    ) {
-      throw new Error()
-    }
-    return { key: id, label: name }
+  check(lists.every(Array.isArray))
+  let count = lists.reduce((n, list) => n + list.length, 0)
+  check(count <= 2000)
+  for (const list of lists) check(new Set(list.map((item) => id(item.id))).size === list.length)
+  const inventory = new Set(data.components.map((c) => c.id))
+  const component = data.components.map(({ id: key, name }) => {
+    check(typeof name === 'string' && name.trim() && name.length <= 200 && !/[<>\p{Cc}]/u.test(name))
+    return { key, label: name }
   })
-  return { coverage: 'snapshot', count, dimensions: { component } }
+  const observations = data.components.map((c) => ({
+    key: c.id,
+    impact: lookup(components, c.status),
+    maintenance: c.status === 'under_maintenance',
+  }))
+  function parse(item, kind) {
+    const work = kind === 'maintenance'
+    const states = work ? maintenance : phases
+    const scope = scopes(item.components, 'component')
+    check(scope.every((s) => inventory.has(s.key)))
+    const schedule = work ? { start: instant(item.scheduled_for), end: instant(item.scheduled_until) } : null
+    const base = {
+      key: item.id,
+      kind,
+      scope,
+      schedule,
+      start: item.created_at,
+      impact: lookup(impacts, item.impact),
+    }
+    const updates = item.incident_updates ?? []
+    check(item.created_at && Array.isArray(updates))
+    count += updates.length + scope.length * (1 + updates.length)
+    check(count <= 2000)
+    const latest = record({
+      ...base,
+      phase: lookup(states, item.status),
+      reported: item.updated_at,
+      end: item.resolved_at,
+    })
+    const history = updates
+      .map((u) =>
+        record({
+          ...base,
+          phase: lookup(states, u.status),
+          reported: u.updated_at ?? u.created_at,
+          change: id(u.id),
+        }),
+      )
+      .filter((u) => u.reportedAt < latest.reportedAt)
+    return [...history, latest]
+  }
+  const incidents = [
+    ...data.incidents.flatMap((i) => parse(i, 'incident')),
+    ...data.scheduled_maintenances.flatMap((i) => parse(i, 'maintenance')),
+  ]
+  return { coverage: 'snapshot', count, dimensions: { component }, observations, incidents }
 }

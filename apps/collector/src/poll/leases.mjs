@@ -1,3 +1,4 @@
+import { reduce } from '../reduce/incidents.mjs'
 import { transaction } from '@statusrook/db'
 import { dimensions, mapping } from '../catalog/sync.mjs'
 import { schedule } from './result.mjs'
@@ -142,6 +143,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
       for (const [kind, items] of Object.entries(result.result.dimensions ?? {})) {
         warnings.push(...(await dimensions(db, job.provider_id, kind, items)))
       }
+      warnings.push(...(await reduce(db, job, result.result.incidents ?? [], now)))
     }
     await db.query(
       `UPDATE ingest.origin SET lease_until=NULL,blocked_until=greatest(blocked_until,$2)
