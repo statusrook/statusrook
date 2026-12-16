@@ -46,3 +46,9 @@ Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow 
 - Run `bash tests/integration/run.sh` for #47, #48 and #50. It checks pilot data on a synthetic PostgreSQL instance, verifies catalog limitations through the API and runs the [encrypted restore drill](../docs/installation/README.md#rehearse-the-restore-offline). The final JSON line records counts, role denials and recovery time.
 - For #48, run `node tests/integration/pilot.mjs` to check readiness. A nonzero result is expected with fewer than ten approvals. Only a [private deployment and volunteer review](../docs/operations/private-pilot.md) can supply pilot evidence.
 - For #49–50 run `pnpm --filter @statusrook/collector test`. The synthetic component fixtures exercise strict YAML validation, unknown states, incomplete snapshots, stale third parties and cache revalidation without contacting providers.
+
+## Public event adapters
+
+Run `pnpm --filter @statusrook/collector test` for #51–53. Synthetic RSS fixtures exercise scope, updates, missing items and format drift. The public tracker fixtures cover the fixed endpoint, cancellation, duplicate pages, overflow, schema changes, explicit resolution and replay. No cloud or GitHub requests are made by these fixtures.
+
+Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`. It verifies that empty AWS and Azure feeds leave incidents open, incomplete tracker pages preserve the prior baseline and replay consumes quota without duplicate events.

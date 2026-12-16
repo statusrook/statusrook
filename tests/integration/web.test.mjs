@@ -137,6 +137,13 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.equal(provider.id,'demo')
     assert.match(provider.limitations[0],/Mapped JSON/)
     assert.match((await get('providers/other')).limitations[0],/Better Stack public snapshots may be cached/)
+    for (const [adapter, warning] of [['aws', /Account impact/], ['azure', /Subscription/], ['custom-api', /Closure alone/]]) {
+      await owner.query("UPDATE catalog.source SET adapter=$1,coverage='events' WHERE provider_id='other'", [adapter])
+      const { limitations } = await get('providers/other')
+      assert.match(limitations[0], /cannot establish an all-clear/)
+      assert.match(limitations[1], warning)
+    }
+    await owner.query("UPDATE catalog.source SET adapter='better-stack',coverage='snapshot' WHERE provider_id='other'")
     assert.equal((await get('providers/held')).retired,true)
     const page=await get('providers?limit=1')
     assert.ok(page.nextCursor)

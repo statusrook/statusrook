@@ -88,3 +88,9 @@ The installation helper creates independent random credentials in an empty host 
 Keep the dump encryption key, versioned channel keys and encrypted backup separately controlled. Verify archive authentication before restore. Use isolated storage, block egress, pause delivery and check role denials before reconnecting. The [private pilot](../operations/private-pilot.md) uses read-only aggregate SQL. Monitor choices, raw reports, credentials and volunteer records stay outside the checkout and CI.
 
 JSON source definitions permit only fixed field paths and literal state maps. No dynamic code, URL extraction or inherited property lookup is allowed. Better Stack uses the approved public index with the shared unauthenticated transport. Treat incomplete inventories as invalid. Keep source approval independent of parser availability.
+
+## Public incident feeds
+
+Keep AWS and Azure public RSS separate from credentialed cloud health APIs. Require approval per definition and withhold AWS until source-specific rights are recorded. Treat GUIDs and free text as untrusted. Store digests, reject unexpected XML structures and never infer affected accounts or recovery from prose.
+
+The [fixed tracker adapter](../providers/adapters.md#fixed-custom-protocol) permits only public GitHub repository issue paths and generated query parameters. It cannot load code from a definition, set authentication headers or follow publisher links. All pages use the standard HTTPS client, cancellation signal, origin lease and shared rolling request budget. Hold incomplete pages in memory and never renew freshness on partial success.

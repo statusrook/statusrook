@@ -112,3 +112,19 @@ mapping:
 The parser requires a nonempty array of up to 2,000 unique components with string IDs, labels and states. Unknown literals produce unknown impact and a warning. Maintenance is a separate flag. Invalid rows reject the complete response. Mapping changes invalidate the existing validator baseline.
 
 The `better-stack` adapter uses the [public JSON subscription](https://betterstack.com/docs/uptime/status-pages/subscribing-to-status-updates/subscribing-to-api/) at the reviewed origin's `/index.json`. No mapping or account token is accepted. Resource references must match included resource IDs. Only current component status is mapped. Missing regions, incident history and maintenance schedules remain unavailable. Third-party resources marked stale have unknown impact. HTTP Age reduces remaining freshness, and responses at or beyond the horizon are rejected. A 304 requires a matching stored baseline and sent validator. The catalog discloses caching and scope limitations. Adapter support does not approve a publisher.
+
+## Public event adapters
+
+The `aws`, `azure` and `custom-api` adapters require `coverage: events` and `capabilities: [incidents]`. They do not provide a complete inventory or evidence of an all-clear. All examples are synthetic. No live sources ship with these adapters.
+
+- [AWS Health](https://docs.aws.amazon.com/health/latest/ug/aws-health-dashboard-status.html) warns that RSS format and coverage can change. Keep the definition withheld until a reviewer records permission for the specific feed, cadence, retention and forwarding. No account access is used.
+- [Azure Status](https://learn.microsoft.com/en-us/azure/service-health/azure-status-overview) publishes broad events. Neither subscriptions nor tenants can be inferred. Regions mentioned in prose do not establish structured scope.
+- Both RSS profiles require an RSS channel and direct items with a title, GUID and zoned publication date. The GUID supplies a stable hashed key. Text changes supply a revision digest. A later update under that key can change an incident. Neither disappearance nor words such as “resolved” close it. Scope and severity remain unknown. Review drift or missing closure evidence with the publisher.
+
+### Fixed custom protocol
+
+The sole registered `custom-api` protocol uses GitHub's [public repository issues endpoint](https://docs.github.com/en/rest/issues/issues#list-repository-issues). Review only small public trackers whose maintainers use the following convention. The endpoint must be `https://api.github.com/repos/OWNER/REPO/issues` without a query. The adapter requests all states for the literal label `incident`, ordered by creation ascending. It skips pull requests, keys issues by number and accepts closure only with an explicit `resolved` label and valid close time. A closed item lacking confirmation invalidates the cycle. Labels are a project convention and require publisher review. No titles, bodies, users, tokens or links are imported.
+
+Each [page](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api) uses one separately reserved poll and consumes one shared host quota slot. The adapter generates page numbers locally and ignores response URLs. A short page terminates the cycle. Three full 30-row pages fail closed, so the maximum is 89 matching rows including pull requests. Choose a different protocol for larger histories. Mutable lists can omit entries during pagination. Repeated or decreasing issue numbers invalidate the cycle, and omissions never close an incident.
+
+Only normalized pending records survive between leases in memory. A restart, missed generation, expired continuation, changed mapping or invalid page starts a new cycle. Until completion the previous evidence keeps its original expiry. A successful final transaction commits the combined records. Replaying the same cycle creates no duplicate events.

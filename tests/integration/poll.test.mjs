@@ -1,3 +1,5 @@
+import { pollTracker } from '../../apps/collector/src/poll/tracker.mjs'
+import { feed } from '../../apps/collector/src/adapters/xml.mjs'
 import { betterStack } from '../../apps/collector/src/adapters/components.mjs'
 import { monitorTimeline } from '../../apps/app/src/api/evidence.mjs'
 import test from 'node:test'
@@ -256,5 +258,67 @@ test('Better Stack cache age limits poll and segment freshness across revalidati
     assert.equal(+row.valid_until - now, (900 - age) * 1000)
     assert.deepEqual(row.valid_through, row.valid_until)
     assert.equal(row.impact, 'degraded')
+  }
+})
+
+test('public events preserve open incidents and publish only complete, budgeted tracker cycles', async t => {
+  const pool = database('postgresql://statusrook_collector:fixture-only@postgres/statusrook_poll')
+  const app = database('postgresql://statusrook_app:fixture-only@postgres/statusrook_poll')
+  t.after(() => Promise.all([app.end(), pool.end()]))
+  const pending = new Map()
+  let now = new Date(Date.now() + 50000000)
+  const opts = { time: () => now, random: () => 0 }
+  for (const adapter of ['aws', 'azure', 'custom-api']) {
+    const tracker = adapter === 'custom-api'
+    const endpoint = tracker ? 'https://api.github.com/repos/example/status/issues' : 'https://' + adapter + '.example.org/feed'
+    const source = { key: 'events', endpoint, adapter, coverage: 'events',
+      intervalSeconds: 300, minimumSeconds: 300, requestsPerHour: 12, staleAfterSeconds: 900 }
+    const catalog = { providers: [{ id: adapter, name: adapter, category: 'cloud', homepage: 'https://example.org/',
+      digest: 'bc'.repeat(32), capabilities: ['incidents'], sources: [source] }] }
+    await synchronize(pool, catalog)
+    await app.query('INSERT INTO watch.monitor(name,provider_id) VALUES($1,$1)', [adapter])
+    const policy = plan(catalog)
+    assert.deepEqual(await claim(pool, policy, opts), [])
+    const query = async sql => (await app.query(sql, [adapter])).rows
+    const incidents = () => query('SELECT phase FROM facts.incident WHERE provider_id=$1')
+    async function cycle(payload) {
+      now = new Date(+now + 301000)
+      const [job] = await claim(pool, policy, opts)
+      const response = { status: 200, headers: { 'content-type': tracker ? 'application/json' : 'application/rss+xml' },
+        body: Buffer.from(tracker ? JSON.stringify(payload) : '<rss><channel>' + payload + '</channel></rss>') }
+      const result = tracker
+        ? await pollTracker(job, pending, new AbortController().signal, async () => response)
+        : evaluate(job, response, now, feed(adapter))
+      assert.equal(result.error, undefined)
+      assert.deepEqual(await finish(pool, job, result, opts), [])
+      if (result.pending) pending.set(job.id, result.pending)
+      assert.deepEqual(await claim(pool, policy, opts), [])
+    }
+    await cycle(tracker ? [] : '') // Initial baseline stays silent.
+    if (tracker) {
+      const first = Array.from({ length: 30 }, (_, i) => ({ number: i + 1, labels: [{ name: 'incident' }],
+        created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', closed_at: null, state: 'open' }))
+      const baseline = now
+      await cycle(first)
+      assert.deepEqual(await incidents(), [])
+      assert.deepEqual(await query('SELECT last_valid FROM ingest.poll p JOIN catalog.source s ON s.id=p.source_id WHERE provider_id=$1'),
+        [{last_valid: baseline}])
+      await cycle([])
+      await cycle(first)
+      await cycle([])
+      assert.equal((await incidents()).length, 30)
+      assert.equal((await query("SELECT * FROM facts.event e JOIN catalog.source s ON s.id=e.source_id WHERE provider_id=$1")).length, 30)
+      const [usage] = await query(`SELECT sum(attempts)::int attempts,sum(valid)::int valid FROM ingest.hour h
+        JOIN catalog.source s ON s.id=h.source_id WHERE provider_id=$1`)
+      assert.deepEqual(usage, { attempts: 5, valid: 3 })
+    } else {
+      const item = '<item><guid>one</guid><title>Incident</title><pubDate>Thu, 01 Jan 2026 12:00:00 GMT</pubDate></item>'
+      await cycle(item)
+      await cycle(item.replace('Incident','Update').replace('12:00','13:00'))
+      await cycle('')
+      assert.deepEqual(await incidents(), [{ phase: 'open' }])
+      assert.deepEqual((await query('SELECT type FROM facts.event e JOIN catalog.source s ON s.id=e.source_id WHERE provider_id=$1 ORDER BY observed_at')).map(e => e.type),
+        ['opened','changed'])
+    }
   }
 })

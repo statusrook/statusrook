@@ -5,6 +5,7 @@ import { build } from './catalog/build.mjs'
 import { synchronize } from './catalog/sync.mjs'
 import { claim, finish, plan } from './poll/leases.mjs'
 import { conditional, evaluate } from './poll/result.mjs'
+import { pollTracker } from './poll/tracker.mjs'
 import { request } from './poll/http.mjs'
 import { summary } from './adapters/statuspage.mjs'
 import { googleCloud, instatusSummary } from './adapters/cloud.mjs'
@@ -17,6 +18,7 @@ process.once('SIGTERM', () => controller.abort())
 const catalog = await build()
 const policy = plan(catalog)
 const pool = database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
+const pending = new Map()
 const parsers = new Map([
   ['statuspage', summary],
   ['json', mappedComponents],
@@ -25,6 +27,8 @@ const parsers = new Map([
   ['instatus', instatusSummary],
   ['atom', feed('atom')],
   ['rss', feed('rss')],
+  ['aws', feed('aws')],
+  ['azure', feed('azure')],
 ])
 
 function warn(warnings) {
@@ -34,16 +38,22 @@ function warn(warnings) {
 async function poll(job) {
   const parser = parsers.get(job.source.adapter)
   let result = { error: 'unsupported-adapter' }
-  if (parser) {
-    try {
+  try {
+    if (job.source.adapter === 'custom-api') {
+      result = await pollTracker(job, pending, signal, request)
+    } else if (parser) {
       const response = await request(job.source, conditional(job), signal)
       result = evaluate(job, response, new Date(), parser)
       result.bytes = response.body?.length
-    } catch {
-      result = { error: 'transport' }
     }
+  } catch {
+    result = { error: 'transport' }
   }
-  if (!signal.aborted) warn(await finish(pool, job, result))
+  if (!signal.aborted) {
+    const warnings = await finish(pool, job, result)
+    if (warnings && result.pending) pending.set(job.id, result.pending)
+    warn(warnings)
+  }
 }
 
 let restart = true
