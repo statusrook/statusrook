@@ -52,3 +52,9 @@ Versioned API sessions expose the application's effective role, permissions and 
 Reset and setup commands return the one-use token to the invoking console. Password setup accepts it in a same-origin request body. Issuing a reset and changing privileges revoke sessions. Password changes consume the token and revoke sessions atomically. A serialized check protects the last enabled local administrator. Settings audit stores changed field names, and access audit stores role and enabled state. Neither stores passwords, setup tokens or channel secrets.
 
 Channel encryption uses AES-256-GCM with a versioned payload, a random 96-bit nonce and authenticated channel and key IDs. To rotate, install a keyring with the old and new keys, marking the new key active. Invoke the host command `rotate-keys` with that mounted keyring. It rewrites stale ciphertext under transaction and row locks, leaving the logical channel version intact. Retire the old key after checking stored key IDs and retain any key needed to restore backups. Runtime errors expose only a generic failure when ciphertext verification fails.
+
+## Onboarding and stream permissions
+
+Public setup state reveals only whether the instance is claimed. The initial claim stores the timezone atomically. Only authenticated administrators can record a skipped SMTP step. The write requires the same Origin and CSRF controls as monitor edits. Repetition preserves the original timestamp and produces no extra audit record.
+
+The event endpoint accepts session cookies and decimal cursors only. It limits each account to three streams per app process and checks access again before each three-second poll without advancing idle activity. A revoked session ends the stream. Viewers receive no health details. Hidden changes advance only the cursor. Event payloads omit revisions, upstream text, credentials and channel settings. A missing sequence, future cursor or backlog above 1,000 events requires a fresh snapshot.

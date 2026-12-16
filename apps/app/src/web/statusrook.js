@@ -15,8 +15,14 @@ function element(tag, text, attributes = {}) {
 async function api(path, method = 'GET', body, headers = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET' && session) headers['X-CSRF-Token'] = session.csrfToken
-  const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  const response = await fetch(path, { method, headers, signal: method === 'GET' ? AbortSignal.timeout(10000) : undefined, body: body === undefined ? undefined : JSON.stringify(body) })
   if (response.status === 204) return
+  if (response.status === 401 && headers['X-StatusRook-Background']) {
+    session = undefined
+    logout.hidden = true
+    login()
+    throw new Error('Sign in again')
+  }
   const result = await response.json()
   if (!response.ok) throw new Error(result.title || 'Request was declined')
   return result
@@ -164,6 +170,26 @@ async function load() {
     try { session = await api('/api/v1/session') }
     catch { login(); return }
     logout.hidden = false
+    const step = session.setup?.step
+    if (!location.search && step === 'smtp') {
+      heading.textContent = 'Finish setting up StatusRook'
+      notice.textContent = 'Administrator created. Confirm your instance details.'
+      view.replaceChildren(
+        element('p', session.setup.origin + ' · ' + session.setup.zone),
+        element('a', 'Review timezone in Settings', { href: '/?view=settings' }),
+        element('h2', 'Optional email delivery'),
+        element('p', 'Continue without SMTP. You can issue password setup tokens from Settings.'),
+        action('Skip SMTP and choose a provider', async () => {
+          await api('/api/v1/setup/skip-smtp', 'POST', {})
+          location.assign('/?view=providers')
+        }),
+      )
+      return
+    }
+    if (!location.search && step === 'provider') {
+      location.replace('/?view=providers')
+      return
+    }
     await dashboard({api,element,action,session,view,notice,heading,adminView})
   } catch {
     notice.textContent = 'StatusRook could not load. Verify the database is ready and reload this page.'

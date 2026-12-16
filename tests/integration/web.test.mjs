@@ -106,6 +106,16 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     admin = await login(adminEmail, newPassword)
   })
 
+  await t.test('administrator resumes onboarding across restarts', async () => {
+    assert.equal(admin.setup.step, 'smtp')
+    assert.equal(admin.setup.origin, origin)
+    assert.equal((await req('POST','/api/v1/setup/skip-smtp',{session:admin,body:{}})).statusCode,204)
+    await server.close()
+    server = await buildServer(pool,config)
+    assert.equal((await req('GET','/api/v1/session',{session:admin})).json().setup.step,'provider')
+    assert.deepEqual((await req('GET','/api/v1/setup')).json(),{claimed:true})
+  })
+
   await t.test('catalog filters, bounded scopes, monitor history and independent health episodes',async()=>{
     const component=randomUUID(),region=randomUUID(),other=randomUUID()
     await owner.query(`INSERT INTO catalog.provider(id,name,aliases,category,homepage,definition_hash,capabilities)
@@ -138,6 +148,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     const created=await post(data)
     assert.equal(created.statusCode,201,created.body)
     const monitor=created.json()
+    assert.equal((await get('session')).setup.step,'complete')
     assert.deepEqual(monitor.components,[])
     assert.equal((await post(data)).json().id,monitor.id)
     assert.equal((await post({...data,name:'Another'})).statusCode,409)
@@ -162,7 +173,8 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       SELECT s.id,s.provider_id,c.id,now(),now(),
       (CASE WHEN s.provider_id='demo' THEN 'major' ELSE 'operational' END)::facts.impact
       FROM catalog.source s JOIN catalog.scope c USING(provider_id) WHERE c.mode='global'`)
-    const rows=(await get('overview')).items
+    const snapshot=await get('overview')
+    const rows=snapshot.items
     assert.equal(rows.find(m=>m.providerId==='demo').lastReportedImpact,'major')
     assert.equal(rows.find(m=>m.providerId==='demo').impact,'unknown')
     assert.equal(rows.find(m=>m.providerId==='other').impact,'operational')
@@ -181,6 +193,41 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.deepEqual((await pool.query('SELECT type FROM facts.event ORDER BY seq')).rows.map(r=>r.type),
       ['health-open','health-open','health-restored','health-restored'])
     assert.equal((await get('overview')).items.length,2)
+    const {changes}=await import('../../apps/app/src/api/events.mjs')
+    assert.deepEqual((await changes(pool,snapshot.asOfSeq,true)).map(e=>e.seq),['1','2','3','4'])
+    assert.deepEqual((await changes(pool,'1',true)).map(e=>e.seq),['2','3','4'])
+    assert.ok((await changes(pool,'0',false)).every(e=>!e.data))
+    assert.equal(await changes(pool,'5',true),null)
+    await owner.query("UPDATE facts.counter SET last_event=1001")
+    assert.equal(await changes(pool,'0',true),null)
+    await owner.query("UPDATE facts.counter SET last_event=4")
+    assert.equal((await req('GET','/api/v1/events?after=bad',{session:admin})).statusCode,400)
+    assert.match((await req('GET','/api/v1/events?after=99',{session:admin})).body,/event: reset/)
+    const streamingAdmin=await login(adminEmail,newPassword)
+    const endpoint=await server.listen({port:0,host:'127.0.0.1'})
+    try {
+      const response=await fetch(endpoint+'/api/v1/events?after=99',{
+        headers:{cookie:streamingAdmin.cookie,'last-event-id':'2'},signal:AbortSignal.timeout(10000)})
+      const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+      let received=''
+      while (!received.includes('id: 4')) {
+        const {value,done}=await reader.read()
+        assert.equal(done,false,received)
+        received+=value
+      }
+      assert.match(received,/id: 3\nevent: change/)
+      assert.doesNotMatch(received,/id: 2/)
+      assert.equal((await req('POST','/api/auth/sign-out',{session:streamingAdmin,body:{}})).statusCode,200)
+      for (;;) {
+        const {value,done}=await reader.read()
+        if(done)break
+        received+=value
+      }
+      assert.match(received,/event: revoked/)
+    } finally {
+      await server.close()
+      server=await buildServer(pool,config)
+    }
     assert.equal((await req('DELETE','/api/v1/monitors/'+monitor.id,{session:admin,headers:{'if-match':'"4"'}})).statusCode,204)
     assert.equal((await get('monitors')).items.length,1)
   })
@@ -199,6 +246,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       assert.equal((await req('GET','/api/v1/settings',{session:people[role]})).statusCode,403)
     }
     assert.equal((await req('POST','/api/v1/monitors',{session:people.viewer,body:{}})).statusCode,403)
+    assert.equal((await req('POST','/api/v1/setup/skip-smtp',{session:people.operator,body:{}})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.viewer})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.operator})).statusCode,200)
     assert.equal((await req('GET','/api/v1/health',{session:admin})).statusCode,200)

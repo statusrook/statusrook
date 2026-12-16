@@ -22,3 +22,9 @@ From the repository root with dependencies installed and Docker running, run `ba
 For #35, install Chromium with `pnpm exec playwright install chromium --only-shell` and run `pnpm exec playwright test tests/e2e/catalog.spec.mjs`. The browser tests use synthetic API responses at 360 and 1200 pixels to exercise shareable filters, clearing an empty search, disabled entries, keyboard focus, all-scope defaults, pair validation and submission.
 
 See [pilot review](../docs/providers/pilot-review.md#offline-validation-for-33-and-34) for the offline checks and outstanding evidence for #33–34.
+
+## Setup, overview and stream verification
+
+Run `bash tests/integration/run.sh` for #36–38. The web tests restart the app after the SMTP skip, verify completion after monitor creation and check the public claim state. They compare the snapshot sequence with committed events, exercise cursor precedence over real HTTP and check reset, role filtering and session revocation.
+
+Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow using a synthetic provider. The browser resumes at provider selection, opens an empty overview, displays current and stale impact alongside maintenance, loses REST connectivity with streaming disabled and recovers via polling. These fixtures do not require live providers.

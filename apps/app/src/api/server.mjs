@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
-import { ready } from '@statusrook/db'
+import { eventRoute } from './events.mjs'
+import { transaction, ready } from '@statusrook/db'
 import Fastify from 'fastify'
-import { canonicalEmail, claim, issueReset, provision, redeemReset, setPrincipal } from '../auth/accounts.mjs'
+import { audit, canonicalEmail, claim, issueReset, provision, redeemReset, setPrincipal } from '../auth/accounts.mjs'
 import { createAuth, forwardAuth } from '../auth/adapter.mjs'
 import { authorize, requireOrigin, throttle } from '../auth/session.mjs'
 import { invalid, Problem, sendProblem } from './problem.mjs'
@@ -92,7 +93,22 @@ export async function buildServer(pool, config) {
   })
   server.post('/api/auth/sign-out', guarded('read',
     (request, reply) => forwardAuth(auth, config.origin, request, reply), { write: true }))
-  server.get('/api/v1/session', guarded('read', (_request, _reply, principal) => principal))
+  eventRoute(server, pool, config.origin, req => authorize(pool, auth, config, req, 'read', { background: true }))
+  server.get('/api/v1/session', guarded('read', async (_request, _reply, principal) => {
+    if (principal.role !== 'admin') return principal
+    const { rows: [setup] } = await pool.query(`SELECT CASE WHEN EXISTS(SELECT FROM watch.monitor)
+      THEN 'complete' WHEN smtp_skipped_at IS NULL THEN 'smtp' ELSE 'provider' END AS step,
+      zone FROM app.bootstrap CROSS JOIN app.settings`)
+    return { ...principal, setup: { ...setup, origin: config.origin } }
+  }))
+  server.post('/api/v1/setup/skip-smtp', guarded('admin', async (request, reply, principal) => {
+    if (Object.keys(input(request)).length) throw invalid()
+    await transaction(pool, async db => {
+      const result = await db.query('UPDATE app.bootstrap SET smtp_skipped_at=now() WHERE smtp_skipped_at IS NULL AND consumed_at IS NOT NULL')
+      if (result.rowCount) await audit(db, principal.id, 'setup.skip-smtp', 'principal', principal.id, {}, request.id)
+    })
+    return reply.code(204).send()
+  }, { write: true }))
   catalogRoutes(server, pool, guarded, config)
   server.get('/api/v1/overview', guarded('read', () => overview(pool)))
   server.get('/api/v1/health', guarded('operate', () => health(pool)))

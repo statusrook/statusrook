@@ -27,3 +27,11 @@
 An operator posts `{"name":"Source control","providerId":"github","components":[],"regions":[],"includeUnspecified":true,"enabled":true}` to `/monitors` with CSRF and a fresh idempotency key. Response includes id and version. Unknown dimensions return 422 with a field error. If the operator retires this last monitor, queued polls discard results and the history period closes. Editing the provider requires a new monitor.
 
 Breaking changes require a new major path and documented migration period. Additive fields and new error codes are allowed. Clients render unrecognized status values as unknown. Document OpenAPI differences in release notes. Keep auth implementation internals outside the supported script API.
+
+## Setup and live browser updates
+
+After claiming the instance, sign in at the root URL. The administrator session includes the configured origin, timezone and current setup step. Confirm the origin and zone, or use Settings to change the zone. Select **Skip SMTP and choose a provider** to record the decision with an authenticated POST of `{}` to `/api/v1/setup/skip-smtp`. Sign in again after a restart to resume. The first saved monitor completes onboarding. An empty catalog keeps the provider step available until approved definitions are installed. SMTP configuration is outside this flow.
+
+The overview and health snapshots include a decimal `asOfSeq`. Open `/api/v1/events?after=<asOfSeq>` with a same-origin session. On reconnect the browser supplies Last-Event-ID. A numbered change prompts a new snapshot. An opaque cursor advances over hidden events. An unnumbered health event prompts operators to refresh heartbeat status. On reset, close the old stream, fetch a snapshot and subscribe from its sequence. On revocation, discard the view and sign in again.
+
+The browser also checks REST every 15 seconds. A broken stream is reported separately from an unavailable snapshot. When REST fails the browser labels prior rows as historical and removes the healthy grouping. Local expiry timers downgrade expired observations between checks.
