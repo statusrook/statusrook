@@ -1,3 +1,4 @@
+import { watchHealth } from './api/evidence.mjs'
 import { readFile } from 'node:fs/promises'
 import { connectionStringFromFile, database } from '@statusrook/db'
 import { buildServer } from './api/server.mjs'
@@ -18,7 +19,9 @@ async function main() {
       origin: configuredOrigin.origin, development: development && loopback, secret, pollFloor,
       pauseDelivery: process.env.DELIVERY_PAUSED === 'true',
     })
+    const stopHealth = watchHealth(pool)
     const close = async () => {
+      stopHealth()
       await server.close()
       await pool.end()
     }

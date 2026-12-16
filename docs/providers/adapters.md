@@ -86,7 +86,7 @@ Testing requires synthetic good, unchanged, malformed, outage, recovery and scop
 
 The [offline checks](../../apps/collector/README.md) cover the following formats. These fixtures establish parser behavior only. Separate publisher review and source qualification are required before polling.
 
-- The Statuspage v2 summary needs the complete component, incident and scheduled maintenance arrays. Missing referenced components invalidate the summary. Component impact and maintenance flags are separate. Impact intervals and gap calculation are tracked in [#31](https://github.com/statusrook/statusrook/issues/31).
+- The Statuspage v2 summary needs the complete component, incident and scheduled maintenance arrays. Missing referenced components invalidate the summary. Component impact and maintenance flags are separate. [Observation segments](../architecture/database.md#monitor-evidence-and-health) preserve maintenance independently from impact and expiry gaps.
 - RSS requires a GUID and dated publication with a time zone. Atom requires the Atom namespace, entry ID and updated time. The worker hashes identity and content changes. Generic feed items provide no reliable resolution signal. Removing an item leaves its history and state intact.
 - The [Google Cloud incident format](https://status.cloud.google.com/incidents.schema.json) uses product and location identifiers. Location history stays on individual revisions. Only an explicit end closes an event. Current scopes keep products and regions separate.
 - The [Instatus public summary](https://instatus.com/help/api/public-data) uses the unversioned summary shape with active incident and maintenance lists. Versioned envelopes require a separate parser. A coarse issue flag leaves severity unknown.

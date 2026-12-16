@@ -198,3 +198,13 @@ erDiagram
 Monitor periods and observation segments use half-open ranges and exclusion constraints for every row, including closed history. Each UUID contributes two exact numeric coordinates to the index. The schema needs no extra PostgreSQL extension for range exclusion. Provider membership is enforced by composite foreign keys. Retiring a monitor preserves its periods. The collector appends events through one reviewed function that increments the locked counter and inserts the event in the same transaction. App and collector credentials cannot update or delete event rows.
 
 The initial development deployment creates separate owner, app and collector logins. The app can read upstream facts and append audit records. The collector can read watches and write observations. Auth, encrypted channel settings, queue jobs and notification attempts remain outside collector access. Upgrade verification checks these grants again after a prior schema version has been migrated.
+
+## Monitor evidence and health
+
+An enabled monitor revision freezes its component IDs, region IDs and unspecified-scope choice in a watch period. Editing closes the prior period. Disabling or retiring leaves no open period. Empty dimension lists select all values of that kind. Global observations match every selection. Unspecified observations require explicit inclusion.
+
+A successful poll commits the current impact, maintenance flag and observation segments alongside incident revisions. An unchanged validation extends the evidence horizon. Expiry clips the interval even while the worker is down. The next successful check records the intervening gap. Event silence cannot establish recovery. The overview displays stale severity separately as last reported. Incomplete evidence can prove disruption but cannot establish normal operation.
+
+The timeline intersects segments with each frozen period and the requested UTC window. It sums the union of degraded or worse intervals and measures overlapping maintenance independently. Coverage divides known duration by monitored duration and is null outside monitored periods.
+
+The app checks the collector heartbeat every 15 seconds. A missing heartbeat or one at least 60 seconds old opens a collector health episode. While the collector is overdue the app suspends source transitions. Source failures affect only their own evidence. Health and readiness are independent.

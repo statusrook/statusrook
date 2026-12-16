@@ -1,0 +1,301 @@
+const urlFor = (tab, params = new URLSearchParams()) => {
+  params.set('view', tab)
+  return '/?' + params
+}
+const date = (value) => (value ? new Date(value).toLocaleString() : 'Never')
+
+export async function dashboard({ api, element: el, action, session, view, notice, heading, adminView }) {
+  const operate = session.permissions.includes('operate')
+  const tabs = [
+    'Overview',
+    'Providers',
+    ...(operate ? ['Health'] : []),
+    ...(session.permissions.includes('admin') ? ['Settings'] : []),
+  ]
+  const query = new URLSearchParams(location.search)
+  const current = tabs.find((t) => t.toLowerCase() === query.get('view')) ?? 'Overview'
+  const nav = el('nav', undefined, { 'aria-label': 'Workspace' })
+  for (const tab of tabs) {
+    const link = el('a', tab, { href: urlFor(tab.toLowerCase()) })
+    if (current === tab) link.setAttribute('aria-current', 'page')
+    nav.append(link)
+  }
+  heading.textContent = current
+  notice.textContent = ''
+  view.replaceChildren(nav)
+  const section = el('section', undefined, { class: 'workspace' })
+  view.append(section)
+  const announce = (message) => {
+    notice.textContent = message
+  }
+  const all = async (path, params = new URLSearchParams()) => {
+    const items = []
+    const search = new URLSearchParams(params)
+    search.set('limit', '100')
+    do {
+      const page = await api('/api/v1/' + path + '?' + search, 'GET', undefined, {
+        'X-StatusRook-Background': '1',
+      })
+      items.push(...page.items)
+      if (!page.nextCursor) return items
+      search.set('cursor', page.nextCursor)
+    } while (true)
+  }
+  if (current === 'Settings') return adminView()
+  if (current === 'Health' || current === 'Overview') {
+    const health = current === 'Health'
+    async function refresh() {
+      if (!section.isConnected) return
+      try {
+        const result = await api('/api/v1/' + current.toLowerCase(), 'GET', undefined, {
+          'X-StatusRook-Background': '1',
+        })
+        if (!section.isConnected) return
+        const nodes = []
+        if (health) {
+          nodes.push(
+            el('h2', result.collectorRunning ? 'Collector running' : 'Collector heartbeat overdue'),
+            el('p', 'Build ' + result.build + ' · Last heartbeat ' + date(result.lastHeartbeat)),
+            el('p', result.overdue + ' overdue sources · Delivery queue age ' + result.queueAgeSeconds + ' s'),
+          )
+          for (const s of result.sources)
+            nodes.push(
+              el(
+                'p',
+                s.providerId +
+                  ' / ' +
+                  s.sourceKey +
+                  ' · ' +
+                  s.freshness +
+                  (s.errorCode ? ' · ' + s.errorCode : '') +
+                  ' · Last valid ' +
+                  date(s.lastValidAt) +
+                  ' · Next check ' +
+                  date(s.nextAt),
+              ),
+            )
+        } else {
+          const monitors = await all('monitors')
+          for (const row of result.items) {
+            const item = el('article')
+            item.append(
+              el('h2', monitors.find((m) => m.id === row.monitorId)?.name ?? row.providerId),
+              el(
+                'p',
+                row.impact +
+                  ' · ' +
+                  row.freshness +
+                  ' · ' +
+                  row.coverage +
+                  ' coverage' +
+                  (row.activeMaintenance ? ' · Maintenance active' : ''),
+              ),
+              el(
+                'p',
+                (row.lastReportedImpact ? 'Last reported ' + row.lastReportedImpact + ' · ' : '') +
+                  'Last valid ' +
+                  date(row.lastValidAt),
+              ),
+            )
+            nodes.push(item)
+          }
+          if (!nodes.length)
+            nodes.push(el('h2', 'No active monitors'), el('p', 'Choose a provider to start monitoring.'))
+        }
+        section.replaceChildren(...nodes)
+        announce('')
+      } catch {
+        section.replaceChildren(el('p', 'Connection lost. Retrying in 15 seconds.'))
+      }
+      if (section.isConnected) setTimeout(refresh, 15000)
+    }
+    if (!health) view.append(el('a', 'Browse providers', { href: urlFor('providers') }))
+    return refresh()
+  }
+  const filters = el('form', undefined, { class: 'filters', role: 'search' })
+  const add = (key, label, choices) => {
+    const caption = el('label', label)
+    const field = choices ? el('select') : el('input', undefined, { type: 'search', maxlength: '100' })
+    field.name = key
+    if (choices) for (const [value, title] of choices) field.append(el('option', title, { value }))
+    field.value = query.get(key) ?? ''
+    caption.append(field)
+    filters.append(caption)
+  }
+  add('q', 'Name, alias or ID')
+  add('category', 'Category')
+  add('region', 'Region')
+  add('capability', 'Capability', [
+    ['', 'All capabilities'],
+    ...['components', 'regions', 'incidents', 'maintenance', 'impact'].map((v) => [v, v]),
+  ])
+  add('monitored', 'Monitoring', [
+    ['', 'Any status'],
+    ['true', 'Monitored'],
+    ['false', 'Not monitored'],
+  ])
+  const clear = el('a', 'Clear filters', { href: urlFor('providers') })
+  filters.append(el('button', 'Search', { type: 'submit' }), clear)
+  filters.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const params = new URLSearchParams()
+    for (const [key, value] of new FormData(filters)) if (value.trim()) params.set(key, value.trim())
+    location.assign(urlFor('providers', params))
+  })
+  section.append(filters)
+  query.delete('view')
+  const [providers, monitors] = await Promise.all([all('providers', query), all('monitors')])
+  announce(providers.length + ' provider' + (providers.length === 1 ? '' : 's') + ' found')
+  if (!providers.length)
+    section.append(
+      el(
+        'p',
+        query.size ? 'No matches. Clear filters to see all providers.' : 'No approved providers are installed.',
+      ),
+    )
+  function edit(p, monitor) {
+    const dialog = el('dialog', undefined, { 'aria-labelledby': 'editor-heading' })
+    const form = el('form')
+    const error = el('p', '', { role: 'alert' })
+    const preview = el('output', undefined, { 'aria-live': 'polite' })
+    form.append(el('h2', (monitor ? 'Edit monitor' : 'Monitor') + ' · ' + p.name, { id: 'editor-heading' }))
+    const input = (parent, label, type, value, attrs = {}) => {
+      const caption = el('label', label)
+      const field = el('input', undefined, { type, ...attrs })
+      if (type === 'checkbox') field.checked = value
+      else field.value = value
+      caption.append(field)
+      parent.append(caption)
+      return field
+    }
+    const name = input(form, 'Monitor name', 'text', monitor?.name ?? p.name, { required: '', maxlength: '120' })
+    const interval = input(
+      form,
+      'Requested seconds between checks (optional)',
+      'number',
+      monitor?.intervalSeconds ?? '',
+      { min: '60', max: '86400', placeholder: 'Provider default · ' + p.intervalSeconds + ' s' },
+    )
+    form.append(el('p', 'Provider and host limits still apply. Leave a group empty to include all.'))
+    const choices = {}
+    for (const kind of ['component', 'region']) {
+      const group = el('fieldset')
+      group.append(el('legend', kind === 'component' ? 'Components' : 'Regions'))
+      const selected = monitor?.[kind + 's'] ?? []
+      choices[kind] = p.dimensions
+        .filter((d) => d.kind === kind)
+        .map((d) => {
+          const field = input(group, d.name + (d.retired ? ' (retired)' : ''), 'checkbox', selected.includes(d.id))
+          field.disabled = d.retired && !field.checked
+          return { d, field }
+        })
+      if (choices[kind].length) form.append(group)
+    }
+    const unspecified = input(
+      form,
+      'Include incidents with unknown scope',
+      'checkbox',
+      monitor?.includeUnspecified ?? false,
+    )
+    const enabled = input(form, 'Enable monitoring', 'checkbox', monitor?.enabled ?? true)
+    if (p.retired) {
+      enabled.checked = false
+      enabled.disabled = true
+    }
+    const save = el('button', monitor ? 'Save changes' : 'Create monitor', { type: 'submit' })
+    const selected = (k) => choices[k].filter((x) => x.field.checked).map((x) => x.d)
+    function update() {
+      const c = selected('component'),
+        r = selected('region')
+      const invalid = c.some((x) => r.some((y) => !p.pairs.some(([a, b]) => a === x.id && b === y.id)))
+      const retired = [...c, ...r].some((d) => d.retired)
+      preview.textContent =
+        (c.map((d) => d.name).join(', ') || 'All components') +
+        ' · ' +
+        (r.map((d) => d.name).join(', ') || 'All regions') +
+        (unspecified.checked ? ' · Unknown scope included' : ' · Unknown scope excluded')
+      error.textContent = invalid
+        ? 'This component and region combination is unavailable.'
+        : retired
+          ? 'Remove retired selections before enabling.'
+          : p.retired
+            ? 'This provider has retired. Disable or remove its monitor.'
+            : ''
+      save.disabled = invalid || (enabled.checked && (retired || p.retired))
+    }
+    form.addEventListener('change', update)
+    form.append(
+      preview,
+      error,
+      save,
+      action('Cancel', () => dialog.close()),
+    )
+    const path = '/api/v1/monitors' + (monitor ? '/' + monitor.id : '')
+    const headers = monitor
+      ? { 'If-Match': '"' + monitor.version + '"' }
+      : { 'Idempotency-Key': crypto.randomUUID() }
+    if (monitor)
+      form.append(
+        action('Remove monitor', async () => {
+          if (!confirm('Remove ' + monitor.name + '? ' + preview.textContent)) return
+          try {
+            await api(path, 'DELETE', undefined, headers)
+            location.reload()
+          } catch (e) {
+            error.textContent = e.message
+          }
+        }),
+      )
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      if (save.disabled) return
+      save.disabled = true
+      const body = {
+        name: name.value,
+        providerId: p.id,
+        enabled: enabled.checked,
+        includeUnspecified: unspecified.checked,
+        components: selected('component').map((d) => d.id),
+        regions: selected('region').map((d) => d.id),
+      }
+      if (interval.value) body.intervalSeconds = interval.valueAsNumber
+      try {
+        await api(path, monitor ? 'PUT' : 'POST', body, headers)
+        location.reload()
+      } catch (e) {
+        save.disabled = false
+        error.textContent = e.message
+      }
+    })
+    update()
+    dialog.append(form)
+    dialog.addEventListener('close', () => dialog.remove(), { once: true })
+    section.append(dialog)
+    dialog.showModal()
+    name.focus()
+  }
+  for (const p of providers) {
+    const item = el('article')
+    const title = el('h2', p.name)
+    const official = el('a', 'Official status page', { href: p.homepage, rel: 'noreferrer', target: '_blank' })
+    item.append(
+      title,
+      el('p', p.category + ' · ' + (p.retired ? 'Unavailable' : 'Default cadence ' + p.intervalSeconds + ' s')),
+      el('p', p.capabilities.join(' · ') || 'Provider-wide status'),
+      official,
+    )
+    for (const text of p.limitations) item.append(el('p', text))
+    for (const m of monitors.filter((m) => m.providerId === p.id)) {
+      const row = el('div', undefined, { class: 'monitor' })
+      row.append(el('span', m.name + ' · ' + (m.enabled ? 'Enabled' : 'Disabled')))
+      if (operate) row.append(action('Edit ' + m.name, () => edit(p, m)))
+      item.append(row)
+    }
+    if (operate) {
+      const button = action('Add monitor', () => edit(p))
+      button.disabled = p.retired
+      item.append(button)
+    }
+    section.append(item)
+  }
+}

@@ -38,10 +38,13 @@ export async function authorize(pool, auth, config, request, permission, { write
       throw new Problem(403, 'CSRF token invalid')
     }
   }
+  const principal = { id: session.user_id, role: session.role, csrfToken, permissions: [...permissions[session.role]] }
+  // Automatic dashboard refreshes must not extend the idle timeout.
+  if (!write && request.headers['x-statusrook-background'] === '1') return principal
   const touched = await pool.query(`UPDATE auth.session SET last_activity_at=clock_timestamp()
     WHERE id=$1 AND expires_at>clock_timestamp() AND last_activity_at>clock_timestamp()-interval '30 minutes'`, [sessionId])
   if (!touched.rowCount) throw new Problem(401, 'Sign in required')
-  return { id: session.user_id, role: session.role, csrfToken, permissions: [...permissions[session.role]] }
+  return principal
 }
 
 // Bounded per-process budgets, keyed on the direct connection by default.

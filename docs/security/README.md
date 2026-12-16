@@ -60,3 +60,9 @@ Migration 007 exposes only the interval floor through the read-only `ingest.poli
 ### Feed handling
 
 The collector uses a streaming XML parser with namespace checks, a maximum of 24 nested elements and a 64 KiB entry limit. DTDs, custom entity declarations and invalid UTF-8 invalidate the response. Parsers never follow embedded links. Generic feed text contributes only to change detection. The incident store uses generated titles, normalized state and stable identifiers. The [adapter tests](../../apps/collector/test/adapters.test.mjs) and [transaction tests](../../tests/integration/incidents.test.mjs) use synthetic data.
+
+## Monitoring controls
+
+Authenticated readers can search the catalog and view monitors. Operators can inspect health and change monitors. The server checks write origin, CSRF token, provider membership, selected pairs and retired dimensions. Creation keys are hashed and scoped to an actor. Updates and deletions require the current version. Audit records and monitoring periods commit with the edit. Background dashboard refreshes do not extend session inactivity deadlines.
+
+Migration 008 restricts health transitions to the parameterless app.sweep_health() function. Its fixed search path and qualified relations keep callers from substituting objects. It derives subjects and timestamps from the database, serializes concurrent sweeps and emits only episode identifiers and subjects. The app role cannot write health episodes directly.

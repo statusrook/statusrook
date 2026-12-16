@@ -34,7 +34,7 @@ test('PG17 applies the reviewed schema and preserves runtime boundaries', { time
     } }), /synthetic migration interruption/)
     assert.equal(await ready(app), false)
     assert.equal((await owner.query("SELECT to_regclass('catalog.provider') AS result")).rows[0].result, null)
-    assert.deepEqual((await Promise.all([migrate(owner), migrate(owner)])).sort(), [0, 7])
+    assert.deepEqual((await Promise.all([migrate(owner), migrate(owner)])).sort(), [0, 8])
     assert.equal(await ready(app), true)
     assert.equal(await ready(collector), true)
     assert.equal(await migrate(owner), 0)
@@ -194,7 +194,7 @@ test('upgrade preserves history and applies the same app and collector restricti
   assert.equal(await migrate(owner, { target: 5 }), 5)
   await owner.query("UPDATE app.settings SET name='Kept across upgrade'")
   assert.equal(await ready(app), false)
-  assert.equal(await migrate(owner), 2)
+  assert.equal(await migrate(owner), 3)
   assert.equal(await ready(app), true)
   assert.equal((await app.query('SELECT name FROM app.settings')).rows[0].name, 'Kept across upgrade')
   for (const table of ['auth.account','app.channel','jobs.job']) {

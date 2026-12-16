@@ -40,5 +40,7 @@ COPY apps/collector/package.json ./apps/collector/
 COPY apps/collector/src ./apps/collector/src
 COPY --from=build /workspace/providers ./providers
 COPY --from=build /workspace/apps/collector/dist/catalog.json ./catalog.json
+ARG STATUSROOK_REVISION=development
+ENV STATUSROOK_REVISION=${STATUSROOK_REVISION}
 USER 65532:65532
 CMD ["node", "apps/collector/src/worker.mjs"]

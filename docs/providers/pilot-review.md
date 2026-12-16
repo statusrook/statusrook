@@ -43,3 +43,9 @@ with open("docs/providers/candidates.csv", newline="") as register:
         ], check=True)
 PY
 ```
+
+## Offline validation for #33 and #34
+
+Run `python3 tests/providers/pilots.py` to inspect the ten review drafts derived from the register. Run `pnpm --filter @statusrook/collector test` to validate the draft schema, endpoint uniqueness, parser behavior and agreement between the register and shipped catalog. The two five-entry batches exercise seven Statuspage summaries, Stripe Atom, Google Cloud JSON and Instatus. Synthetic checks exercise replay, malformed input, available scope IDs and explicit resolution or feed disappearance. These commands make no publisher requests.
+
+Both batches remain on hold with zero accepted sources. Each needs a named reviewer, confirmed terms for automated use, storage and alert forwarding, an approved request budget, and a dated log of 24 hours of permitted observations or equivalent recorded evidence for slow feeds. Follow the [acceptance record](README.md#acceptance-record-per-provider) before changing the register or shipping definitions. The draft rates are proposals only.

@@ -1,3 +1,4 @@
+import { recordCoverage } from '../reduce/coverage.mjs'
 import { reduce } from '../reduce/incidents.mjs'
 import { transaction } from '@statusrook/db'
 import { dimensions, mapping } from '../catalog/sync.mjs'
@@ -145,6 +146,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
       }
       warnings.push(...(await reduce(db, job, result.result.incidents ?? [], now)))
     }
+    if (!result.error) await recordCoverage(db,job,result,now,after(now,job.horizon))
     await db.query(
       `UPDATE ingest.origin SET lease_until=NULL,blocked_until=greatest(blocked_until,$2)
       WHERE origin=$1`,

@@ -19,7 +19,7 @@
 `GET /api/v1/overview` after a feed stops responding. The UI displays “Last reported major outage · data stale” and the last validated timestamp. It must never derive current impact solely from the impact field.
 
 ```json
-{"asOfSeq":"412","items":[{"providerId":"github","monitorId":"2aabb483-4687-4a54-a31d-f46145c20732","impact":"major","freshness":"stale","lastValidAt":"2026-12-14T12:00:00Z","validUntil":"2026-12-14T12:15:00Z","activeMaintenance":false,"scope":"global"}]}
+{"asOfSeq":"412","items":[{"providerId":"github","monitorId":"2aabb483-4687-4a54-a31d-f46145c20732","impact":"unknown","coverage":"unknown","lastReportedImpact":"major","freshness":"stale","lastValidAt":"2026-12-14T12:00:00Z","validUntil":"2026-12-14T12:15:00Z","activeMaintenance":false,"scope":"all"}]}
 ```
 
 ## Example mutation

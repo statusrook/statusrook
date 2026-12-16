@@ -1,3 +1,4 @@
+import { monitorTimeline } from '../../apps/app/src/api/evidence.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { database, migrate } from '../../packages/db/src/index.mjs'
@@ -68,6 +69,12 @@ test('PG17 catalog, shared quotas, fencing and evidence', async (t) => {
   const jobs = (await Promise.all([next(), next()])).flat()
   assert.equal(jobs.length, 1)
   const [expired] = jobs
+  const [{ id: monitorId }] = await query('SELECT id FROM watch.monitor LIMIT 1')
+  await app.query(`INSERT INTO watch.period(monitor_id,revision,start_at,frozen_selection) VALUES($1,1,$2,$3)`, [
+    monitorId,
+    now,
+    { components: [], regions: [], includeUnspecified: false },
+  ])
   advance(31)
   assert.deepEqual(await next(), [])
   advance(269)
@@ -84,6 +91,9 @@ test('PG17 catalog, shared quotas, fencing and evidence', async (t) => {
   await save(second, { status: 304, headers: {} })
   const evidence = await poll()
   assert.deepEqual(evidence.last_valid, now)
+  const [extended] = await query('SELECT * FROM facts.segment')
+  assert.equal(extended.impact, 'operational')
+  assert.deepEqual(extended.valid_through, evidence.valid_until)
   advance(315)
   const [third] = await next()
   await save(third, { status: 304, headers: { etag: '"other"' } })
@@ -130,6 +140,14 @@ test('PG17 catalog, shared quotas, fencing and evidence', async (t) => {
   const warnings = await save(sixth, response)
   assert.deepEqual(await query('SELECT type FROM facts.event'), [{ type: 'opened' }])
   assert.equal(warnings[0].code, 'retired-dimension')
+  const [gap] = await query("SELECT * FROM facts.segment WHERE evidence_kind='gap' AND end_at IS NOT NULL")
+  assert.deepEqual(gap.start_at, evidence.valid_until)
+  assert.deepEqual(gap.end_at, now)
+  const [affected] = await query("SELECT impact FROM facts.state WHERE impact<>'unknown'")
+  assert.equal(affected.impact, 'partial')
+  const historical = await monitorTimeline(app, monitorId, extended.start_at, new Date(+now + 60000))
+  assert.equal(historical.impacted, 60000)
+  assert.equal(historical.unknown, +now - evidence.valid_until)
   assert.equal(
     (
       await query(`SELECT FROM watch.selection s JOIN catalog.dimension d ON d.id=s.dimension_id

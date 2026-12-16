@@ -106,6 +106,85 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     admin = await login(adminEmail, newPassword)
   })
 
+  await t.test('catalog filters, bounded scopes, monitor history and independent health episodes',async()=>{
+    const component=randomUUID(),region=randomUUID(),other=randomUUID()
+    await owner.query(`INSERT INTO catalog.provider(id,name,aliases,category,homepage,definition_hash,capabilities)
+      VALUES ('demo','Demo Cloud','{Nimbus}','cloud','https://example.org',decode(repeat('aa',32),'hex'),'["regions","components"]'),
+      ('other','Other','{}','saas','https://other.example.org',decode(repeat('ab',32),'hex'),'[]'),
+      ('held','Held','{}','saas','https://held.example.org',decode(repeat('cd',32),'hex'),'[]')`)
+    await owner.query(`INSERT INTO catalog.source(provider_id,source_key,adapter,origin,interval_s,coverage)
+      SELECT id,'feed','statuspage',homepage,300,'snapshot' FROM catalog.provider WHERE id<>'held'`)
+    await owner.query(`INSERT INTO catalog.dimension(id,provider_id,kind,upstream_key,label) VALUES
+      ($1,'demo','component','api','API'),($2,'demo','region','west','West'),($3,'demo','region','east','East')`,[component,region,other])
+    await owner.query("INSERT INTO catalog.scope(provider_id,mode,component_id,region_id) VALUES('demo','specific',$1,$2)",[component,region])
+    const get=async path=>{
+      const response=await req('GET','/api/v1/'+path,{session:admin})
+      assert.equal(response.statusCode,200,response.body)
+      return response.json()
+    }
+    const query='providers?q=NIMb&category=ClOud&region=wEST&capability=COMPONENTS'
+    const [provider]=(await get(query+'&monitored=false')).items
+    assert.equal(provider.id,'demo')
+    assert.equal((await get('providers/held')).retired,true)
+    const page=await get('providers?limit=1')
+    assert.ok(page.nextCursor)
+    assert.equal((await get('providers?limit=1&cursor='+page.nextCursor)).items.length,1)
+    const data={providerId:'demo',name:'Main',components:[],regions:[],enabled:true,includeUnspecified:false}
+    const headers={'idempotency-key':randomUUID()}
+    const post=(body,h=headers)=>req('POST','/api/v1/monitors',{session:admin,body,headers:h})
+    assert.equal((await post({...data,providerId:'held'})).statusCode,409)
+    assert.equal((await post({...data,components:[component],regions:[other]})).statusCode,400)
+    assert.equal((await post(data,{...headers,'x-csrf-token':'bad'})).statusCode,403)
+    const created=await post(data)
+    assert.equal(created.statusCode,201,created.body)
+    const monitor=created.json()
+    assert.deepEqual(monitor.components,[])
+    assert.equal((await post(data)).json().id,monitor.id)
+    assert.equal((await post({...data,name:'Another'})).statusCode,409)
+    assert.equal((await get(query+'&monitored=true')).items.length,1)
+    const update=(body,version)=>req('PUT','/api/v1/monitors/'+monitor.id,{session:admin,body,headers:{'if-match':'"'+version+'"'}})
+    assert.equal((await update({...data,components:[component],regions:[region]},1)).statusCode,200)
+    assert.equal((await update(data,1)).statusCode,412)
+    assert.equal((await update({...data,enabled:false},2)).statusCode,200)
+    const history=(await pool.query('SELECT * FROM watch.period WHERE monitor_id=$1 ORDER BY revision',[monitor.id])).rows
+    assert.equal(history.length,2)
+    assert.ok(history.every(row=>row.end_at))
+    assert.deepEqual(history[1].frozen_selection.regions,[region])
+    assert.equal((await update(data,3)).statusCode,200)
+    assert.equal((await post({...data,providerId:'other'},{'idempotency-key':randomUUID()})).statusCode,201)
+    await owner.query(`INSERT INTO ingest.heartbeat(worker,build,catalog_hash,seen_at) VALUES('collector','test','empty',now());
+      INSERT INTO ingest.poll(source_id,due_at,last_valid,valid_until,errors,error_code)
+      SELECT id,now()+interval '5 minutes',now()-interval '1 hour',
+      CASE WHEN provider_id='demo' THEN now()-interval '20 seconds' ELSE now()+interval '5 minutes' END,
+      CASE WHEN provider_id='demo' THEN 1 ELSE 0 END,CASE WHEN provider_id='demo' THEN 'transport' END FROM catalog.source`)
+    await owner.query(`INSERT INTO catalog.scope(provider_id,mode) SELECT provider_id,'global' FROM catalog.source;
+      INSERT INTO facts.state(source_id,provider_id,scope_id,observed_at,since_at,impact)
+      SELECT s.id,s.provider_id,c.id,now(),now(),
+      (CASE WHEN s.provider_id='demo' THEN 'major' ELSE 'operational' END)::facts.impact
+      FROM catalog.source s JOIN catalog.scope c USING(provider_id) WHERE c.mode='global'`)
+    const rows=(await get('overview')).items
+    assert.equal(rows.find(m=>m.providerId==='demo').lastReportedImpact,'major')
+    assert.equal(rows.find(m=>m.providerId==='demo').impact,'unknown')
+    assert.equal(rows.find(m=>m.providerId==='other').impact,'operational')
+    const sweep=()=>pool.query('SELECT app.sweep_health()')
+    await assert.rejects(pool.query("UPDATE app.health_episode SET restored_at=now()"),{code:'42501'})
+    await sweep()
+    const current=await get('health')
+    assert.equal(current.collectorRunning,true)
+    assert.deepEqual(current.sources.map(s=>s.freshness),['stale','fresh'])
+    await owner.query("UPDATE ingest.heartbeat SET seen_at=now()-interval '61 seconds'")
+    await Promise.all([sweep(),sweep()])
+    assert.equal((await get('health')).collectorRunning,false)
+    assert.equal((await get('ready')).ok,true)
+    await owner.query('UPDATE ingest.heartbeat SET seen_at=now(); UPDATE ingest.poll SET valid_until=now()+interval \'5 minutes\',errors=0,error_code=NULL')
+    await sweep()
+    assert.deepEqual((await pool.query('SELECT type FROM facts.event ORDER BY seq')).rows.map(r=>r.type),
+      ['health-open','health-open','health-restored','health-restored'])
+    assert.equal((await get('overview')).items.length,2)
+    assert.equal((await req('DELETE','/api/v1/monitors/'+monitor.id,{session:admin,headers:{'if-match':'"4"'}})).statusCode,204)
+    assert.equal((await get('monitors')).items.length,1)
+  })
+
   await t.test('RBAC, CSRF, forwarding headers, expiry, settings and user lifecycle', async () => {
     const people = {}
     for (const role of ['viewer','operator']) {
@@ -119,6 +198,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       assert.equal((await req('GET','/api/v1/overview',{session:people[role]})).statusCode,200)
       assert.equal((await req('GET','/api/v1/settings',{session:people[role]})).statusCode,403)
     }
+    assert.equal((await req('POST','/api/v1/monitors',{session:people.viewer,body:{}})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.viewer})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.operator})).statusCode,200)
     assert.equal((await req('GET','/api/v1/health',{session:admin})).statusCode,200)
