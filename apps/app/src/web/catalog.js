@@ -9,6 +9,8 @@ export async function dashboard({ api, element: el, action, session, view, notic
   const tabs = [
     'Overview',
     'Providers',
+    'Incidents',
+    'Maintenance',
     ...(operate ? ['Health'] : []),
     ...(session.permissions.includes('admin') ? ['Settings'] : []),
   ]
@@ -40,6 +42,110 @@ export async function dashboard({ api, element: el, action, session, view, notic
       if (!page.nextCursor) return items
       search.set('cursor', page.nextCursor)
     } while (true)
+  }
+  if (current === 'Incidents' || current === 'Maintenance') {
+    const maintenance = current === 'Maintenance'
+    const time = (value) =>
+      value
+        ? date(value) + ' · ' + new Date(value).toISOString().replace('T', ' ').replace('.000Z', ' UTC')
+        : 'Unknown'
+    const dimensions = (scopes) =>
+      scopes.map((s) => [s.component, s.region, s.key].filter(Boolean).join(' / ') || s.mode).join(', ')
+    async function render() {
+      announce('Loading timeline…')
+      try {
+        const data = [...new Map((await all('incidents')).map((item) => [item.id, item])).values()]
+        const rows = data.filter((row) => row.kind === (maintenance ? 'maintenance' : 'incident'))
+        const incidents = data.filter((row) => row.kind === 'incident')
+        if (maintenance) rows.sort((a, b) => (a.scheduledStart ?? '~').localeCompare(b.scheduledStart ?? '~'))
+        const nodes = []
+        for (const row of rows) {
+          const item = el('article')
+          item.append(
+            el('h2', row.providerId + ' · ' + row.title),
+            el('p', row.phase.replaceAll('_', ' ') + ' · ' + row.impact + ' · ' + row.freshness),
+            el('p', row.sourceKey + ' · ' + dimensions(row.scopes)),
+            el('p', 'First seen ' + time(row.firstSeen)),
+          )
+          if (maintenance) {
+            item.append(
+              el('p', 'Scheduled start ' + time(row.scheduledStart)),
+              el('p', 'Scheduled end ' + time(row.scheduledEnd)),
+            )
+            if (row.scheduledStart && row.phase !== 'cancelled' && row.phase !== 'postponed') {
+              for (const other of incidents) {
+                const start = other.sourceStart ?? other.firstSeen
+                if (
+                  other.providerId !== row.providerId ||
+                  (row.scheduledEnd && start >= row.scheduledEnd) ||
+                  (other.sourceEnd && other.sourceEnd <= row.scheduledStart)
+                )
+                  continue
+                const uncertain =
+                  (!row.scheduledEnd && start > row.scheduledStart) ||
+                  (!other.sourceEnd &&
+                    (other.phase === 'resolved' || row.scheduledStart > new Date().toISOString()))
+                item.append(
+                  el(
+                    'p',
+                    (uncertain ? 'Possible overlap with ' : 'Overlaps ') +
+                      other.title +
+                      ' · ' +
+                      other.impact +
+                      ' · ' +
+                      time(start),
+                  ),
+                )
+              }
+            }
+          } else
+            item.append(
+              el('p', 'Reported start ' + time(row.sourceStart)),
+              el('p', 'Reported end ' + time(row.sourceEnd)),
+            )
+          if (row.sourceUrl?.startsWith('https://'))
+            item.append(
+              el('a', 'Official status page', { href: row.sourceUrl, rel: 'noreferrer', target: '_blank' }),
+            )
+          const details = el('details')
+          details.append(el('summary', 'Revision history'))
+          const history = el('ol')
+          const load = action('Load updates', async () => {
+            const revisions = await all('incidents/' + row.id + '/revisions')
+            for (const r of revisions) {
+              const entry = el('li')
+              entry.append(
+                el(
+                  'strong',
+                  (r.late ? 'Late correction · ' : '') + r.phase.replaceAll('_', ' ') + ' · ' + r.impact,
+                ),
+                el('p', 'Reported ' + time(r.reportedAt)),
+                el('p', 'Observed ' + time(r.observedAt)),
+              )
+              if (r.dimensions?.length) entry.append(el('p', dimensions(r.dimensions)))
+              if (r.schedule) entry.append(el('p', time(r.schedule.start) + ' – ' + time(r.schedule.end)))
+              if (r.text) entry.append(el('p', r.text))
+              history.append(entry)
+            }
+            load.remove()
+            if (!history.children.length) details.append(el('p', 'No revisions recorded.'))
+          })
+          details.append(load, history)
+          item.append(details)
+          nodes.push(item)
+        }
+        section.replaceChildren(...nodes)
+        announce(
+          rows.length
+            ? rows.length + ' records · Times shown in your local timezone and UTC.'
+            : 'No matching records.',
+        )
+      } catch {
+        announce('Timeline unavailable.')
+        section.replaceChildren(action('Retry', render))
+      }
+    }
+    return render()
   }
   if (current === 'Settings') return adminView()
   if (current === 'Health' || current === 'Overview') {

@@ -137,7 +137,7 @@ export async function reduce(db, job, items, now) {
       revision.id,
       type,
       item.reportedAt,
-      { phase: item.phase, impact: item.impact },
+      { phase: item.phase, impact: item.impact, priorImpact: previous?.impact, priorPhase: previous?.phase },
     ])
   }
   return warnings

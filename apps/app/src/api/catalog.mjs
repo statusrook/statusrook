@@ -54,7 +54,7 @@ async function providers(db, filters, minimum, id = null, limit = null, offset =
 }
 
 const digest = (secret, value) => createHmac('sha256', secret).update(JSON.stringify(value)).digest('hex')
-async function page(request, actor, secret, load, keys = []) {
+export async function page(request, actor, secret, load, keys = []) {
   const { limit = '25', cursor, ...filters } = request.query
   if (
     Object.entries(request.query).some(
@@ -63,7 +63,7 @@ async function page(request, actor, secret, load, keys = []) {
     !/^(?:[1-9]\d?|100)$/.test(limit)
   )
     throw invalid()
-  const sign = (value) => digest(secret, [actor.id, request.routeOptions.url, filters, limit, value])
+  const sign = (value) => digest(secret, [actor.id, request.routeOptions.url, request.params, filters, limit, value])
   let offset = 0
   if (cursor !== undefined) {
     const [value, mac, ...extra] = cursor.split('.')

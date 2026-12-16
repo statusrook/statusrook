@@ -1,6 +1,6 @@
 # Notification architecture
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+The [app evaluator](../../apps/app/src/notifications/evaluate.mjs) processes up to 100 events in sequence every five seconds. Each transaction records zero-match receipts too. The [dispatcher](../../apps/app/src/notifications/dispatch.mjs) accepts transport implementations by channel kind. Until SMTP (#42) and signed webhooks (#43) register their adapters, the default app evaluates rules and leaves matching deliveries pending. The integration suite registers an in-process receiver. Destination editing and history are tracked in #44 and #45.
 
 **Guarantee** — one durable intent per event and destination for normal matching, at-least-once external attempts with bounded retries. A remote receiver can accept a request just before the sender crashes. Only a cooperating receiver can suppress every duplicate.
 

@@ -47,6 +47,12 @@ test('Statuspage v2 preserves components, maintenance and explicit resolution. P
   assert.equal(result.observations[0].impact, 'partial')
   assert.equal(result.observations[1].maintenance, true)
   assert.equal(result.incidents[2].schedule.end, new Date(updated).toISOString())
+  const unknown = parse(summary, {
+    ...input,
+    scheduled_maintenances: [{ ...work, status: 'postponed', scheduled_until: null }],
+  })
+  assert.equal(unknown.incidents[2].schedule.end, null)
+  assert.equal(unknown.incidents[2].phase, 'postponed')
   assert.throws(() => parse(summary, { ...input, components: [] }))
   assert.throws(() => parse(summary, { ...input, incidents: undefined }))
 })

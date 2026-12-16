@@ -1,3 +1,4 @@
+import { startNotifications } from './notifications/dispatch.mjs'
 import { watchHealth } from './api/evidence.mjs'
 import { readFile } from 'node:fs/promises'
 import { connectionStringFromFile, database } from '@statusrook/db'
@@ -19,9 +20,13 @@ async function main() {
       origin: configuredOrigin.origin, development: development && loopback, secret, pollFloor,
       pauseDelivery: process.env.DELIVERY_PAUSED === 'true',
     })
+    const stopNotifications = await startNotifications(pool, {
+      paused: process.env.DELIVERY_PAUSED === 'true', keyringFile: process.env.KEYRING_FILE,
+    })
     const stopHealth = watchHealth(pool)
     const close = async () => {
       stopHealth()
+      await stopNotifications()
       await server.close()
       await pool.end()
     }

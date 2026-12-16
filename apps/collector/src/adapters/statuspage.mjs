@@ -9,6 +9,7 @@ const phases = {
 }
 const maintenance = {
   scheduled: 'planned',
+  postponed: 'postponed',
   in_progress: 'active',
   verifying: 'active',
   completed: 'completed',
@@ -47,7 +48,12 @@ export function summary(body, headers) {
     const states = work ? maintenance : phases
     const scope = scopes(item.components, 'component')
     check(scope.every((s) => inventory.has(s.key)))
-    const schedule = work ? { start: instant(item.scheduled_for), end: instant(item.scheduled_until) } : null
+    const schedule = work
+      ? {
+          start: instant(item.scheduled_for),
+          end: item.scheduled_until == null ? null : instant(item.scheduled_until),
+        }
+      : null
     const base = {
       key: item.id,
       kind,
