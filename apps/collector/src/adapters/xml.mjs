@@ -1,0 +1,65 @@
+import { SaxesParser } from 'saxes'
+import { check, digest, record } from './common.mjs'
+
+const atomNamespace = 'http://www.w3.org/2005/Atom'
+export function feed(format) {
+  const atom = format === 'atom'
+  return (body, headers) => {
+    check(/^(application\/(rss\+xml|atom\+xml|xml)|text\/xml)(;|$)/i.test(headers['content-type']))
+    const input = new TextDecoder('utf8', { fatal: true }).decode(body)
+    check(!/<!DOCTYPE|<!ENTITY/i.test(input))
+    const parser = new SaxesParser({ xmlns: true })
+    const stack = []
+    const incidents = []
+    const depth = atom ? 2 : 3
+    let entry,
+      start,
+      channel = false
+    parser.on('doctype', () => check(false))
+    parser.on('opentag', (node) => {
+      stack.push(node)
+      check(stack.length <= 24)
+      const native = node.uri === (atom ? atomNamespace : '')
+      if (stack.length === 1) check(native && node.local === (atom ? 'feed' : 'rss'))
+      if (!atom && stack.length === 2 && node.local === 'channel') {
+        check(native && !channel)
+        channel = true
+      }
+      if (stack.length === depth && node.local === (atom ? 'entry' : 'item')) {
+        check(native && (atom || stack[1].local === 'channel') && incidents.length < 2000)
+        start = input.lastIndexOf('<', parser.position - 1)
+        entry = new Map()
+      }
+      if (entry && stack.length === depth + 1 && native) {
+        check(!entry.has(node.local) || !['id', 'guid', 'updated', 'pubDate'].includes(node.local))
+        entry.set(node.local, '')
+      }
+    })
+    function text(value) {
+      if (!entry || stack.length <= depth) return
+      const element = stack[depth]
+      if (element.uri !== (atom ? atomNamespace : '')) return
+      const key = element.local
+      if (entry.has(key)) entry.set(key, entry.get(key) + value)
+    }
+    parser.on('text', text)
+    parser.on('cdata', text)
+    parser.on('closetag', () => {
+      if (entry && stack.length === depth) {
+        check(Buffer.byteLength(input.slice(start, parser.position)) <= 65536)
+        const identity = entry.get(atom ? 'id' : 'guid')?.trim()
+        check(identity && identity.length <= 2048)
+        const date = entry.get(atom ? 'updated' : 'pubDate')?.trim()
+        check(date && (atom || /(?:GMT|UTC|[+-]\d{4})$/i.test(date)))
+        const reported = atom ? date : new Date(date).toISOString()
+        const change = digest(['title', 'description', 'summary', 'content'].map((k) => entry.get(k)?.trim()))
+        incidents.push(record({ key: digest(identity), phase: 'open', reported, change }))
+        entry = null
+      }
+      stack.pop()
+    })
+    parser.write(input).close()
+    check(atom || channel)
+    return { coverage: 'events', count: incidents.length, incidents }
+  }
+}

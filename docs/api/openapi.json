@@ -3236,6 +3236,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "pairs": {
+            "type": "array",
+            "description": "Only explicitly known component and region UUID pairs, in that order.",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         },
         "required": [
@@ -3363,6 +3376,31 @@
                 },
                 "scope": {
                   "type": "string"
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "partial",
+                    "complete"
+                  ]
+                },
+                "lastReportedImpact": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown",
+                        "operational",
+                        "degraded",
+                        "partial",
+                        "major"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -4313,6 +4351,20 @@
                     "unavailable",
                     "pending"
                   ]
+                },
+                "sourceKey": {
+                  "type": "string"
+                },
+                "validUntil": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -4323,6 +4375,9 @@
                 "freshness"
               ]
             }
+          },
+          "collectorRunning": {
+            "type": "boolean"
           }
         },
         "required": [

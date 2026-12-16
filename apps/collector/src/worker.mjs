@@ -6,6 +6,8 @@ import { claim, finish, plan } from './poll/leases.mjs'
 import { conditional, evaluate } from './poll/result.mjs'
 import { request } from './poll/http.mjs'
 import { summary } from './adapters/statuspage.mjs'
+import { googleCloud, instatusSummary } from './adapters/cloud.mjs'
+import { feed } from './adapters/xml.mjs'
 
 const controller = new AbortController()
 const { signal } = controller
@@ -14,7 +16,13 @@ process.once('SIGTERM', () => controller.abort())
 const catalog = await build()
 const policy = plan(catalog)
 const pool = database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
-const parsers = new Map([['statuspage', summary]])
+const parsers = new Map([
+  ['statuspage', summary],
+  ['gcp', googleCloud],
+  ['instatus', instatusSummary],
+  ['atom', feed('atom')],
+  ['rss', feed('rss')],
+])
 
 function warn(warnings) {
   for (const warning of warnings ?? []) console.warn(warning.code, warning.id)
@@ -43,11 +51,11 @@ try {
       const jobs = await claim(pool, policy, { restart })
       await pool.query(
         `INSERT INTO ingest.heartbeat(worker,build,catalog_hash,seen_at,last_cycle_at,pending_count)
-        SELECT 'collector','foundation',$1,now(),now(),count(*) FROM ingest.poll
+        SELECT 'collector',$2,$1,now(),now(),count(*) FROM ingest.poll
         WHERE NOT suspended AND NOT quarantined AND due_at<=now() AND (lease_until IS NULL OR lease_until<=now())
-        ON CONFLICT(worker) DO UPDATE SET seen_at=excluded.seen_at,catalog_hash=excluded.catalog_hash,
+        ON CONFLICT(worker) DO UPDATE SET build=excluded.build,seen_at=excluded.seen_at,catalog_hash=excluded.catalog_hash,
           last_cycle_at=excluded.last_cycle_at,pending_count=excluded.pending_count`,
-        [catalog.digest],
+        [catalog.digest, process.env.STATUSROOK_REVISION ?? 'development'],
       )
       if (restart) console.log('StatusRook collector started')
       restart = false

@@ -56,3 +56,13 @@ Publish SECURITY.md, private GitHub vulnerability reporting and a tested monitor
 The [collector checks](../../apps/collector/README.md) run offline. The worker reads endpoints only from validated, digest-approved bundled definitions. Every GET uses a new DNS resolution and a single TLS connection pinned to a checked address. The worker checks the certificate against the original hostname and verifies the peer before giving the socket to HTTP. It accepts identity or gzip encoding and limits both wire and expanded bodies to 2 MiB. The 20-second deadline covers resolution, connection and reading. Errors recorded in the database contain bounded reason codes. Keep deployment egress restrictions in place.
 
 Migration 007 exposes only the interval floor through the read-only `ingest.policy` view. The collector retains read-only monitor access. Lease generation, mapping, expiry and enabled-monitor checks precede commits of validators and dimension changes. Runtime accounts cannot approve new destination files through the database.
+
+### Feed handling
+
+The collector uses a streaming XML parser with namespace checks, a maximum of 24 nested elements and a 64 KiB entry limit. DTDs, custom entity declarations and invalid UTF-8 invalidate the response. Parsers never follow embedded links. Generic feed text contributes only to change detection. The incident store uses generated titles, normalized state and stable identifiers. The [adapter tests](../../apps/collector/test/adapters.test.mjs) and [transaction tests](../../tests/integration/incidents.test.mjs) use synthetic data.
+
+## Monitoring controls
+
+Authenticated readers can search the catalog and view monitors. Operators can inspect health and change monitors. The server checks write origin, CSRF token, provider membership, selected pairs and retired dimensions. Creation keys are hashed and scoped to an actor. Updates and deletions require the current version. Audit records and monitoring periods commit with the edit. Background dashboard refreshes do not extend session inactivity deadlines.
+
+Migration 008 restricts health transitions to the parameterless app.sweep_health() function. Its fixed search path and qualified relations keep callers from substituting objects. It derives subjects and timestamps from the database, serializes concurrent sweeps and emits only episode identifiers and subjects. The app role cannot write health episodes directly.

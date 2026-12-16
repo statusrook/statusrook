@@ -81,3 +81,14 @@ Fresh feed and unknown service status may coexist. Compute freshness on read eve
 5. Upstream-confirmed updates close incidents. A comprehensive valid operational snapshot may close its own component impact interval without resolving a named open incident. Separate maintenance phase from clock-derived expected window. Open gaps at validity expiry and resume on next evidence. Material change keys combine entity, transition and revision. Commit deduplication, segments and events atomically. Seed the first snapshot without a historical alert flood and show any currently active issue immediately.
 
 Testing requires synthetic good, unchanged, malformed, outage, recovery and scope fixtures for each applicable capability, plus family-level adversarial tests. See [catalog review](README.md) for acceptance evidence and legal review.
+
+## Initial collector implementation
+
+The [offline checks](../../apps/collector/README.md) cover the following formats. These fixtures establish parser behavior only. Separate publisher review and source qualification are required before polling.
+
+- The Statuspage v2 summary needs the complete component, incident and scheduled maintenance arrays. Missing referenced components invalidate the summary. Component impact and maintenance flags are separate. [Observation segments](../architecture/database.md#monitor-evidence-and-health) preserve maintenance independently from impact and expiry gaps.
+- RSS requires a GUID and dated publication with a time zone. Atom requires the Atom namespace, entry ID and updated time. The worker hashes identity and content changes. Generic feed items provide no reliable resolution signal. Removing an item leaves its history and state intact.
+- The [Google Cloud incident format](https://status.cloud.google.com/incidents.schema.json) uses product and location identifiers. Location history stays on individual revisions. Only an explicit end closes an event. Current scopes keep products and regions separate.
+- The [Instatus public summary](https://instatus.com/help/api/public-data) uses the unversioned summary shape with active incident and maintenance lists. Versioned envelopes require a separate parser. A coarse issue flag leaves severity unknown.
+
+The collector namespaces incident keys by source and kind within a provider. It seeds the first valid response without sending historical transitions. Exact replay inserts no duplicate revision. A timestamp-only refresh emits no event. A late correction stays in history. A different payload at the same timestamp raises a conflict warning and preserves the accepted state. A newer explicit reopening creates a new opening event. The same PostgreSQL transaction commits the current scope links, revision, event, validators and hourly counters.

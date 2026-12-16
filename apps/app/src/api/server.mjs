@@ -6,8 +6,11 @@ import { createAuth, forwardAuth } from '../auth/adapter.mjs'
 import { authorize, requireOrigin, throttle } from '../auth/session.mjs'
 import { invalid, Problem, sendProblem } from './problem.mjs'
 import { readSettings, updateSettings } from './settings.mjs'
+import { catalogRoutes } from './catalog.mjs'
+import { health, overview } from './evidence.mjs'
 
 const staticFiles = [
+  ['/assets/catalog.js', 'catalog.js', 'text/javascript; charset=utf-8'],
   ['/', 'index.html', 'text/html; charset=utf-8'],
   ['/assets/statusrook.css', 'statusrook.css', 'text/css; charset=utf-8'],
   ['/assets/statusrook.js', 'statusrook.js', 'text/javascript; charset=utf-8'],
@@ -90,14 +93,9 @@ export async function buildServer(pool, config) {
   server.post('/api/auth/sign-out', guarded('read',
     (request, reply) => forwardAuth(auth, config.origin, request, reply), { write: true }))
   server.get('/api/v1/session', guarded('read', (_request, _reply, principal) => principal))
-  server.get('/api/v1/overview', guarded('read', async () => {
-    const { rows: [{ sequence }] } = await pool.query('SELECT last_event::text AS sequence FROM facts.counter')
-    return { asOfSeq: sequence, items: [] }
-  }))
-  server.get('/api/v1/health', guarded('operate', async () => {
-    const { rows: [heartbeat] } = await pool.query('SELECT seen_at AS "lastHeartbeat" FROM ingest.heartbeat ORDER BY seen_at DESC LIMIT 1')
-    return { build: 'foundation', lastHeartbeat: heartbeat?.lastHeartbeat ?? null, queueAgeSeconds: 0, overdue: 0, sources: [] }
-  }))
+  catalogRoutes(server, pool, guarded, config)
+  server.get('/api/v1/overview', guarded('read', () => overview(pool)))
+  server.get('/api/v1/health', guarded('operate', () => health(pool)))
   server.get('/api/v1/settings', guarded('admin', () => readSettings(pool, config)))
   server.put('/api/v1/settings', guarded('admin', (request, _reply, principal) => {
     const match = request.headers['if-match']

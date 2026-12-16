@@ -1,3 +1,4 @@
+import { dashboard } from './catalog.js'
 const view = document.querySelector('#view')
 const heading = document.querySelector('#title')
 const notice = document.querySelector('#notice')
@@ -163,11 +164,7 @@ async function load() {
     try { session = await api('/api/v1/session') }
     catch { login(); return }
     logout.hidden = false
-    heading.textContent = 'Overview'
-    notice.textContent = ''
-    await api('/api/v1/overview')
-    view.replaceChildren(element('p', 'No provider results yet.'), element('p', 'Signed in as ' + session.role + '.'))
-    if (session.permissions.includes('admin')) await adminView()
+    await dashboard({api,element,action,session,view,notice,heading,adminView})
   } catch {
     notice.textContent = 'StatusRook could not load. Verify the database is ready and reload this page.'
   }
