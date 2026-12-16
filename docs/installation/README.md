@@ -7,7 +7,7 @@ Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`,
 ## Start a new bundled instance
 
 1. In an empty installation directory, copy the environment example to `.env` without overwriting existing settings. In a repository checkout use `.env.example`. In a candidate bundle use `env.example`. Set `PUBLIC_URL` to the exact HTTPS origin without a trailing slash. Configure your reverse proxy for loopback port 8080 or your chosen `APP_PORT`. Disable caching and buffering for the event stream, preserve Last-Event-ID and set the proxy read timeout to at least 75 seconds.
-2. Confirm the digests match the verified manifest. Exported shell variables take precedence over `.env`. Check for stale image overrides. The following initialization uses a network-isolated app container with only the fresh secret directory mounted. Its temporary root user has only the ownership capability. The running app, collector and migrator use their non-root image user.
+2. Confirm the digests match the verified manifest. Exported shell variables take precedence over `.env`. Check for stale image overrides. The following initialization uses a network-isolated app container with only the fresh secret directory mounted. The running app, collector and migrator use their non-root image user.
 
 ```sh
 set -eu
