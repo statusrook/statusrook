@@ -11,10 +11,11 @@
   },
   "dependencies": {
     "@statusrook/db": "workspace:*",
+    "@statusrook/shared": "workspace:*",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "parse5": "8.1.1",
     "saxes": "6.0.0",
-    "yaml": "2.9.1",
-    "@statusrook/shared": "workspace:*"
+    "yaml": "2.9.1"
   }
 }

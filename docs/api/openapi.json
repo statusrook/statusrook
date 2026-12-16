@@ -3227,6 +3227,9 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "oidc": {
+            "type": "boolean"
+          },
           "claimed": {
             "type": "boolean"
           }

@@ -128,3 +128,26 @@ The sole registered `custom-api` protocol uses GitHub's [public repository issue
 Each [page](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api) uses one separately reserved poll and consumes one shared host quota slot. The adapter generates page numbers locally and ignores response URLs. A short page terminates the cycle. Three full 30-row pages fail closed, so the maximum is 89 matching rows including pull requests. Choose a different protocol for larger histories. Mutable lists can omit entries during pagination. Repeated or decreasing issue numbers invalidate the cycle, and omissions never close an incident.
 
 Only normalized pending records survive between leases in memory. A restart, missed generation, expired continuation, changed mapping or invalid page starts a new cycle. Until completion the previous evidence keeps its original expiry. A successful final transaction commits the combined records. Replaying the same cycle creates no duplicate events.
+
+## Exceptional HTML and local files
+
+An HTML source is a last resort. Record why no structured feed exists in the review evidence. Set `adapter: html`, `coverage: snapshot`, `capabilities: [impact]` and `htmlPermission` with the source-specific permission reference. The normal reviewed digest must cover that reference. A runtime operator must also list the approved provider ID in the collector's comma-separated `STATUSROOK_HTML_IDS`. By default the collector excludes any provider containing an HTML source. No HTML source is approved here.
+
+The inert parse5 parser accepts UTF-8 HTML up to 128 KiB. Its only selector is `output#service-status` with one plain text child containing Operational, Degraded or Outage. It never loads scripts, images or linked documents. Duplicate or missing selectors, markup inside the result, unrecognized text or exceeded limits quarantine the source as unavailable. Pause monitoring and review source changes and permission before re-enabling. No fallback to a healthy result is permitted.
+
+### Local catalog
+
+Local loading requires a separate deployment allowlist. The following private Compose override mounts the directory read-only.
+
+```yaml
+services:
+  collector:
+    volumes:
+      - ./private-providers:/etc/statusrook/providers:ro
+    environment:
+      STATUSROOK_LOCAL_HOSTS: status.example.org,example.org
+```
+
+Replace the example hosts with exact permitted public DNS names for all feed, homepage and terms URLs. Put definitions in `<category>/local-<slug>.yaml` under the private directory, with matching IDs. Use the normal definition schema and independent terms review. Keep private files outside the source checkout and build context. Use public URLs without credentials or query strings. Restart the collector to reload. Local definitions never enter the published catalog.
+
+The collector rejects writable directories and files, links, files over 32 KiB, unapproved hosts, duplicate endpoints, reserved names and custom quota groups. Use a dedicated tree with at most 16 category entries and 64 files total. Exceeding either directory budget discards the local set. Individual invalid definitions are skipped and reported without logging file contents. Local adapters are limited to statuspage, rss, atom, json, instatus, gcp, better-stack and the fixed custom-api protocol. Cloud RSS exceptions and HTML require stock review. The shared transport still checks DNS and egress on every fetch.

@@ -14,7 +14,7 @@ formats(ajv)
 const validate = ajv.compile(schema)
 export const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
-export function definition(bytes, path) {
+export function definition(bytes, path, local = false) {
   if (bytes.length > 32768) throw new Error('definition-size')
   const doc = parseDocument(new TextDecoder('utf8', { fatal: true }).decode(bytes), { schema: 'core' })
   if (doc.errors.length || doc.warnings.length || doc.directives.yaml.version !== '1.2') {
@@ -38,7 +38,7 @@ export function definition(bytes, path) {
     },
   })
   const item = doc.toJS({ maxAliasCount: 0 })
-  if (!validate(item) || path !== item.category + '/' + item.id + '.yaml' || item.id.startsWith('local-')) {
+  if (!validate(item) || path !== item.category + '/' + item.id + '.yaml' || item.id.startsWith('local-') !== local) {
     throw new Error('invalid-definition')
   }
   publicUrl(item.homepage)

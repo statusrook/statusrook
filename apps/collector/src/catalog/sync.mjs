@@ -32,10 +32,16 @@ export function synchronize(pool, catalog) {
       for (const name of [p.id, p.name, ...p.aliases]) names.set(fold(name), p.id)
     }
     const active = []
-    for (const p of catalog.providers) {
+    const skipped = []
+    providers: for (const p of catalog.providers) {
       for (const name of [p.id, p.name, ...(p.aliases ?? [])]) {
         const owner = names.get(fold(name))
-        if (owner && owner !== p.id) throw new Error('reserved-provider-name')
+        if (!owner || owner === p.id) continue
+        if (p.id.startsWith('local-')) {
+          skipped.push({ code: 'reserved-local-name', id: p.id })
+          continue providers
+        }
+        if (!owner.startsWith('local-')) throw new Error('reserved-provider-name')
       }
       await db.query(
         `INSERT INTO catalog.provider(id,name,category,aliases,homepage,definition_hash,capabilities)
@@ -74,6 +80,6 @@ export function synchronize(pool, catalog) {
     const retired = await db.query(`UPDATE catalog.dimension SET retired_at=now()
       WHERE retired_at IS NULL AND provider_id IN (SELECT id FROM catalog.provider WHERE retired_at IS NOT NULL)
       RETURNING id`)
-    return retired.rows.map(({ id }) => ({ code: 'retired-dimension', id }))
+    return skipped.concat(retired.rows.map(({ id }) => ({ code: 'retired-dimension', id })))
   })
 }

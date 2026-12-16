@@ -185,6 +185,12 @@
                 }
               }
             }
+          },
+          "htmlPermission": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "pattern": "\\S"
           }
         },
         "required": [
@@ -314,6 +320,36 @@
                   "maximum": 60
                 },
                 "quotaGroup": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "html"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "htmlPermission": {},
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "impact"
+                  ]
+                }
+              },
+              "required": [
+                "htmlPermission"
+              ]
+            },
+            "else": {
+              "properties": {
+                "htmlPermission": false
               }
             }
           }

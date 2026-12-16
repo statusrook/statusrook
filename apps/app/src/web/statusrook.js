@@ -3,7 +3,7 @@ const view = document.querySelector('#view')
 const heading = document.querySelector('#title')
 const notice = document.querySelector('#notice')
 const logout = document.querySelector('#logout')
-let session
+let session, oidc
 
 function element(tag, text, attributes = {}) {
   const item = document.createElement(tag)
@@ -88,6 +88,7 @@ function login() {
     await api('/api/auth/sign-in/email', 'POST', data)
     await load()
   }), action('Set or reset a passphrase', passwordSetup))
+  if (oidc) view.append(element('a', 'Sign in with single sign-on', { href: '/api/auth/oidc/start' }))
 }
 function passwordSetup() {
   heading.textContent = 'Set a passphrase'
@@ -156,6 +157,7 @@ async function load() {
     session = undefined
     logout.hidden = true
     const setup = await api('/api/v1/setup')
+    oidc = setup.oidc === true
     if (!setup.claimed) {
       heading.textContent = 'Set up StatusRook'
       notice.textContent = 'Use the one-use setup token from the host console.'

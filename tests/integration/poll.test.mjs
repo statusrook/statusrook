@@ -1,3 +1,5 @@
+import { htmlStatus } from '../../apps/collector/src/adapters/html.mjs'
+import { sourcesSql } from '../../apps/app/src/api/evidence.mjs'
 import { pollTracker } from '../../apps/collector/src/poll/tracker.mjs'
 import { feed } from '../../apps/collector/src/adapters/xml.mjs'
 import { betterStack } from '../../apps/collector/src/adapters/components.mjs'
@@ -321,4 +323,34 @@ test('public events preserve open incidents and publish only complete, budgeted 
         ['opened','changed'])
     }
   }
+})
+
+test('retired provider names stay reserved and HTML drift quarantines a previously healthy source', async t => {
+  const pool = database('postgresql://statusrook_collector:fixture-only@postgres/statusrook_poll')
+  const app = database('postgresql://statusrook_app:fixture-only@postgres/statusrook_poll')
+  t.after(() => Promise.all([app.end(), pool.end()]))
+  const source = { key: 'feed', adapter: 'html', endpoint: 'https://markup.example.org/status',
+    coverage: 'snapshot', intervalSeconds: 300, minimumSeconds: 300, requestsPerHour: 12, staleAfterSeconds: 900 }
+  const provider = { id: 'markup', name: 'Markup', category: 'cloud', homepage: 'https://markup.example.org',
+    digest: 'aa'.repeat(32), capabilities: ['impact'], sources: [source] }
+  const catalog = { providers: [provider, { ...provider, id: 'local-conflict', name: 'Demo' }] }
+  const warnings = await synchronize(pool, catalog)
+  assert.ok(warnings.some(w => w.code === 'reserved-local-name'))
+  await app.query("INSERT INTO watch.monitor(name,provider_id) VALUES('Markup','markup')")
+  let now = new Date(Date.now() + 70000000)
+  const opts = { time: () => now, random: () => 0 }
+  const next = () => claim(pool, plan(catalog), opts)
+  await next()
+  for (const text of ['<output id="service-status">Operational</output>', '<p>Unavailable</p>']) {
+    now = new Date(+now + 301000)
+    const [job] = await next()
+    const result = evaluate(job, {status: 200, headers: {'content-type':'text/html'}, body: Buffer.from(text)}, now, htmlStatus)
+    await finish(pool, job, result, opts)
+  }
+  const status = (await app.query(sourcesSql)).rows.find(row => row.providerId === 'markup')
+  assert.ok(status.lastValidAt)
+  assert.equal(status.freshness, 'unavailable')
+  assert.equal(status.nextAt, null)
+  now = new Date(+now + 3600000)
+  assert.deepEqual(await next(), [])
 })

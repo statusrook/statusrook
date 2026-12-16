@@ -52,3 +52,8 @@ Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow 
 Run `pnpm --filter @statusrook/collector test` for #51–53. Synthetic RSS fixtures exercise scope, updates, missing items and format drift. The public tracker fixtures cover the fixed endpoint, cancellation, duplicate pages, overflow, schema changes, explicit resolution and replay. No cloud or GitHub requests are made by these fixtures.
 
 Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`. It verifies that empty AWS and Azure feeds leave incidents open, incomplete tracker pages preserve the prior baseline and replay consumes quota without duplicate events.
+
+## Optional integrations
+
+- For #54 and #55, run `pnpm --filter @statusrook/collector test`. The fixtures cover inert HTML, absent or duplicate selectors, permission validation, local namespace, links, size and count limits, read-only checks and exact hosts. With current runtime images selected by APP_IMAGE and COLLECTOR_IMAGE, run `bash tests/images/smoke.sh` to verify a real read-only mount with networking disabled.
+- Run `bash tests/integration/run.sh` for HTML quarantine, reserved names and #56. The simulated issuer verifies the PKCE challenge against the exchanged verifier. PostgreSQL tests cover session creation, nonce, state, replay, issuer, audience, expiry, signature, signing key rotation, unknown subjects, email mismatch and disabled principals. No live identity provider is contacted.

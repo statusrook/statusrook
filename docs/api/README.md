@@ -52,3 +52,7 @@ Open **Notifications** to create a destination, send a labeled synthetic test or
 - POST an empty JSON object to `/api/v1/channels/{id}/test` or `/api/v1/deliveries/{id}/replay`. Provide the session CSRF header and a unique Idempotency-Key. Repeat the same key on a network retry. The server returns the same record for 24 hours. Replay creates a linked, audited intent with a new ID for an accepted or permanently failed non-test delivery. A replay can repeat a notification. The destination must still be enabled at the original version and the worker rechecks rule eligibility.
 
 See [notification architecture](../architecture/notifications.md) for retry behavior and receiver verification.
+
+## Optional browser sign-in
+
+The public setup response may include `oidc: true` to display the single sign-on link. The browser follows `GET /api/auth/oidc/start` and returns to `GET /api/auth/oidc/callback` with a bound, single-use code transaction. These browser routes are disabled by default. On success the app sets its ordinary session cookies and redirects to the home page. No script API receives identity-provider tokens.

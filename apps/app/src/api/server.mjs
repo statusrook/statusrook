@@ -1,3 +1,4 @@
+import { oidcRoutes } from '../auth/oidc.mjs'
 import { notificationRoutes } from './notifications.mjs'
 import { incidentRoutes } from './incidents.mjs'
 import { readFile } from 'node:fs/promises'
@@ -64,12 +65,13 @@ export async function buildServer(pool, config) {
     const contents = await readFile(new URL('../web/' + name, import.meta.url))
     server.get(route, async (_request, reply) => reply.type(type).send(contents))
   }
+  await oidcRoutes(server, pool, config)
   server.get('/api/v1/live', async () => ({ ok: true }))
   server.get('/api/v1/ready', async (_request, reply) => (await ready(pool))
     ? { ok: true } : reply.code(503).send({ ok: false }))
   server.get('/api/v1/setup', async () => {
     const { rows: [state] } = await pool.query('SELECT consumed_at IS NOT NULL AS claimed FROM app.bootstrap')
-    return state
+    return config.oidcFile ? { ...state, oidc: true } : state
   })
   server.post('/api/v1/setup', async (request, reply) => {
     requireOrigin(request, config.origin)

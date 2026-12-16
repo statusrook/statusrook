@@ -162,7 +162,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
       ])
     }
     await db.query(
-      `UPDATE ingest.poll SET lease_until=NULL,due_at=$2,errors=$3,denied=$4,quarantined=$4>=3,
+      `UPDATE ingest.poll SET lease_until=NULL,due_at=$2,errors=$3,denied=$4,quarantined=($4>=3 OR $14),
       retry_after=$5,error_code=$6,latency_ms=$7,etag=$8,modified=$9,
       baseline_hash=$10,last_valid=$11,valid_until=$12,snapshot_hash=$13 WHERE source_id=$1`,
       [
@@ -179,6 +179,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
         !complete ? job.last_valid : now,
         validUntil,
         !complete ? job.snapshot_hash : result.digest,
+        job.source.adapter === 'html' && result.error === 'invalid-payload',
       ],
     )
     await db.query(
