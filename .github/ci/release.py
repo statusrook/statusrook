@@ -59,8 +59,8 @@ def inspect(ref):
                   "--format", "{{.Manifest.Digest}}")
 
 
-def platforms(ref):
-    manifest = json.loads(output("docker", "buildx", "imagetools", "inspect", ref, "--raw"))
+def platforms(ref, client=("docker",)):
+    manifest = json.loads(output(*client, "buildx", "imagetools", "inspect", ref, "--raw"))
     children = {}
     for desc in manifest["manifests"]:
         platform = desc.get("platform", {})
@@ -128,6 +128,15 @@ def promote_pair(images, immutable, moving):
                     require(output("docker", "--config", config, "buildx", "imagetools", "inspect",
                                    ref, "--format", "{{.Manifest.Digest}}") == images[service],
                             f"Anonymous digest mismatch on {ref}")
+                    if moving == "stg":
+                        client = ("docker", "--config", config)
+                        children = platforms(ref, client)
+                        for arch in ARCHES:
+                            run(*client, "pull", "--platform", f"linux/{arch}", ref)
+                            print(f"Anonymous pull {ref} linux/{arch} {children[arch]}")
+                        require(output(*client, "buildx", "imagetools", "inspect", ref,
+                                       "--format", "{{.Manifest.Digest}}") == images[service],
+                                f"Tag changed during pull: {ref}")
     except Exception:
         print(f"Prior {moving} digests: {previous}", file=sys.stderr)
         for service, prior in previous.items():
