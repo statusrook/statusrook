@@ -16,10 +16,10 @@ The [repository controls](../docs/security/repository.md) describe public and pr
 
 ## Before publishing images
 
-CI builds and runs the app and collector `foundation` targets on both supported architectures. They are local compilation checks. Publishing the service images requires both Dockerfiles to provide a `runtime` target and pass the integration gate. Setting PUBLISH_IMAGES prematurely fails the gate. Manual dispatch of Application checks never publishes.
+Pull requests build both non-root runtime targets and test them against an isolated PostgreSQL 17 instance. No publisher credentials are required. Manual dispatch never publishes. Only a push to the corresponding upstream branch can publish a channel.
 
-1. Add both service `runtime` targets using the repository root as context. Populate both Compose files. Implement the root pnpm test scripts before enabling publication. The smoke and integration suites must consume APP_IMAGE and COLLECTOR_IMAGE, including digest references. Keep fixtures synthetic.
-2. Both branches require `test:smoke` and `test:integration`. Main also requires `test:e2e`, `test:install`, `test:external-db`, `test:upgrade` and `test:rollback`. The release checks repeat on native amd64 and arm64 runners against pulled candidates. Job failures block channel publication.
+1. The [image checks](../tests/images/compose.yml) use the exact local or pulled image references. Set `APP_IMAGE` and `COLLECTOR_IMAGE`, then run `pnpm run test:smoke` and `pnpm run test:integration`. The tests verify the pinned runtime, compiled catalog, startup, migration, secret isolation, single-use setup and collector heartbeat. The isolated stack uses fixture roles and exposes no ports.
+2. Staging repeats these tests on native amd64 and arm64 runners using the scanned digest pair. The public staging images are development previews. The production Compose installer and the additional main branch suites (`e2e`, `install`, `external-db`, `upgrade` and `rollback`) remain prerequisites for beta.
 3. Verify ownership and plan eligibility and create both public repositories. Follow the [Docker Hub publisher guide](../docs/operations/docker-hub.md) for credentials. Configure [GitHub environments](https://github.com/statusrook/statusrook/settings/environments) as follows. GitHub OIDC supplies keyless signing identity.
 
 |Environment|Allowed branch|Purpose|
@@ -28,7 +28,7 @@ CI builds and runs the app and collector `foundation` targets on both supported 
 |docker-beta|main|Candidate images, beta-SHA and beta|
 |docker-stable|main|Manual promotion to vX.Y.Z and latest|
 
-4. After exercising the tests, set the [repository variable](https://github.com/statusrook/statusrook/settings/variables/actions) PUBLISH_IMAGES to true. Merge into stg first. Confirm anonymous digest readback and both architectures. Then merge a PR to main. Keep the token out of PR, smoke and scan-only jobs.
+4. After exercising the tests, set the [repository variable](https://github.com/statusrook/statusrook/settings/variables/actions) `PUBLISH_STAGING` to `true` for staging only. Merge into stg and confirm anonymous digest readback and both architectures. Set `PUBLISH_STAGING` to `false` to pause staging. Leave `PUBLISH_IMAGES` disabled until beta and stable release prerequisites are met. Keep the token out of PR, smoke and scan-only jobs.
 5. Review the beta run including its exact digest pair, SBOMs, provenance, checks and signed evidence. Evidence expires after 30 days. Rerun **all** jobs together if rebuilding a failed candidate. An existing SHA tag cannot be replaced with different bytes. Use a new commit if necessary.
 
 ## Stable release
