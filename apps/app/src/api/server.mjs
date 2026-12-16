@@ -1,3 +1,4 @@
+import { incidentRoutes } from './incidents.mjs'
 import { readFile } from 'node:fs/promises'
 import { eventRoute } from './events.mjs'
 import { transaction, ready } from '@statusrook/db'
@@ -110,6 +111,7 @@ export async function buildServer(pool, config) {
     return reply.code(204).send()
   }, { write: true }))
   catalogRoutes(server, pool, guarded, config)
+  incidentRoutes(server, pool, guarded, config)
   server.get('/api/v1/overview', guarded('read', () => overview(pool)))
   server.get('/api/v1/health', guarded('operate', () => health(pool)))
   server.get('/api/v1/settings', guarded('admin', () => readSettings(pool, config)))

@@ -173,6 +173,24 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       SELECT s.id,s.provider_id,c.id,now(),now(),
       (CASE WHEN s.provider_id='demo' THEN 'major' ELSE 'operational' END)::facts.impact
       FROM catalog.source s JOIN catalog.scope c USING(provider_id) WHERE c.mode='global'`)
+    await owner.query(`INSERT INTO facts.incident(provider_id,source_id,external_key,kind,phase,impact,title,first_seen,last_seen,scheduled_start)
+      SELECT provider_id,id,'work','maintenance','planned','unknown','Database',now(),now(),now() FROM catalog.source WHERE provider_id='demo';
+      INSERT INTO facts.incident_scope SELECT i.id,s.id,s.provider_id FROM catalog.scope s JOIN facts.incident i USING(provider_id) WHERE s.mode='specific';
+      INSERT INTO facts.revision(incident_id,upstream_revision,content_hash,reported_at,observed_at,phase,impact,scope_snapshot)
+      SELECT id,n::text,decode(repeat('ab',32),'hex'),now()-n*interval '1 day',now()+n*interval '1 second','planned','unknown','[]'
+      FROM facts.incident CROSS JOIN generate_series(1,2) n`)
+    const [work]=(await get('incidents?kind=maintenance&monitorId='+monitor.id)).items
+    assert.equal(work.scheduledEnd,null)
+    assert.equal(work.phase,'scheduled')
+    assert.equal(work.scopes[0].component,'API')
+    assert.equal((await get('incidents?regionId='+other)).items.length,0)
+    const detail='incidents/'+work.id
+    assert.equal((await get(detail)).sourceKey,'feed')
+    const historyRows=(await get(detail+'/revisions')).items
+    assert.equal(historyRows[0].late,true)
+    assert.ok(historyRows[0].reportedAt<historyRows[1].reportedAt)
+    await owner.query("UPDATE facts.incident SET phase='cancelled'")
+    assert.equal((await get(detail)).phase,'cancelled')
     const snapshot=await get('overview')
     const rows=snapshot.items
     assert.equal(rows.find(m=>m.providerId==='demo').lastReportedImpact,'major')
@@ -230,6 +248,7 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     }
     assert.equal((await req('DELETE','/api/v1/monitors/'+monitor.id,{session:admin,headers:{'if-match':'"4"'}})).statusCode,204)
     assert.equal((await get('monitors')).items.length,1)
+    assert.equal((await req('GET','/api/v1/'+detail,{session:admin})).statusCode,404)
   })
 
   await t.test('RBAC, CSRF, forwarding headers, expiry, settings and user lifecycle', async () => {

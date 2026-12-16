@@ -187,3 +187,81 @@ test('resume setup and distinguish stale, disconnected and current snapshots wit
   await page.clock.fastForward(16000)
   await expect(page.getByText('Healthy')).toBeVisible()
 })
+
+test('maintenance shows dual times, unknown ends and overlap without inferring recovery', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const start = '2026-01-02T10:00:00.000Z'
+  const work = {
+    providerId: 'demo',
+    sourceKey: 'feed',
+    title: 'Network work',
+    id: 'work',
+    kind: 'maintenance',
+    firstSeen: start,
+    phase: 'scheduled',
+    freshness: 'fresh',
+    impact: 'unknown',
+    scheduledStart: start,
+    scheduledEnd: null,
+    sourceUrl: 'https://example.org',
+    scopes: [{ component: 'API' }],
+  }
+  const items = [
+    work,
+    { ...work, id: 'cancel', title: 'Cancelled work', phase: 'cancelled' },
+    {
+      ...work,
+      id: 'outage',
+      title: 'Disruption',
+      kind: 'incident',
+      sourceStart: start,
+      impact: 'major',
+      phase: 'investigating',
+    },
+  ]
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    if (url.origin !== origin) return route.abort()
+    if (path === '/' || path.startsWith('/assets/')) {
+      const file = path === '/' ? 'index.html' : path.split('/').at(-1)
+      return route.fulfill({
+        body: await readFile('apps/app/src/web/' + file),
+        contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html',
+      })
+    }
+    if (path === '/api/v1/setup') return route.fulfill({ json: { claimed: true } })
+    if (path === '/api/v1/session') return route.fulfill({ json: { permissions: ['read'] } })
+    if (path === '/api/v1/incidents') return route.fulfill({ json: { items, nextCursor: null } })
+    if (path.endsWith('/revisions'))
+      return route.fulfill({
+        json: {
+          items: [
+            {
+              phase: 'scheduled',
+              impact: 'unknown',
+              observedAt: start,
+              reportedAt: start,
+              text: '<b>plain</b>',
+              late: true,
+            },
+          ],
+          nextCursor: null,
+        },
+      })
+    return route.abort()
+  })
+  await page.goto(origin + '/?view=maintenance')
+  const card = page.getByRole('article').filter({ hasText: 'Network work' })
+  await expect(card.getByText(/Scheduled start .* · 2026-01-02 10:00:00 UTC/)).toBeVisible()
+  await expect(card.getByText('Scheduled end Unknown')).toBeVisible()
+  await expect(page.getByText(/Overlaps Disruption/)).toHaveCount(1)
+  await expect(page.getByText('cancelled · unknown · fresh')).toBeVisible()
+  await card.getByText('Revision history').press('Enter')
+  await card.getByText('Load updates').press('Enter')
+  await expect(card.getByText(/Late correction/)).toBeVisible()
+  await expect(card.getByText('<b>plain</b>')).toBeVisible()
+  await page.getByRole('link', { name: 'Incidents' }).click()
+  await expect(page.getByText('investigating · major · fresh')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

@@ -49,7 +49,7 @@ export function record({
   const from = start == null ? null : instant(start)
   const to = end == null ? null : instant(end)
   check(!to || (from && from <= to && to <= reportedAt))
-  if (schedule) check(schedule.start < schedule.end)
+  if (schedule && schedule.end != null) check(schedule.start < schedule.end)
   check(!from || from <= reportedAt)
   return { key: id(key), kind, phase, impact, reportedAt, from, to, scope, schedule, change }
 }

@@ -90,7 +90,7 @@ export function timeline(from, to, periods, segments, sourceIds) {
   }
 }
 
-const sourcesSql = `SELECT s.id,s.provider_id AS "providerId",s.source_key AS "sourceKey",
+export const sourcesSql = `SELECT s.id,s.provider_id AS "providerId",s.source_key AS "sourceKey",
  p.last_valid AS "lastValidAt",p.valid_until AS "validUntil",p.error_code AS "errorCode",
  CASE WHEN p.source_id IS NOT NULL AND NOT p.quarantined THEN greatest(p.due_at,p.retry_after,o.blocked_until,o.next_allowed,p.lease_until) END AS "nextAt",
  CASE WHEN p.quarantined OR p.suspended OR (p.last_valid IS NULL AND p.errors>0)

@@ -28,3 +28,9 @@ See [pilot review](../docs/providers/pilot-review.md#offline-validation-for-33-a
 Run `bash tests/integration/run.sh` for #36–38. The web tests restart the app after the SMTP skip, verify completion after monitor creation and check the public claim state. They compare the snapshot sequence with committed events, exercise cursor precedence over real HTTP and check reset, role filtering and session revocation.
 
 Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow using a synthetic provider. The browser resumes at provider selection, opens an empty overview, displays current and stale impact alongside maintenance, loses REST connectivity with streaming disabled and recovers via polling. These fixtures do not require live providers.
+
+## Timeline, rules and dispatch
+
+- For #39, run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` to check the narrow-screen timeline, local and UTC times, cancellation, overlap, unknown ends and plain-text rendering. Run `pnpm --filter @statusrook/collector test` for the parser checks.
+- Run `bash tests/integration/run.sh` for #39–41. The web tests exercise ordered late updates and monitor removal. The alert suite forces an insert failure to check receipt rollback, evaluates overlapping rules concurrently and checks seed silence, recovery and source expiry.
+- The same suite starts pg-boss against disposable PostgreSQL and uses an in-process receiver with an ephemeral keyring. It exercises lost enqueue, duplicate claims, a simulated crash after acceptance, retry limits, a shared cooldown, pause, changed eligibility, expiry and burst summaries. No publisher, mail server or webhook receives traffic.

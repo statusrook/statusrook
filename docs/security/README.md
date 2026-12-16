@@ -66,3 +66,11 @@ The collector uses a streaming XML parser with namespace checks, a maximum of 24
 Authenticated readers can search the catalog and view monitors. Operators can inspect health and change monitors. The server checks write origin, CSRF token, provider membership, selected pairs and retired dimensions. Creation keys are hashed and scoped to an actor. Updates and deletions require the current version. Audit records and monitoring periods commit with the edit. Background dashboard refreshes do not extend session inactivity deadlines.
 
 Migration 008 restricts health transitions to the parameterless app.sweep_health() function. Its fixed search path and qualified relations keep callers from substituting objects. It derives subjects and timestamps from the database, serializes concurrent sweeps and emits only episode identifiers and subjects. The app role cannot write health episodes directly.
+
+## History and alert processing
+
+The read permission and enabled monitor scope apply to incident lists, details and revision history. A hidden record returns 404. Signed cursors include the actor, route, resource and filters. The timeline renders revision text as text nodes and opens the catalog HTTPS link without a referrer.
+
+The collector supplies structured facts. The app matches rules using the saved revision and monitor period. Only the app reads encrypted channel settings. Queue messages carry a delivery UUID. The worker checks the current destination version, rule, monitor and pause state before opening credentials. A changed configuration suppresses the old intent. Only registered transports can receive decrypted settings. The adapter must respect its abort signal, validate its destination and return a bounded outcome. Response bodies, exception messages and credentials stay out of the attempt log.
+
+Migration 010 preserves the restricted health writer and records the cause when the episode opens. The app and collector keep their separate database grants. Treat an ambiguous attempt as potentially accepted. Receivers should deduplicate on delivery ID.
