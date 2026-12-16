@@ -34,6 +34,8 @@ export function summarize(selection, sources, facts) {
     sources.length && sources.every((s) => s[field]) ? new Date(Math.min(...sources.map((s) => +s[field]))) : null
   return {
     monitorId: selection.id,
+    name: selection.name,
+    nextAt: sources.map(s => s.nextAt).filter(Boolean).sort((a,b)=>a-b)[0] ?? null,
     providerId: selection.providerId,
     lastReportedImpact: last ? rank[last] : null,
     impact: partial && worst === 1 ? 'unknown' : rank[worst],
@@ -148,9 +150,11 @@ export function overview(pool) {
 
 export function health(pool) {
   return transaction(pool, async (db) => {
+    await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
     const {
       rows: [summary],
-    } = await db.query(`SELECT coalesce(h.build,'unknown') build,h.seen_at AS "lastHeartbeat",
+    } = await db.query(`SELECT (SELECT last_event::text FROM facts.counter) AS "asOfSeq",
+    coalesce(h.build,'unknown') build,h.seen_at AS "lastHeartbeat",
     coalesce(h.seen_at>now()-interval '60 seconds',false) AS "collectorRunning",
     greatest(0,floor(extract(epoch FROM now()- (SELECT min(next_at) FROM app.delivery WHERE state='pending'))))::int AS "queueAgeSeconds"
     FROM (SELECT 1) seed LEFT JOIN ingest.heartbeat h ON h.worker='collector'`)

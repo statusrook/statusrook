@@ -44,70 +44,181 @@ export async function dashboard({ api, element: el, action, session, view, notic
   if (current === 'Settings') return adminView()
   if (current === 'Health' || current === 'Overview') {
     const health = current === 'Health'
-    async function refresh() {
-      if (!section.isConnected) return
-      try {
-        const result = await api('/api/v1/' + current.toLowerCase(), 'GET', undefined, {
-          'X-StatusRook-Background': '1',
-        })
-        if (!section.isConnected) return
-        const nodes = []
-        if (health) {
-          nodes.push(
-            el('h2', result.collectorRunning ? 'Collector running' : 'Collector heartbeat overdue'),
-            el('p', 'Build ' + result.build + ' · Last heartbeat ' + date(result.lastHeartbeat)),
-            el('p', result.overdue + ' overdue sources · Delivery queue age ' + result.queueAgeSeconds + ' s'),
-          )
-          for (const s of result.sources)
-            nodes.push(
-              el(
-                'p',
-                s.providerId +
-                  ' / ' +
-                  s.sourceKey +
-                  ' · ' +
-                  s.freshness +
-                  (s.errorCode ? ' · ' + s.errorCode : '') +
-                  ' · Last valid ' +
-                  date(s.lastValidAt) +
-                  ' · Next check ' +
-                  date(s.nextAt),
-              ),
-            )
-        } else {
-          const monitors = await all('monitors')
-          for (const row of result.items) {
-            const item = el('article')
-            item.append(
-              el('h2', monitors.find((m) => m.id === row.monitorId)?.name ?? row.providerId),
-              el(
-                'p',
-                row.impact +
-                  ' · ' +
-                  row.freshness +
-                  ' · ' +
-                  row.coverage +
-                  ' coverage' +
-                  (row.activeMaintenance ? ' · Maintenance active' : ''),
-              ),
-              el(
-                'p',
-                (row.lastReportedImpact ? 'Last reported ' + row.lastReportedImpact + ' · ' : '') +
-                  'Last valid ' +
-                  date(row.lastValidAt),
-              ),
-            )
-            nodes.push(item)
-          }
-          if (!nodes.length)
-            nodes.push(el('h2', 'No active monitors'), el('p', 'Choose a provider to start monitoring.'))
-        }
-        section.replaceChildren(...nodes)
-        announce('')
-      } catch {
-        section.replaceChildren(el('p', 'Connection lost. Retrying in 15 seconds.'))
+    let stream,
+      timer,
+      expiry,
+      busy = false,
+      queued = false,
+      offline = false
+    const connection = el('p', 'Loading snapshot…', { role: 'status' })
+    view.insertBefore(connection, section)
+    function status() {
+      connection.textContent = offline
+        ? 'Disconnected · Showing last snapshot only. Retrying…'
+        : stream?.readyState === 1
+          ? 'Live updates connected'
+          : 'Live updates unavailable · Refreshing by REST every 15 seconds'
+    }
+    function stop() {
+      clearTimeout(expiry)
+      stream?.close()
+      clearTimeout(timer)
+    }
+    window.addEventListener('pagehide', stop, { once: true })
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && section.isConnected) {
+        stream = null
+        refresh()
       }
-      if (section.isConnected) setTimeout(refresh, 15000)
+    })
+    function subscribe(sequence) {
+      if (!window.EventSource || stream) return
+      stream = new EventSource('/api/v1/events?after=' + encodeURIComponent(sequence))
+      stream.onopen = status
+      stream.onerror = () => {
+        if (stream?.readyState === 2) stream = null
+        status()
+      }
+      stream.addEventListener('change', refresh)
+      if (health) stream.addEventListener('health', refresh)
+      stream.addEventListener('reset', () => {
+        stream.close()
+        stream = null
+        refresh()
+      })
+      stream.addEventListener('revoked', () => {
+        stop()
+        location.reload()
+      })
+    }
+    let last = []
+    function cards(rows, disconnected) {
+      const nodes = []
+      const groups = new Map(['Active impact', 'Maintenance', 'Data issues', 'Healthy'].map((name) => [name, []]))
+      for (const row of rows) {
+        const expired = row.validUntil && Date.parse(row.validUntil) <= Date.now() && row.freshness === 'fresh'
+        const problem = ['major', 'partial', 'degraded'].includes(row.impact)
+        const uncertain =
+          disconnected || row.freshness !== 'fresh' || row.coverage !== 'complete' || row.impact === 'unknown'
+        const group =
+          disconnected || expired
+            ? 'Data issues'
+            : problem
+              ? 'Active impact'
+              : row.activeMaintenance
+                ? 'Maintenance'
+                : uncertain
+                  ? 'Data issues'
+                  : 'Healthy'
+        const item = el('article')
+        const age = row.lastValidAt
+          ? Math.max(0, Math.floor((Date.now() - Date.parse(row.lastValidAt)) / 1000)) + ' s ago'
+          : 'never'
+        item.append(
+          el('h3', row.name || row.providerId),
+          el(
+            'p',
+            disconnected
+              ? 'Current impact unknown · Last snapshot ' + row.impact
+              : expired
+                ? 'Current impact unknown · Stale · Last reported ' + row.impact
+                : row.impact + ' · ' + row.freshness + ' · ' + row.coverage + ' coverage',
+          ),
+          el(
+            'p',
+            row.providerId +
+              ' · ' +
+              row.scope +
+              ' scope' +
+              (row.activeMaintenance
+                ? disconnected || expired
+                  ? ' · Maintenance at last snapshot'
+                  : ' · Maintenance active'
+                : ''),
+          ),
+          el('p', 'Last valid ' + date(row.lastValidAt) + ' (' + age + ') · Next attempt ' + date(row.nextAt)),
+        )
+        if (row.lastReportedImpact) item.append(el('p', 'Last reported ' + row.lastReportedImpact))
+        groups.get(group).push(item)
+      }
+      for (const [label, items] of groups) if (items.length) nodes.push(el('h2', label), ...items)
+      if (!rows.length) nodes.push(el('h2', disconnected ? 'Snapshot unavailable' : 'No active monitors'))
+      return nodes
+    }
+    async function refresh() {
+      if (!section.isConnected) return stop()
+      if (busy) {
+        queued = true
+        return
+      }
+      clearTimeout(timer)
+      busy = true
+      try {
+        await snapshot()
+        offline = false
+      } catch {
+        offline = true
+        section.replaceChildren(...(health ? [el('p', 'Health unavailable')] : cards(last, true)))
+      } finally {
+        busy = false
+        status()
+        if (!section.isConnected) stop()
+        if (section.isConnected) timer = setTimeout(refresh, queued ? 100 : 15000)
+        queued = false
+      }
+    }
+    async function snapshot() {
+      if (!section.isConnected) return
+      const result = await api('/api/v1/' + current.toLowerCase(), 'GET', undefined, {
+        'X-StatusRook-Background': '1',
+      })
+      if (!section.isConnected) return
+      const nodes = []
+      if (health) {
+        nodes.push(
+          el('h2', result.collectorRunning ? 'Collector running' : 'Collector heartbeat overdue'),
+          el('p', 'Build ' + result.build + ' · Last heartbeat ' + date(result.lastHeartbeat)),
+          el('p', result.overdue + ' overdue sources · Delivery queue age ' + result.queueAgeSeconds + ' s'),
+        )
+        for (const s of result.sources)
+          nodes.push(
+            el(
+              'p',
+              s.providerId +
+                ' / ' +
+                s.sourceKey +
+                ' · ' +
+                s.freshness +
+                (s.errorCode ? ' · ' + s.errorCode : '') +
+                ' · Last valid ' +
+                date(s.lastValidAt) +
+                ' · Next check ' +
+                date(s.nextAt),
+            ),
+          )
+      } else {
+        last = result.items
+        nodes.push(...cards(last, false))
+        clearTimeout(expiry)
+        function ageSnapshot() {
+          if (offline || !section.isConnected) return
+          const now = Date.now()
+          const next = Math.min(...last.map((row) => Date.parse(row.validUntil)).filter((time) => time > now))
+          if (Number.isFinite(next))
+            expiry = setTimeout(
+              () => {
+                if (offline || !section.isConnected) return
+                section.replaceChildren(...cards(last, false))
+                ageSnapshot()
+              },
+              Math.min(next - now + 1, 2147483647),
+            )
+        }
+        ageSnapshot()
+      }
+      section.replaceChildren(...nodes)
+      announce('')
+      subscribe(result.asOfSeq)
     }
     if (!health) view.append(el('a', 'Browse providers', { href: urlFor('providers') }))
     return refresh()
@@ -142,6 +253,12 @@ export async function dashboard({ api, element: el, action, session, view, notic
     for (const [key, value] of new FormData(filters)) if (value.trim()) params.set(key, value.trim())
     location.assign(urlFor('providers', params))
   })
+  if (session.setup?.step === 'provider') {
+    section.append(
+      el('h2', 'Choose your first provider'),
+      el('p', 'Add a monitor to see its first check in Overview.'),
+    )
+  }
   section.append(filters)
   query.delete('view')
   const [providers, monitors] = await Promise.all([all('providers', query), all('monitors')])
@@ -261,7 +378,8 @@ export async function dashboard({ api, element: el, action, session, view, notic
       if (interval.value) body.intervalSeconds = interval.valueAsNumber
       try {
         await api(path, monitor ? 'PUT' : 'POST', body, headers)
-        location.reload()
+        if (session.setup?.step === 'provider') location.assign('/?view=overview')
+        else location.reload()
       } catch (e) {
         save.disabled = false
         error.textContent = e.message

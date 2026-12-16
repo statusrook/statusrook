@@ -3052,6 +3052,31 @@
                           "admin"
                         ]
                       }
+                    },
+                    "setup": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "step",
+                        "origin",
+                        "zone"
+                      ],
+                      "properties": {
+                        "step": {
+                          "enum": [
+                            "smtp",
+                            "provider",
+                            "complete"
+                          ]
+                        },
+                        "origin": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "zone": {
+                          "type": "string"
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -3063,6 +3088,52 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-minimum-role": "viewer"
+      }
+    },
+    "/setup/skip-smtp": {
+      "post": {
+        "operationId": "skipSmtp",
+        "x-minimum-role": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "SMTP skipped"
           },
           "default": {
             "$ref": "#/components/responses/Problem"
@@ -3396,6 +3467,20 @@
                         "partial",
                         "major"
                       ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nextAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     {
                       "type": "null"
@@ -4378,6 +4463,10 @@
           },
           "collectorRunning": {
             "type": "boolean"
+          },
+          "asOfSeq": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [

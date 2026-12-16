@@ -113,3 +113,77 @@ for (const width of [360, 1200])
       enabled: true,
     })
   })
+
+test('resume setup and distinguish stale, disconnected and current snapshots with REST fallback', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    window.EventSource = undefined
+  })
+  let step = 'smtp',
+    down = false,
+    items = []
+  await page.route('**/*', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin) return route.abort()
+    const path = url.pathname
+    if (path === '/' || path.startsWith('/assets/')) {
+      const file = path === '/' ? 'index.html' : path.split('/').at(-1)
+      return route.fulfill({
+        body: await readFile('apps/app/src/web/' + file),
+        contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html',
+      })
+    }
+    if (path === '/api/v1/setup') return route.fulfill({ json: { claimed: true } })
+    if (path === '/api/v1/session')
+      return route.fulfill({
+        json: {
+          permissions: ['read', 'operate', 'admin'],
+          csrfToken: 'test',
+          setup: { step, origin, zone: 'Europe/Paris' },
+        },
+      })
+    if (path === '/api/v1/setup/skip-smtp') {
+      expect(request.headers()['x-csrf-token']).toBe('test')
+      step = 'provider'
+      return route.fulfill({ status: 204 })
+    }
+    if (path === '/api/v1/providers') return route.fulfill({ json: { items: [provider], nextCursor: null } })
+    if (path === '/api/v1/monitors') {
+      if (request.method() === 'POST') step = 'complete'
+      return route.fulfill({ json: { items: [], nextCursor: null } })
+    }
+    if (path === '/api/v1/overview') return down ? route.abort() : route.fulfill({ json: { items, asOfSeq: '8' } })
+    return route.abort()
+  })
+  await page.goto(origin)
+  await expect(page.getByText(/Europe\/Paris/)).toBeVisible()
+  await page.getByText('Skip SMTP and choose a provider').click()
+  await expect(page.getByText('Choose your first provider')).toBeVisible()
+  await page.goto(origin)
+  await page.getByText('Add monitor').click()
+  await page.getByText('Create monitor').click()
+  await expect(page.getByText('No active monitors')).toBeVisible()
+  const row = { providerId: 'demo', impact: 'operational', freshness: 'fresh', coverage: 'complete', scope: 'all' }
+  items = [
+    row,
+    { ...row, impact: 'major', activeMaintenance: true },
+    { ...row, impact: 'unknown', freshness: 'stale', lastReportedImpact: 'major' },
+  ]
+  await page.clock.fastForward(16000)
+  await expect(page.getByText('Healthy')).toBeVisible()
+  await expect(page.getByText('Active impact')).toBeVisible()
+  await expect(page.getByText(/Maintenance active/)).toBeVisible()
+  await expect(page.getByText('Last reported major')).toBeVisible()
+  await expect(page.getByText(/Refreshing by REST/)).toBeVisible()
+  down = true
+  await page.clock.fastForward(16000)
+  await expect(page.getByText(/Disconnected/)).toBeVisible()
+  await expect(page.getByText('Healthy')).toHaveCount(0)
+  await expect(page.getByText(/Current impact unknown/)).toHaveCount(3)
+  down = false
+  await page.clock.fastForward(16000)
+  await expect(page.getByText('Healthy')).toBeVisible()
+})
