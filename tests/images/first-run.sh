@@ -16,7 +16,7 @@ trap 'compose down --volumes; rm -rf "$dir"' EXIT
 compose config --quiet
 compose pull --policy missing
 image=$(compose config --format json | python3 -c 'import json,sys;print(json.load(sys.stdin)["services"]["app"]["image"])')
-docker run -i --rm --pull never --network none --read-only --user 0 --cap-drop ALL --cap-add CHOWN \
+docker run -i --rm --pull never --network none --read-only --user 0 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE \
   -v "$dir/secrets/production:/output" "$image" node --input-type=module - < init-secrets.mjs
 compose up --no-build --pull never --wait --wait-timeout 120 || {
   compose logs migrate

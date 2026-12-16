@@ -19,7 +19,7 @@ docker compose --env-file .env config --quiet
 docker compose --env-file .env pull
 image=$(docker compose --env-file .env config --images | grep '^statusrook/app@sha256:' | sort -u)
 docker run -i --rm --pull never --network none --read-only --user 0 \
-  --cap-drop ALL --cap-add CHOWN -v "$PWD/secrets/production:/output" \
+  --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE -v "$PWD/secrets/production:/output" \
   "$image" node --input-type=module - < init-secrets.mjs
 docker compose --env-file .env up -d --no-build --wait --wait-timeout 120
 docker compose --env-file .env ps -a
@@ -28,7 +28,7 @@ docker compose --env-file .env ps -a
 3. Confirm that migrate exited with code 0 and the three other services are healthy. PostgreSQL uses the internal data network and the named `pgdata` volume at `/var/lib/postgresql/data`. The app and collector also have outbound access. Restrict outbound destinations with the [host egress policy](../security/README.md#outbound-policy).
 4. From a trusted terminal run `docker compose exec app node apps/app/src/cli/host.mjs setup-token`. Use the one-use token at the configured HTTPS origin. Sign in, confirm the zone, skip SMTP and choose a provider. An empty approved catalog leaves provider selection pending. The app can still serve settings and health checks.
 
-The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
+The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
 
 Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External database support and the remaining operational procedures below are design targets.
 
