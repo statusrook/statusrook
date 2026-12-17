@@ -117,3 +117,14 @@ test('Instatus public summary never infers severity from HASISSUES', () => {
   assert.throws(() => parse(instatusSummary, { ...input, version: 3 }))
   assert.throws(() => parse(instatusSummary, { ...input, page: { status: 'NEW' } }))
 })
+
+test('Instatus compact operational summary provides only a page signal', () => {
+  const page = { name: 'Demo', url: 'https://example.org', status: 'UP' }
+  assert.deepEqual(parse(instatusSummary, { page }), {
+    coverage: 'snapshot', impact: 'operational', count: 0, incidents: [],
+  })
+  for (const extra of [{ activeIncidents: null }, { activeMaintenances: [] }, { version: 2 }, { future: true }])
+    assert.throws(() => parse(instatusSummary, { page, ...extra }))
+  for (const status of ['HASISSUES', 'UNDERMAINTENANCE'])
+    assert.throws(() => parse(instatusSummary, { page: { ...page, status } }))
+})

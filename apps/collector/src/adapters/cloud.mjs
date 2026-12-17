@@ -42,6 +42,9 @@ const outage = new Map([
 export function instatusSummary(body, headers) {
   const data = json(body, headers)
   const impact = lookup({ UP: 'operational', HASISSUES: 'unknown', UNDERMAINTENANCE: 'unknown' }, data.page.status)
+  // The public summary may contain only the page while operational.
+  if (data.page.status === 'UP' && Object.keys(data).length === 1)
+    return { coverage: 'snapshot', count: 0, incidents: [], impact }
   const { activeIncidents, activeMaintenances } = data
   check(Array.isArray(activeIncidents) && Array.isArray(activeMaintenances) && !('version' in data))
   const count = activeIncidents.length + activeMaintenances.length

@@ -7,6 +7,42 @@ from pathlib import Path
 
 register = Path(__file__).resolve().parents[2] / "docs/providers/candidates.csv"
 terms = {
+    # Review starting points only. Applicability to status feeds remains unconfirmed.
+    "rubygems": "https://rubygems.org/policies/terms-of-service",
+    "hashicorp": "https://www.hashicorp.com/en/legal",
+    "supabase": "https://supabase.com/terms",
+    "neon": "https://neon.com/platform-terms",
+    "planetscale": "https://planetscale.com/legal/agreement",
+    "elastic-cloud": "https://www.elastic.co/legal",
+    "databricks": "https://www.databricks.com/legal/terms-of-use",
+    "new-relic": "https://newrelic.com/termsandconditions/website-terms",
+    "incident-io": "https://incident.io/legal/terms",
+    "statuspage": "https://www.atlassian.com/legal",
+    "bitwarden": "https://bitwarden.com/terms/",
+    "clerk": "https://clerk.com/legal/standard-terms",
+    "google-workspace": "https://www.google.com/intl/en/policies/terms/",
+    "slack": "https://slack.com/terms-of-service/user",
+    "notion": "https://www.notion.com/terms",
+    "linear": "https://linear.app/legal",
+    "figma": "https://www.figma.com/legal/tos/",
+    "box": "https://www.box.com/legal/termsofservice",
+    "clickup": "https://clickup.com/terms",
+    "resend": "https://resend.com/legal/terms-of-service",
+    "plaid": "https://plaid.com/legal/",
+    "paddle": "https://www.paddle.com/legal/terms",
+    "gocardless": "https://gocardless.com/legal",
+    "hubspot": "https://legal.hubspot.com/website-terms-of-use",
+    "openai": "https://openai.com/policies/terms-of-use/",
+    "redis-cloud": "https://redis.io/legal/",
+    "datadog": "https://www.datadoghq.com/legal/",
+    "ibm-cloud": "https://www.ibm.com/legal/terms",
+    "mongodb": "https://www.mongodb.com/legal/terms-and-conditions/cloud",
+    "mailgun": "https://www.mailgun.com/legal/aup/",
+    "paypal": "https://www.paypal.com/us/legalhub/paypal/home",
+    "zen-internet": "https://www.zen.co.uk/website-terms-of-use/",
+    "andrews-arnold": "https://www.aa.net.uk/legal/terms/",
+    "sonic": "https://help.sonic.com/hc/en-us/articles/235963988-Sonic-net-Policies",
+
     "confluence": "https://www.atlassian.com/legal/atlassian-customer-agreement",
     "trello": "https://www.atlassian.com/legal/acceptable-use-policy",
     "asana": "https://asana.com/terms",
@@ -65,7 +101,7 @@ terms = {
 
 def candidate(row):
     slug = row["ID"]
-    adapter = "atom" if slug == "stripe" else row["Adapter lead or next check"]
+    adapter = row["Adapter lead or next check"]
     cadence = re.fullmatch(r"(?:proposed )?(\d+) s; (\d+)/hour", row["Minimum cadence"])
     if not cadence:
         raise ValueError(f"Invalid cadence for {slug}")
@@ -99,7 +135,9 @@ def candidate(row):
             }],
             "review": {
                 "termsUrl": review_url,
-                "reviewedOn": "2026-12-15" if row["Target"] == "Pilot" else "2026-12-16", "textPolicy": "facts-only",
+                "reviewedOn": "2026-12-17" if row["Page screening"].startswith("2026-12-17") else (
+                    "2026-12-15" if row["Target"] == "Pilot" else "2026-12-16"),
+                "textPolicy": "facts-only",
                 "evidence": "Offline draft only. " + row["Terms and polling review"],
             },
         },
@@ -107,6 +145,7 @@ def candidate(row):
 
 
 review_batches = {
+    "--b12-b22": tuple(f"B{i}" for i in range(12, 23)),
     "--b01-b03": ("B01", "B02", "B03"),
     "--b04-b07": ("B04", "B05", "B06", "B07"),
     "--b08-b11": ("B08", "B09", "B10", "B11"),
@@ -114,7 +153,7 @@ review_batches = {
 
 
 def review(row):
-    if row["Feed URL"] == "pending":
+    if row["Feed URL"] == "pending" or row["Minimum cadence"] == "disabled":
         return {"batch": row["Batch"], "blocked": row["ID"], "accepted": row["Accepted"].lower() == "yes"}
     return candidate(row)
 
@@ -129,5 +168,5 @@ if __name__ == "__main__":
         elif len(sys.argv) == 2 and sys.argv[1] in review_batches:
             selected = [row for row in rows if row["Batch"] in review_batches[sys.argv[1]]]
         else:
-            raise SystemExit("Expected --b01-b03, --b04-b07, --b08-b11 or --b11-reserve")
+            raise SystemExit("Expected --b01-b03, --b04-b07, --b08-b11, --b11-reserve or --b12-b22")
         print(json.dumps([review(row) for row in selected]))
