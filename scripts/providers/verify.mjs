@@ -16,7 +16,7 @@ export async function loadProvider(file) {
   return definition(bytes, basename(dirname(path)) + '/' + basename(path))
 }
 
-// Use production HTTP limits and parsing. CI can retry a transient connection once.
+// Use production HTTP limits and parsing. CI can retry transient connections within a three-attempt budget.
 export async function probeProvider(provider, { transport = request, now = () => new Date(), retryTransport = false, delay = sleep } = {}) {
   const results = []
   const hosts = new Set()
@@ -65,7 +65,7 @@ export async function probeProvider(provider, { transport = request, now = () =>
           ? error.message : 'transport-error'
       }
       const retryable = result.result === 'transport-error' && result.transportCode
-      if (!retryTransport || !retryable || attempts >= 2 || source.requestsPerHour < 2) break
+      if (!retryTransport || !retryable || attempts >= Math.min(3, source.requestsPerHour) || source.requestsPerHour < 2) break
       await delay(5000)
     } while (true)
     if (retryTransport) result.attempts = attempts
