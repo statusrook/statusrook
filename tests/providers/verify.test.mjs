@@ -73,3 +73,30 @@ test('multi-source checks report each source and avoid bursting a shared origin'
   assert.deepEqual(results.map(r => r.result), ['valid', 'valid', 'host-budget'])
   assert.equal(calls, 2)
 })
+
+test('live checks retry transient connection failures once and keep persistent and policy failures blocking', async () => {
+  const item = { ...provider, sources: [{ ...provider.sources[0], requestsPerHour: 4 }] }
+  let calls = 0, delays = 0
+  const [recovered] = await probeProvider(item, { retryTransport: true, delay: async ms => {
+    assert.equal(ms, 5000); delays++
+  }, transport: async () => {
+    if (++calls === 1) throw Object.assign(Error('socket'), { code: 'ECONNRESET' })
+    return response(snapshot)
+  } })
+  assert.equal(recovered.result, 'valid')
+  assert.equal(recovered.attempts, 2)
+  assert.equal(delays, 1)
+  for (const [error, expectedCalls] of [[Object.assign(Error('timeout'), { code: 'ABORT_ERR' }), 2],
+    [Object.assign(Error('certificate'), { code: 'CERT_HAS_EXPIRED' }), 1], [Error('unsafe-dns'), 1]]) {
+    calls = 0
+    const [result] = await probeProvider(item, { retryTransport: true, delay: async () => {},
+      transport: async () => { calls++; throw error } })
+    assert.equal(result.result, 'transport-error')
+    assert.equal(calls, expectedCalls)
+  }
+  calls = 0
+  const [denied] = await probeProvider(item, { retryTransport: true, delay: async () => {},
+    transport: async () => { calls++; return response({}, 429) } })
+  assert.equal(denied.result, 'http-429')
+  assert.equal(calls, 1)
+})

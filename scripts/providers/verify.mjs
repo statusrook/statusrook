@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises'
 import { readFile, realpath } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -15,8 +16,8 @@ export async function loadProvider(file) {
   return definition(bytes, basename(dirname(path)) + '/' + basename(path))
 }
 
-// One attempt per source. Use the same HTTP limits and parser as production.
-export async function probeProvider(provider, { transport = request, now = () => new Date() } = {}) {
+// Use production HTTP limits and parsing. CI can retry a transient connection once.
+export async function probeProvider(provider, { transport = request, now = () => new Date(), retryTransport = false, delay = sleep } = {}) {
   const results = []
   const hosts = new Set()
   for (const source of provider.sources) {
@@ -33,29 +34,41 @@ export async function probeProvider(provider, { transport = request, now = () =>
       results.push({ ...result, result: 'unsupported-adapter' })
       continue
     }
-    const signal = AbortSignal.timeout(20000)
-    try {
-      const job = { source, horizon: source.staleAfterSeconds, id: provider.id + '/' + source.key,
-        generation: '1', mapping_hash: 'manual-probe', started: now() }
-      let evaluated
-      if (source.adapter === 'custom-api') {
-        evaluated = await pollTracker(job, new Map(), signal, transport)
-      } else {
-        const response = await transport(source, {}, signal)
-        evaluated = evaluate(job, response, now(), parser)
-        result.httpStatus = response.status
+    let attempts = 0
+    do {
+      attempts++
+      delete result.transportCode
+      const signal = AbortSignal.timeout(20000)
+      try {
+        const job = { source, horizon: source.staleAfterSeconds, id: provider.id + '/' + source.key,
+          generation: '1', mapping_hash: 'manual-probe', started: now() }
+        let evaluated
+        if (source.adapter === 'custom-api') {
+          evaluated = await pollTracker(job, new Map(), signal, transport)
+        } else {
+          const response = await transport(source, {}, signal)
+          evaluated = evaluate(job, response, now(), parser)
+          result.httpStatus = response.status
+        }
+        result.result = evaluated.error ?? (evaluated.pending ? 'pagination-pending' : 'valid')
+        if (evaluated.result) {
+          result.coverage = evaluated.result.coverage
+          result.count = evaluated.result.count
+          if (evaluated.result.deferredCount) result.deferredItems = evaluated.result.deferredCount
+        }
+        if (evaluated.retryAt) result.retryAfter = evaluated.retryAt.toISOString()
+      } catch (error) {
+        const networkCodes = ['ABORT_ERR', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EAI_AGAIN', 'ESERVFAIL', 'ETIMEOUT', 'ENOTFOUND']
+        if (networkCodes.includes(error.code)) result.transportCode = error.code
+        else if (error.name === 'TimeoutError') result.transportCode = 'TIMEOUT'
+        result.result = ['unsafe-body', 'redirect', 'wire-limit', 'decoded-limit', 'truncated'].includes(error.message)
+          ? error.message : 'transport-error'
       }
-      result.result = evaluated.error ?? (evaluated.pending ? 'pagination-pending' : 'valid')
-      if (evaluated.result) {
-        result.coverage = evaluated.result.coverage
-        result.count = evaluated.result.count
-        if (evaluated.result.deferredCount) result.deferredItems = evaluated.result.deferredCount
-      }
-      if (evaluated.retryAt) result.retryAfter = evaluated.retryAt.toISOString()
-    } catch (error) {
-      result.result = ['unsafe-body', 'redirect', 'wire-limit', 'decoded-limit', 'truncated'].includes(error.message)
-        ? error.message : 'transport-error'
-    }
+      const retryable = result.result === 'transport-error' && result.transportCode
+      if (!retryTransport || !retryable || attempts >= 2 || source.requestsPerHour < 2) break
+      await delay(5000)
+    } while (true)
+    if (retryTransport) result.attempts = attempts
     results.push(result)
   }
   return results
