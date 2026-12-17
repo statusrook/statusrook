@@ -286,7 +286,10 @@ export function notificationRoutes(server, pool, guarded, config) {
   }
   server.post(
     '/api/v1/rules/preview',
-    guarded('operate', async (req) => preview(pool, await ruleInput(pool, req.body)), { write: true }),
+    guarded('operate', async (req) => {
+      check(typeof req.headers['idempotency-key'] === 'string' && /^[\w-]{8,128}$/.test(req.headers['idempotency-key']))
+      return preview(pool, await ruleInput(pool, req.body))
+    }, { write: true }),
   )
   for (const [resource, op] of [
     ['channels', 'test'],

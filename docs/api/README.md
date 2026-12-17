@@ -1,8 +1,8 @@
 # REST and event contract
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+> Development API. Run the PostgreSQL contract tests before upgrading clients.
 
-[OpenAPI 3.1 contract](openapi.json) defines 50 planned operations across 32 paths, inputs, response types, roles and errors. This is a design artifact. Generate runtime schemas and contract tests from one reviewed source in implementation. Base path `/api/v1`, same-origin JSON over HTTPS, UTF-8, RFC 3339 UTC timestamps, UUID internal IDs, opaque provider slugs, durations in seconds and explicit null for missing evidence.
+[OpenAPI 3.1 contract](openapi.json) defines 53 operations across 35 paths, inputs, response types, roles and errors. The integration suite checks JSON responses against the same contract. Base path `/api/v1`, same-origin JSON over HTTPS, UTF-8, RFC 3339 UTC timestamps, UUID internal IDs, opaque provider slugs, durations in seconds and explicit null for missing evidence.
 
 ## Rules
 
@@ -76,3 +76,14 @@ Use `Accept: text/csv` for a streamed export. Both formats include UTC bounds, o
 Use a recently authenticated HTTPS session, same Origin, CSRF header and fresh Idempotency-Key to POST to `/api/v1/tokens`. Supply a nonempty array of distinct scopes in `scopes` and an explicit RFC 3339 `expiresAt` within 90 days. Prefer 30 days. Store the returned `secret` immediately. Repeating the same key and body within 24 hours returns only the ID. Revoke and replace a lost secret.
 
 Use the Authorization header with the Bearer scheme on GET requests. The overview uses `status:read`, providers use `catalog:read`, incidents and revisions use `history:read` and reports use `reports:read`. A session cookie cannot expand token access. List your own tokens with GET on the collection. Read an individual token by ID and use its ETag in If-Match to DELETE it with session credentials, recent authentication and CSRF protection. Revocation takes effect on the next request.
+
+
+### Administration and retries
+
+Use a recent administrator session for user changes. Send a unique `Idempotency-Key` of 8–128 letters, digits, underscores or hyphens when creating a user or issuing a password reset. Repeat the key and unchanged JSON on network retry. A replay returns the ID only. If the one-time setup token was lost, issue a new reset with a new key. A conflicting body returns 409. The server stores a keyed digest of the body and the resulting ID for 24 hours.
+
+For updates to users or settings, read the current ETag and pass it unchanged as `If-Match`. Disabling a user with DELETE also requires the ETag. Reload the current representation on 412. A missing condition returns 428.
+
+User and audit listings default to 25 records with a maximum of 100. Keep filters and limit identical across pages. Audit accepts inclusive `from` and exclusive `to` RFC 3339 timestamps. Cursors are signed, scoped to the user and route and expire after 15 minutes. The audit list is ordered newest first and can change during pagination.
+
+After historical cleanup, requests starting before the retained history boundary return 422. Choose a shorter report window. An event stream whose cursor predates pruned events receives a reset and must reload its snapshot.

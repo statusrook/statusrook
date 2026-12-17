@@ -1,3 +1,4 @@
+import { inspectContracts } from './contracts.mjs'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto'
 import { writeFile, unlink } from 'node:fs/promises'
@@ -38,6 +39,7 @@ test('OIDC code exchange, rotation, replay, collision and local session boundari
     return { id_token: data + '.' + sign('sha256', Buffer.from(data), signer ?? keys.privateKey).toString('base64url') }
   }
   const server = await buildServer(pool, { origin, secret: randomBytes(32).toString('hex'), oidcFile, oidcRequest })
+  inspectContracts(t, true)(server)
   t.after(async () => {
     await server.close()
     await Promise.all([pool.end(), owner.end(), unlink(oidcFile)])
@@ -84,6 +86,12 @@ test('OIDC code exchange, rotation, replay, collision and local session boundari
   const cookie = success.headers['set-cookie'].find(c => c.startsWith('__Host-statusrook=')).split(';')[0]
   const session = await server.inject({ url: '/api/v1/session', headers: { cookie } })
   assert.equal(session.json().id, id)
+  for (const method of ['GET', 'PUT', 'DELETE']) {
+    const payload = method === 'PUT' ? { issuer, subject: 'other' } : undefined
+    assert.equal((await server.inject({method,url:path,payload,headers:{origin}})).statusCode,401)
+    assert.equal((await server.inject({method,url:path,payload,
+      headers:{origin,cookie,'x-csrf-token':session.json().csrfToken}})).statusCode,403)
+  }
   assert.equal((await server.inject(first)).statusCode, 401)
   assert.equal(exchanges, 1)
   keys = pair()

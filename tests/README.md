@@ -87,3 +87,7 @@ Follow the [mixed-feed checks](../docs/providers/b08-b11.md#reproduce-the-checks
 ### Provider validation and live build checks
 
 Run pnpm test:providers for deterministic verifier tests and pnpm test:providers:live to probe every runtime provider. Root builds and Application CI run the live suite. A provider failure makes the build fail. The [provider guide](../docs/providers/adding-providers.md) documents configuration, output and request limits.
+
+### API and retention (#63 and #64)
+
+Run `bash tests/integration/run.sh` with Docker and Python 3. The web and configured OIDC suites require successful coverage of every OpenAPI operation. They validate JSON input and output examples, error envelopes, required headers, role denials, secret-free retry, scoped cursors and conditional writes. The storage suite checks an interrupted sweep, replay reset, bounded backlog draining, restricted execution, history protection and migration from an earlier schema. Tests use disposable databases and synthetic credentials only.

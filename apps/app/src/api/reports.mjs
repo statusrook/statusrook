@@ -73,6 +73,9 @@ function group(rows, field) {
 async function generate(db, filters, window, request) {
   await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
   const {from,to} = window
+  const { rows: [bounds] } = await db.query('SELECT history_floor FROM facts.counter')
+  if (bounds.history_floor && from < bounds.history_floor)
+    throw new Problem(422, 'Report starts before retained history')
   const {rows: periods} = await db.query(`SELECT m.id,m.name,m.provider_id,p.start_at,p.end_at,p.frozen_selection
     FROM watch.monitor m JOIN watch.period p ON m.id=p.monitor_id
     WHERE p.start_at<$2 AND (p.end_at IS NULL OR p.end_at>$1)

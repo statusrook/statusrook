@@ -13,6 +13,7 @@ COPY providers ./providers
 COPY packages/db ./packages/db
 COPY apps/app ./apps/app
 COPY apps/collector/src ./apps/collector/src
+COPY docs/api/openapi.json ./docs/api/openapi.json
 COPY tests/integration ./tests/integration
 USER node
 CMD ["node", "--test", "tests/integration/*.test.mjs"]

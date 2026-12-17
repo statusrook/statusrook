@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "StatusRook planned interface",
+    "title": "StatusRook REST API",
     "version": "1.0.0",
-    "description": "Design only. See 07-api.md for cross-field validation, auth and retry semantics. Probes live and ready are minimal, unauthenticated and served under /api/v1."
+    "description": "See docs/api/README.md for authentication, cross-field validation and retry semantics. Minimal probes are public under /api/v1."
   },
   "servers": [
     {
@@ -55,6 +55,16 @@
           },
           "default": {
             "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "description": "Pending migrations or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Probe"
+                }
+              }
+            }
           }
         }
       }
@@ -1283,7 +1293,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserProvisioned"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserProvisioned"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "description": "Idempotent replay with the original user ID only."
+                    }
+                  ]
                 }
               }
             },
@@ -2991,6 +3019,7 @@
     "/password-setup": {
       "post": {
         "operationId": "redeemPasswordSetup",
+        "x-minimum-role": "public",
         "security": [],
         "requestBody": {
           "required": true,
