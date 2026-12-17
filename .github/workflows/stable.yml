@@ -40,10 +40,16 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - run: bash .github/ci/tools.sh
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r .github/ci/requirements.txt
       - name: Verify originating run, signatures, platforms and scan results
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/ci/release.py verify
+      - name: Rescan the verified bundle database before approval
+        run: python .github/ci/postgres.py --compose evidence/docker-compose.yml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-${{ github.run_id }}-${{ github.run_attempt }}

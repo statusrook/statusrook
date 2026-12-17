@@ -56,6 +56,8 @@ try {
   if (session.setup?.step === 'smtp') {
     await page.getByRole('button', { name: 'Skip SMTP and choose a provider', exact: true }).click()
   }
+  await page.goto(origin + '/?view=overview')
+  await expect(page.getByText('Live updates connected', { exact: true })).toBeVisible()
   await page.goto(origin + '/?view=providers')
   await expect(page.getByRole('article')).toHaveCount(101)
   await page.getByRole('searchbox', { name: 'Name, alias or ID' }).fill('cloudflare')
@@ -104,7 +106,7 @@ try {
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
   console.log(JSON.stringify({ ready: true, signIn: true, secureCookie: true, csrfDenied: true,
     anonymousDenied: true, providers: 101, providerUi: true, widths: [320, 1200],
-    notificationsUi: true, signOut: true, externalDeliveryTested: false }))
+    notificationsUi: true, liveStream: true, signOut: true, externalDeliveryTested: false }))
 } catch (error) {
   const message = String(error.stack ?? error).replaceAll(credentials.password, '[REDACTED]').replaceAll(credentials.email, '[REDACTED]')
   console.error(message)

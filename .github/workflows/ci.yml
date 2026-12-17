@@ -43,6 +43,7 @@ jobs:
           reuse lint
           python .github/ci/contracts.py
           python .github/ci/test_contracts.py
+          python .github/ci/test_postgres.py
           python tests/providers/test_observations.py
           node tests/providers/provider-manifest.mjs --check
           python .github/ci/test_release.py
@@ -54,6 +55,8 @@ jobs:
         run: |
           pnpm audit --audit-level high
           for task in lint typecheck test; do pnpm -r --if-present run "$task"; done
+      - name: Scan pinned PostgreSQL on both architectures
+        run: python .github/ci/postgres.py
       - name: Verify provider definitions and live endpoints
         run: |
           pnpm run test:providers

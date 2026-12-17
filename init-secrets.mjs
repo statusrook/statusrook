@@ -9,7 +9,7 @@ function save(name, value, uid = 65532) {
 }
 for (const role of ['postgres', 'owner', 'app', 'collector']) {
   const password = randomBytes(32).toString('hex')
-  save(role + '-password', password, 999)
+  save(role + '-password', password, 70)
   if (role !== 'postgres') save(role, 'postgresql://statusrook_' + role + ':' + password + '@postgres/statusrook')
 }
 save('signing', randomBytes(32).toString('hex'))

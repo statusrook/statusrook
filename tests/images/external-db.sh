@@ -28,7 +28,7 @@ docker run -d --name "$project-db" --network "${project}_default" --network-alia
   --tmpfs /var/lib/postgresql/data -e POSTGRES_DB=statusrook -e POSTGRES_PASSWORD=fixture-only \
   -v "$PWD/tests/integration/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro" \
   -v "$dir/server.key:/fixture.key:ro" -v "$secrets/db-ca.pem:/fixture.crt:ro" \
-  postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 \
+  postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
   bash -ec 'install -m 0600 -o postgres /fixture.key /tmp/key
     exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/fixture.crt -c ssl_key_file=/tmp/key'
 for i in {1..45}; do
