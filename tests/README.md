@@ -9,7 +9,7 @@
 |upgrade|Migration interruption, recovery and historical snapshots|
 |performance|Scheduler fairness, resource limits and soak tests|
 
-Keep unit tests near the relevant source. Pull-request checks must not require external service accounts or contact live providers.
+Keep unit tests near the relevant source. Unit, integration and browser fixtures are deterministic and need no external service accounts. The separate live provider suite intentionally contacts public endpoints during builds and Application CI.
 
 ## Coverage, health and catalog verification
 
@@ -91,3 +91,11 @@ Run pnpm test:providers for deterministic verifier tests and pnpm test:providers
 ### API and retention (#63 and #64)
 
 Run `bash tests/integration/run.sh` with Docker and Python 3. The web and configured OIDC suites require successful coverage of every OpenAPI operation. They validate JSON input and output examples, error envelopes, required headers, role denials, secret-free retry, scoped cursors and conditional writes. The storage suite checks an interrupted sweep, replay reset, bounded backlog draining, restricted execution, history protection and migration from an earlier schema. Tests use disposable databases and synthetic credentials only.
+
+### Installed-instance smoke check (#89 and #92)
+
+Use `node tests/acceptance/installed.mjs` with Node 24, the locked dependencies and Playwright Chromium installed. This opt-in check targets a trusted test installation over HTTPS. Set STATUSROOK_TEST_CREDENTIALS to an owner-only JSON file outside the checkout containing `url`, `email` and `password` for its administrator. For a local CA, set STATUSROOK_TEST_CA to the root certificate path. The readiness request verifies that CA and hostname before the browser uses a temporary certificate exception. No system trust settings change.
+
+The check signs in and out, verifies secure cookies, cache controls, unauthenticated denial and CSRF denial, loads all 101 providers, searches Cloudflare, checks 320 and 1200 pixel layouts and opens the scope and destination editors. On a fresh instance it skips SMTP, enables a Cloudflare monitor, handles the onboarding redirect and checks pause/resume. It leaves that monitor enabled for manual review. Existing Cloudflare monitors are left untouched. Run only against test data.
+
+This check neither configures a destination nor sends an external alert. Complete the [human first-alert walkthrough](../docs/operations/support.md#fresh-tester-record-for-92) separately. Keep the credentials file and screenshots outside the checkout. Exceptions redact the supplied email and password, but treat all test logs as private until reviewed.

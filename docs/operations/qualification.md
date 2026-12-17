@@ -27,7 +27,7 @@ At 2026-12-17 03:41 UTC, revision `46e37cbda2d1bb6ffb33ddb2fc8b36c9c28d77a2`, ar
 |Queued before lease|6|54.6|54.6|54.6|
 |Oldest pending or leased delivery|57|0|58.5|58.5|
 
-Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. The day run was stopped early at maintainer request. This PR omits the 24-hour test. Neither duration has a passing result here. Keep #86 open for the one-hour measurement, retention evidence (#64), catalog freeze (#85) and reconciliation of the duration requirement.
+Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. The day run was stopped early at maintainer request. This PR omits the 24-hour test. Neither duration has a passing result here. The maintainer waived the 24-hour test. Retention #64 is complete. A replacement one-hour run on `77db4e2` started at 2026-12-17 22:46 UTC and remains in progress until its final record and successful exit are recorded. Keep #86 open until that run passes. Catalog freeze #85 remains a separate stable-release gate.
 
 ## Signed content and promotion (#87, #88)
 
@@ -76,11 +76,11 @@ The CI acceptance matrix tests each exact candidate pair on native AMD64 and ARM
 
 ## Browser and documentation review (#91, #92)
 
-On 2026-12-17 UTC, 27 tests passed with Playwright 1.63.0 in a network-isolated Linux container. Run `pnpm exec playwright install --with-deps chromium firefox webkit` followed by `pnpm exec playwright test tests/e2e --browser=all`. The nine journeys per engine cover the catalog at 320, 360 and 1200 CSS pixels, onboarding and stale data, incidents and maintenance, notification rules, reports and CSV, identity bindings and the README's synthetic alert with an empty catalog.
+On 2026-12-17 UTC, 51 tests passed with Playwright 1.63.0 in a network-isolated Linux container at revision `77db4e2`. Run `pnpm exec playwright install --with-deps chromium firefox webkit` followed by `pnpm exec playwright test tests/e2e --browser=all`. The 17 journeys per engine cover the catalog at 320, 360 and 1200 CSS pixels, onboarding and stale data, incidents and maintenance, notification rules, reports and CSV, identity bindings and the README's synthetic alert with an empty catalog.
 
 WCAG 2.1 AA review found that keyboard users had to traverse repeated navigation (2.4.1). The skip link now focuses the current workspace. Focus indicators use the system text color. Tests check the initial Tab and Enter sequence, visible focus, body and skip-link text at 4.5:1 or better and the focus outline at 3:1 or better in light and dark modes. These samples leave other control states, 200% zoom and assistive technology review open. Verify modal focus return, status announcements and errors with a screen reader on the candidate. Record browser, OS and any remaining barriers.
 
-The [first-alert exercise](support.md#fresh-tester-record-for-92) still requires an independent tester and an authorized receiving endpoint. Browser routes simulate API responses and delivery.
+The [first-alert exercise](support.md#fresh-tester-record-for-92) still requires an independent tester and an authorized receiving endpoint. The standard browser routes simulate API responses and delivery. The additional [installed-instance check](../../tests/acceptance/installed.mjs) passed against the real Mac application, including fresh onboarding, all 101 providers and live authenticated writes. See [Mac qualification](mac-beta-qualification.md). It does not send external alerts.
 
 ## Public release confirmation (#93)
 

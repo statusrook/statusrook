@@ -2,7 +2,7 @@
 
 The bundled installation runs the app, collector and PostgreSQL 17. One temporary container applies database migrations. Only the app binds a host port, on loopback. Use Docker Engine and Compose v2 with Linux AMD64 or ARM64 containers. A public pull needs no Docker Hub login, local build or website checkout. [Docker Hub rate limits](https://docs.docker.com/docker-hub/usage/pulls/) may apply.
 
-Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`, `init-secrets.mjs` and the environment example. Keep all four from the same build. The repository example pins **staging revision 7623627** for installation testing. That pair predates the new notification editor. Published candidate bundles substitute their own image digests. Do not deploy staging as a stable release. For release verification see the [workflow guide](../../.github/WORKFLOWS.md).
+Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`, `init-secrets.mjs` and the environment example. Keep all four from the same build. The repository example pins **staging revision 77db4e2** for installation testing, including the 101-provider browser and notification editor. The [publication run](https://github.com/statusrook/statusrook/actions/runs/50175462437) passed the exact image pair on native AMD64 and ARM64. Published candidate bundles substitute their own image digests. Do not deploy staging as a stable release. For release verification see the [workflow guide](../../.github/WORKFLOWS.md).
 
 ## Start a new bundled instance
 
@@ -30,7 +30,7 @@ docker compose --env-file .env ps -a
 
 The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
 
-Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External database support and the remaining operational procedures below are design targets.
+Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External PostgreSQL TLS, role isolation, upgrade and isolated restore have automated fixtures. Repeat recovery drills against your own backups before relying on them.
 
 ## Backups and recovery
 
@@ -62,7 +62,7 @@ Paste the returned token into **Set or reset a passphrase**. Tokens expire after
 node packages/db/src/develop.mjs exec app node apps/app/src/cli/host.mjs reset-admin ADMIN_UUID
 ```
 
-The development browser currently supports account setup, sign-in, basic status, settings and user management. Provider polling and a production Compose deployment are separate milestone work.
+The browser supports setup, sign-in, provider selection, monitoring scopes, incidents, reports, notifications and administration. Polling begins after a monitor is enabled. Development uses loopback HTTP. For LAN testing, use the bundled deployment behind an HTTPS proxy bound to the desired interfaces, set PUBLIC_URL to its exact reachable origin and keep PostgreSQL unpublished. A locally issued certificate needs explicit browser trust. Do not expose the development HTTP port on the LAN.
 
 ### Rehearse the restore offline
 

@@ -21,7 +21,7 @@ See [troubleshooting, recovery and offline use](docs/operations/support.md) and 
 [Browse development issues by epic](docs/issues.md)
 
 - [Product requirements](docs/requirements.md) and [milestones](https://github.com/statusrook/statusrook/milestones)
-- [Architecture](docs/architecture/README.md), [data model](docs/architecture/database.md) and [planned REST API](docs/api/README.md)
+- [Architecture](docs/architecture/README.md), [data model](docs/architecture/database.md) and [REST API](docs/api/README.md)
 - [Provider candidates and review process](docs/providers/README.md)
 - [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md)
 

@@ -1,6 +1,6 @@
 # Threat model and implementation controls
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+> Beta implementation controls. The qualification review below records tested boundaries and release limitations. There are no supported stable releases yet.
 
 Assume a hostile internet, potentially malicious feed publishers and contributors, stolen sessions, and an untrusted LAN. Protect session authority, endpoints and keys, monitoring integrity, private dependency lists, backups and release provenance. Host root and the PostgreSQL owner are trusted recovery principals. A compromised app can use notification secrets. A compromised collector may falsify provider facts. Neither container should control the host.
 
@@ -109,21 +109,23 @@ Use the external Compose file only with a trusted CA file and the fixed verify-f
 
 ## Qualification review (#89)
 
-Local review on 2026-12-17 UTC covered 71 workspace tests, 39 PostgreSQL integration tests, the restore drill and seven Chromium tests. Reproduce with the locked workspace and CI Python dependencies using the application checks in [ci.yml](../../.github/workflows/ci.yml). The following map identifies negative checks and remaining evidence for the release owner.
+Review on 2026-12-17 UTC used revision `77db4e2d589918e6acad65dc59ea9ec56db5a374` on macOS ARM64. All 237 workspace tests, 42 PostgreSQL integration tests and 51 browser tests passed. The runtime-image smoke and integration checks, external PostgreSQL TLS check, schema 11 upgrade/rollback and encrypted restore drill also passed. The [Mac qualification record](../operations/mac-beta-qualification.md) gives versions, reproduction commands and evidence limits.
 
-|Threat|Negative checks exercised|Remaining evidence|
+|Threat|Passing negative evidence|Operational boundary and owner|
 |---|---|---|
-|Account takeover|Integration web and OIDC suites reject claim reuse, replay and identity collisions|Confirm owner recovery on candidate images|
-|Authorization and exports|Web scope, ownership and revision failures, reports CSV formula escaping|Complete route and role coverage (#63)|
-|Private network access|Collector policy denies mixed DNS, redirects, wrong peer and certificate, app transport rejects invalid endpoints|Deployment firewall and external integration checks|
-|Parser and browser injection|Collector policy rejects oversized and overinflated responses, adapter tests exercise malformed inputs|Check rendered corpus on candidate browsers|
-|Collector isolation|Storage grants and restore drill deny cross-role access|Verify mounts and grants on release images|
-|Secret disclosure|Web tests check rejected bearer responses, encrypted channel storage, redacted configuration and audit output, ciphertext tamper rejection|Scan proxy and deployed service logs with synthetic data, finish Teams verification (#62)|
-|Proxy and CSRF|Web tests cover forwarding headers, no-store responses and CSRF denial|Confirm external deployment settings (#65)|
-|Supply chain and runtime|Release suites reject changed evidence, bad platforms and conflicting tags. Dependency and filesystem scans covered the checkout|Signed dual-platform image checks and live rehearsal (#87, #88)|
-|Message replay and cost|Alert tests exercise duplicate suppression, expired leases, pause, expiry and burst limits|Review sustained queue age (#86)|
-|Restore integrity|Isolated restore drill rejects tampering and verifies role denials|Repeat with release backup and recorded recovery time|
+|Account takeover|[Web](../../tests/integration/web.test.mjs) and [OIDC](../../tests/integration/oidc.test.mjs) reject reused claims, reset tokens, replay and identity collisions|Installation administrator protects host recovery and local credentials|
+|Authorization and exports|Web and OIDC suites enforce every OpenAPI operation, role and scope denials, ownership and conditional writes. [Reports](../../tests/integration/reports.test.mjs) escape formula triggers|Authorized readers can disclose exported dependency information. Installation administrator controls access|
+|Private network access|[Collector policy](../../apps/collector/test/policy.test.mjs) rejects mixed DNS, redirects, wrong peers and invalid certificates. [Transport](../../apps/app/test/transports.test.mjs) and web checks reject invalid destinations|Installation administrator restricts egress. Private relays are not enabled by this runtime|
+|Parser and browser injection|Policy and adapter tests reject malformed, oversized and overinflated inputs. Browser fixtures render hostile text inertly|Provider statements can be incorrect. Provider maintainer reviews source definitions|
+|Collector isolation|[Storage](../../tests/integration/storage.test.mjs), image and restore tests deny cross-role reads and writes. Deployed mounts contain only the collector URL for that service|Host root and PostgreSQL owner remain trusted recovery principals|
+|Secret disclosure|Web checks cover encrypted storage, tamper rejection, redacted API/audit output and one-use secret replay. Integration canary filter passed. Source scan and deployed log scan found no secrets|App memory can access configured notification credentials. Installation administrator protects the host, backups and keyring|
+|Proxy and CSRF|Web checks cover forwarded header spoofing, no-store responses and cross-site writes. Installed-instance smoke confirms HTTPS cookie flags, anonymous denial and missing-CSRF denial|Installation administrator preserves the canonical Origin and secures the reverse proxy|
+|Supply chain and runtime|Release policy tests reject changed evidence, bad platforms and conflicting tags. Both local runtime images have zero high/critical findings. Non-root app/collector use read-only roots, no capabilities and no-new-privileges|Release maintainer repeats signed candidate scans on both architectures before publication. Kernel and upstream zero-days remain possible|
+|Message replay and cost|[Alert tests](../../tests/integration/alerts.test.mjs) reject duplicate work, expired leases and ineligible intents, and enforce pause, expiry and burst limits|Remote acceptance can be ambiguous. Destination administrator deduplicates delivery IDs. Sustained sizing is recorded under #86|
+|Restore integrity|[Isolated restore](../../tests/integration/restore.mjs) rejects a modified archive, verifies channel decryption and both role denials|Installation administrator retains independent keys and rehearses actual backups|
 
-The integration runner filters combined Compose output during the test run. A synthetic credential marker causes failure and suppresses the matching line and subsequent output. The scanner test injects a marker to exercise this failure path. Keep raw logs private pending review. This filter cannot detect arbitrary secrets or inspect third-party logs.
+The integration runner filters combined Compose output during the test run. A synthetic credential marker causes failure and suppresses the matching line and subsequent output. Its scanner test injects a marker to exercise this failure path. The deployed service/proxy log review checked ten generated credential/key values and the canary prefix, with zero matches. These checks cannot detect arbitrary secrets or inspect third-party logs. Keep raw logs private pending review.
 
-GitHub's private vulnerability reporting setting was enabled at review time. The [security policy](../../SECURITY.md) directs reporters to the [private reporting form](https://github.com/statusrook/statusrook/security/advisories/new). No report was submitted. Confirm receipt with a coordinated private exercise before sign-off. No exceptions were accepted. Resolve outstanding findings privately or record an accountable owner, scope, mitigation and expiry for each accepted exception.
+GitHub's private vulnerability reporting API returned `enabled: true`. The [private reporting URL](https://github.com/statusrook/statusrook/security/advisories/new) returned GitHub's sign-in redirect with that form as the return target, matching the [documented authenticated reporting flow](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). The [security policy](../../SECURITY.md) links directly to it. No vulnerability report was submitted and receipt/response times were not tested. The repository security maintainers own that route and its published acknowledgement targets.
+
+No security exceptions were accepted. A future exception needs an accountable owner, scope, mitigation and expiry before acceptance. Live vendor delivery confirmation, a fresh human first-alert walkthrough, performance duration evidence and stable image promotion retain their own acceptance records. This beta review does not certify a stable release or third-party delivery.
