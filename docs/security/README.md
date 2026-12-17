@@ -98,3 +98,7 @@ The [fixed tracker adapter](../providers/adapters.md#fixed-custom-protocol) perm
 ## Optional integrations
 
 Keep [local mounts and HTML sources](../providers/adapters.md#exceptional-html-and-local-files) disabled unless independently reviewed. Mount only inert public definitions read-only. Keep permission records outside untrusted files and restrict collector egress even for allowlisted hosts. Use the [OIDC deployment controls](identity.md#configuring-the-oidc-code-flow) for pinned endpoints, secret handling, subject grants and local sign-in continuity.
+
+## Reporting controls
+
+Reports require a signed-in viewer. Restrict distribution of CSV files because they contain monitor names and dependency information. The exporter quotes text fields, doubles embedded quotes and prefixes spreadsheet formula triggers with an apostrophe, including triggers hidden behind whitespace. The API rejects malformed filters, enforces a 366-day limit and bounds concurrent calculations. The browser and server share one serializer.

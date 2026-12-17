@@ -57,3 +57,9 @@ Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`.
 
 - For #54 and #55, run `pnpm --filter @statusrook/collector test`. The fixtures cover inert HTML, absent or duplicate selectors, permission validation, local namespace, links, size and count limits, read-only checks and exact hosts. With current runtime images selected by APP_IMAGE and COLLECTOR_IMAGE, run `bash tests/images/smoke.sh` to verify a real read-only mount with networking disabled.
 - Run `bash tests/integration/run.sh` for HTML quarantine, reserved names and #56. The simulated issuer verifies the PKCE challenge against the exchanged verifier. PostgreSQL tests cover session creation, nonce, state, replay, issuer, audience, expiry, signature, signing key rotation, unknown subjects, email mismatch and disabled principals. No live identity provider is contacted.
+
+## Identity administration and observed reports
+
+- Run `bash tests/integration/run.sh` for #57–59. The synthetic issuer suite exercises administrator binding, duplicate and stale edits, replacement, session revocation, removal, audit entries and local reset during an outage. The restore drill verifies the updated migration history.
+- Run `node --test tests/integration/reports.test.mjs` for the 60-minute reference case, disabled intervals, scope changes, event deduplication, maintenance overlap, range limits and spreadsheet formula escaping. The PostgreSQL web suite compares streamed CSV and JSON for the same UTC window.
+- Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the admin controls and the mobile report flow. The latter checks that the downloaded CSV preserves the displayed totals without repeating the request.

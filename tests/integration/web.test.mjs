@@ -188,6 +188,19 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       INSERT INTO facts.revision(incident_id,upstream_revision,content_hash,reported_at,observed_at,phase,impact,scope_snapshot)
       SELECT id,n::text,decode(repeat('ab',32),'hex'),now()-n*interval '1 day',now()+n*interval '1 second','planned','unknown','[]'
       FROM facts.incident CROSS JOIN generate_series(1,2) n`)
+    const reportPath = 'reports?preset=7d&monitorId=' + monitor.id + '&providerId=demo&componentId=' + component + '&regionId=' + region
+    const report = await get(reportPath)
+    assert.equal(report.rows.length,1)
+    assert.equal(report.rows[0].maintenanceEvents,1)
+    assert.equal((await get(reportPath.replace(region,other))).rows[0].maintenanceEvents,0)
+    const range = reportPath.replace('preset=7d', 'from=' + report.from + '&to=' + report.to)
+    const csv = await req('GET','/api/v1/' + range,{session:admin,headers:{accept:'text/csv'}})
+    assert.equal(csv.statusCode,200,csv.body)
+    assert.match(csv.headers['content-type'],/text\/csv/)
+    const { reportCsv } = await import('../../apps/app/src/web/report-csv.js')
+    assert.equal(csv.body,[...reportCsv(report)].join(''))
+    assert.equal((await req('GET','/api/v1/reports?preset=7d')).statusCode,401)
+    assert.equal((await req('GET','/api/v1/reports?from=2021-01-01T00:00:00Z&to=2024-01-01T00:00:00Z',{session:admin})).statusCode,400)
     const [work]=(await get('incidents?kind=maintenance&monitorId='+monitor.id)).items
     assert.equal(work.scheduledEnd,null)
     assert.equal(work.phase,'scheduled')

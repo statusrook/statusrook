@@ -56,3 +56,17 @@ See [notification architecture](../architecture/notifications.md) for retry beha
 ## Optional browser sign-in
 
 The public setup response may include `oidc: true` to display the single sign-on link. The browser follows `GET /api/auth/oidc/start` and returns to `GET /api/auth/oidc/callback` with a bound, single-use code transaction. These browser routes are disabled by default. On success the app sets its ordinary session cookies and redirects to the home page. No script API receives identity-provider tokens.
+
+## Identity bindings
+
+For the configured issuer, an administrator reads `GET /api/v1/users/{id}/identity`. An empty slot returns a null subject. Send the ETag in If-Match for PUT with the same issuer and exact subject or for DELETE without a body. Writes require recent authentication, same-origin requests and the session CSRF token. Missing versions return 428, stale edits 412 and duplicate assignments 409.
+
+## Observed history and CSV
+
+Open **Reports** or request `GET /api/v1/reports?preset=24h` as a signed-in viewer. Supported presets are 24h, 7d, 30d and 90d. Alternatively supply both `from` and `to` as UTC timestamps ending in Z. The interval includes the start and excludes the end. Windows over 366 days, future end dates, mixed modes and invalid filters fail validation.
+
+Filter by providerId, monitorId, componentId and regionId. Each monitor contributes only the time within its saved monitoring periods and selected scopes. A dimension filter narrows the frozen selection. Global observations apply to all selected scopes. Unspecified scope is omitted when filtering a dimension. A period outside the selection contributes no time. Reports can include past periods of disabled or retired monitors.
+
+Each row reports monitored, known, unknown, impacted and maintenance seconds. Coverage is known time divided by monitored time. Overlapping impacts count once per monitor. Maintenance can overlap impact. Missing or expired evidence remains unknown. Event counts use distinct incident IDs, the recorded scope and first observation through observed closure. New incidents were first seen within the selected monitored time. Maintenance events are counted separately. These measures describe observations and cannot establish an SLA.
+
+Use `Accept: text/csv` for a streamed export. Both formats include UTC bounds, observation provenance, filter IDs and the same per-monitor totals. The UI displays durations in minutes and downloads its existing snapshot to avoid changes between requests. The server allows two concurrent calculations per user per process. A 422 indicates that the selection exceeds processing limits. Narrow the time window or filter by monitor.
