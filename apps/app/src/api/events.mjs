@@ -8,7 +8,7 @@ export async function changes(pool, after, operate) {
   const { rows } = await pool.query(
     `SELECT c.last_event,e.seq,e.type,s.provider_id,
     EXISTS(SELECT FROM watch.monitor m WHERE m.enabled AND m.provider_id=s.provider_id) AS watched
-    FROM facts.counter c LEFT JOIN facts.event e ON e.seq>$1 AND c.last_event-$1<=1000
+    FROM facts.counter c LEFT JOIN facts.event e ON e.seq>$1 AND c.last_event-$1<=1000 AND $1>=c.replay_floor
     LEFT JOIN catalog.source s ON s.id=e.source_id ORDER BY e.seq`,
     [after],
   )
@@ -28,6 +28,7 @@ export function eventRoute(server, pool, origin, authenticate) {
   const shutdown = new AbortController()
   server.addHook('preClose', async () => shutdown.abort())
   server.get('/api/v1/events', async (req, reply) => {
+    if (req.headers.authorization !== undefined) throw new Problem(403, 'Session required')
     if (req.headers.origin && req.headers.origin !== origin) throw new Problem(403, 'Invalid origin')
     let after = req.headers['last-event-id'] ?? req.query.after ?? '0'
     if (

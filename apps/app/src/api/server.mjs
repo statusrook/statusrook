@@ -13,7 +13,7 @@ import { createAuth, forwardAuth } from '../auth/adapter.mjs'
 import { authorize, requireOrigin, throttle } from '../auth/session.mjs'
 import { invalid, Problem, sendProblem } from './problem.mjs'
 import { readSettings, updateSettings } from './settings.mjs'
-import { catalogRoutes } from './catalog.mjs'
+import { catalogRoutes, page } from './catalog.mjs'
 import { health, overview } from './evidence.mjs'
 
 const staticFiles = [
@@ -129,47 +129,70 @@ export async function buildServer(pool, config) {
   notificationRoutes(server, pool, guarded, config)
   server.get('/api/v1/overview', guarded('read', () => overview(pool)))
   server.get('/api/v1/health', guarded('operate', () => health(pool)))
-  server.get('/api/v1/settings', guarded('admin', () => readSettings(pool, config)))
-  server.put('/api/v1/settings', guarded('admin', (request, _reply, principal) => {
-    const match = request.headers['if-match']
-    if (match !== undefined && !/^"\d{1,9}"$/.test(match)) throw invalid()
-    return updateSettings(pool, config, input(request), principal.id, request.id,
-      match === undefined ? undefined : Number(match.slice(1, -1)))
-  }, sensitive))
-  server.get('/api/v1/users', guarded('admin', async (request) => {
-    const cursor = request.query?.cursor ? uuid(request.query.cursor) : null
-    const { rows } = await pool.query(`
-      SELECT u.id,u.name,u.email,p.role,p.enabled,p.version
-      FROM auth."user" u JOIN app.principal p ON p.user_id=u.id
-      WHERE ($1::uuid IS NULL OR u.id > $1) ORDER BY u.id LIMIT 101`, [cursor])
-    return { items: rows.slice(0, 100), nextCursor: rows.length > 100 ? rows[99].id : null }
-  }))
+  const version = (req) => {
+    const value = req.headers['if-match']
+    if (!value) throw new Problem(428, 'Version required')
+    if (!/^"(0|[1-9]\d{0,14})"$/.test(value)) throw new Problem(412, 'Version mismatch')
+    return Number(value.slice(1,-1))
+  }
+  const tagged = async (reply, result) => {
+    const data = await result
+    reply.header('etag', '"' + data.version + '"')
+    return data
+  }
+  const receipt = (req, route) => ({
+    route, key: req.headers['idempotency-key'], body: req.body ?? {}, secret: config.secret,
+  })
+  server.get('/api/v1/settings', guarded('admin', (_, reply) => tagged(reply, readSettings(pool, config))))
+  server.put('/api/v1/settings', guarded('admin', (request, reply, principal) =>
+    tagged(reply, updateSettings(pool, config, input(request), principal.id, request.id, version(request))), sensitive))
+  const users = `SELECT u.id,u.name,u.email,p.role,p.enabled,p.version
+      FROM auth."user" u JOIN app.principal p ON p.user_id=u.id`
+  server.get('/api/v1/users', guarded('admin', (request, _, actor) =>
+    page(request, actor, config.secret, async (_, limit, offset) =>
+      (await pool.query(users + ' ORDER BY u.id LIMIT $1 OFFSET $2', [limit, offset])).rows)))
   server.post('/api/v1/users', guarded('admin', async (request, reply, principal) => {
-    const view = await provision(pool, input(request), principal.id, request.id)
+    const body = input(request)
+    if (Object.keys(body).some(k => !['email','name','role','enabled'].includes(k))) throw invalid()
+    const view = await provision(pool, body, principal.id, request.id, receipt(request, '/api/v1/users'))
     return reply.code(201).header('location', '/api/v1/users/' + view.id).send(view)
   }, sensitive))
-  server.get('/api/v1/users/:id', guarded('admin', async (request) => {
-    const { rows: [user] } = await pool.query(`SELECT u.id,u.name,u.email,p.role,p.enabled,p.version
-      FROM auth."user" u JOIN app.principal p ON p.user_id=u.id WHERE u.id=$1`, [uuid(request.params.id)])
+  server.get('/api/v1/users/:id', guarded('admin', async (request, reply) => {
+    const { rows: [user] } = await pool.query(users + ' WHERE u.id=$1', [uuid(request.params.id)])
     if (!user) throw new Problem(404, 'User unavailable')
-    return user
+    return tagged(reply, user)
   }))
-  server.put('/api/v1/users/:id', guarded('admin', (request, _reply, principal) =>
-    setPrincipal(pool, uuid(request.params.id), input(request), principal.id, request.id), sensitive))
+  server.put('/api/v1/users/:id', guarded('admin', (request, reply, principal) => {
+    const data = input(request)
+    if (!data.role || Object.keys(data).some(k => !['enabled','role'].includes(k))) throw invalid()
+    return tagged(reply, setPrincipal(pool, uuid(request.params.id), data, principal.id, request.id, version(request)))
+  }, sensitive))
   server.delete('/api/v1/users/:id', guarded('admin', async (request, reply, principal) => {
     const id = uuid(request.params.id)
-    await setPrincipal(pool, id, { enabled: false }, principal.id, request.id)
+    await setPrincipal(pool, id, { enabled: false }, principal.id, request.id, version(request))
     return reply.code(204).send()
   }, sensitive))
   server.post('/api/v1/users/:id/reset', guarded('admin', async (request, reply, principal) => {
-    const token = await issueReset(pool, uuid(request.params.id), principal.id, request.id)
-    return reply.code(201).send({ id: request.params.id, token })
+    const id = uuid(request.params.id)
+    const path = '/api/v1/users/' + id
+    const result = await issueReset(pool, id, principal.id, request.id, { request: receipt(request, path + '/reset') })
+    return reply.code(201).header('location', path).send(result)
   }, sensitive))
-  server.get('/api/v1/audit', guarded('admin', async () => {
-    const { rows } = await pool.query(`SELECT id, actor_id AS "actorId", request_id AS "requestId", action, target_type AS "targetType",
-      target_id AS "targetId", occurred_at AS "occurredAt", sanitized_diff AS "changes"
-      FROM app.audit ORDER BY occurred_at DESC,id DESC LIMIT 100`)
-    return { items: rows, nextCursor: null }
-  }))
+  server.get('/api/v1/audit', guarded('admin', (request, _, actor) =>
+    page(request, actor, config.secret, async ({from, to}, limit, offset) => {
+      for (const date of [from, to]) {
+        if (date !== undefined && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(date)
+          || !Number.isFinite(Date.parse(date)) || date.startsWith('0000')
+          || new Date(date.slice(0,10)+'T00:00:00Z').toISOString().slice(0,10) !== date.slice(0,10))) throw invalid()
+      }
+      if (from && to && Date.parse(from) >= Date.parse(to)) throw invalid()
+      const { rows } = await pool.query(`SELECT id, actor_id AS "actorId", request_id AS "requestId", action, target_type AS "targetType",
+        target_id AS "targetId", occurred_at AS "occurredAt", sanitized_diff AS "changes"
+        FROM app.audit WHERE ($1::timestamptz IS NULL OR occurred_at >= $1)
+        AND ($2::timestamptz IS NULL OR occurred_at < $2)
+        ORDER BY occurred_at DESC,id DESC LIMIT $3 OFFSET $4`, [from, to, limit, offset])
+      return rows
+    }, ['from', 'to'])))
+
   return server
 }
