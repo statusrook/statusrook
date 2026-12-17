@@ -42,3 +42,5 @@ Batch P1 covers rows 1–5 and P2 rows 6–10. B01–B18 are five-row stable bat
 6. Replace rejected rows with reserve entries of comparable utility, keeping IDs stable. If fewer than 100 qualify, research additional candidates and move the release date. Support 101–250 by repeating the same five-provider issue template. Track new pipeline intake separately from supported count.
 
 See the [B01–B03 discovery review](stable-review.md) for individual feed leads and outstanding decisions.
+
+See the [B04–B07 qualification notes](b04-b07.md) for 20 additional API guides, policy links, scope questions and the offline observation checker.
