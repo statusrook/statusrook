@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "statuspage",
+  "name": "Atlassian Statuspage",
+  "category": "observability",
+  "homepage": "https://metastatuspage.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://metastatuspage.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.atlassian.com/legal",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+  }
+}

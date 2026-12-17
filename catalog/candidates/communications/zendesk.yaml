@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "zendesk",
+  "name": "Zendesk",
+  "category": "communications",
+  "homepage": "https://status.zendesk.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "zendesk",
+      "endpoint": "https://status.zendesk.com/api/incidents/active",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://status.zendesk.com",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Check subdomain scope and explicit resolutions."
+  }
+}

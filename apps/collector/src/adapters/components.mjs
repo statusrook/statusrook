@@ -41,7 +41,11 @@ const resources = {
 }
 
 export function betterStack(body, headers) {
-  const { data, included } = json(body, headers)
+  // Some public Better Stack feeds label their JSON response as text/html.
+  // JSON parsing and full resource validation still apply.
+  const declared = /^text\/html(?:;|$)/i.test(headers['content-type']) && body.toString('utf8').trimStart().startsWith('{')
+    ? { ...headers, 'content-type': 'application/json' } : headers
+  const { data, included } = json(body, declared)
   check(data.type === 'status_page' && Array.isArray(included) && included.length <= 2000)
   id(data.id)
   const refs = data.relationships.resources.data

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "vultr",
+  "name": "Vultr",
+  "category": "cloud",
+  "homepage": "https://status.vultr.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://status.vultr.com/alerts.rss",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.vultr.com/legal/tos/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Confirm RSS GUID stability and timestamps. Resolve the access restriction and obtain a publisher-approved budget first."
+  }
+}

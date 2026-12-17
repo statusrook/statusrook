@@ -44,6 +44,7 @@ jobs:
           python .github/ci/contracts.py
           python .github/ci/test_contracts.py
           python tests/providers/test_observations.py
+          python tests/providers/write-definitions.py --check
           python .github/ci/test_release.py
           python .github/ci/test_qualification.py
           docker compose --env-file .env.example config --quiet

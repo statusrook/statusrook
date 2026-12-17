@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "planetscale",
+  "name": "PlanetScale",
+  "category": "data",
+  "homepage": "https://www.planetscalestatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://www.planetscalestatus.com/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://planetscale.com/legal/agreement",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+  }
+}

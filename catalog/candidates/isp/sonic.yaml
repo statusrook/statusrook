@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sonic",
+  "name": "Sonic",
+  "category": "isp",
+  "homepage": "https://sonicstatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://sonicstatus.com/feed/",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://help.sonic.com/hc/en-us/articles/235963988-Sonic-net-Policies",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Verify posts identify network events separately from general notices."
+  }
+}

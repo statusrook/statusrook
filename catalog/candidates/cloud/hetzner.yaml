@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "hetzner",
+  "name": "Hetzner",
+  "category": "cloud",
+  "homepage": "https://status.hetzner.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.hetzner.com/en.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.hetzner.com/legal/terms-and-conditions/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Limit to the English feed. Confirm identifier stability and whether planned work and outages can be distinguished."
+  }
+}

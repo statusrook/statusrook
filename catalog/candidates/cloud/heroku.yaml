@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "heroku",
+  "name": "Heroku",
+  "category": "cloud",
+  "homepage": "https://status.heroku.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "heroku",
+      "endpoint": "https://status.heroku.com/api/v4/current-status",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "impact"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://status.heroku.com",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Map platform and data services separately."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "discord",
+  "name": "Discord",
+  "category": "communications",
+  "homepage": "https://discordstatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://discordstatus.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://discord.com/terms",
+    "reviewedOn": "2026-12-15",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: confirm permitted API polling under Discord terms"
+  }
+}

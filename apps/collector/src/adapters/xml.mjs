@@ -4,6 +4,7 @@ import { check, digest, record } from './common.mjs'
 const atomNamespace = 'http://www.w3.org/2005/Atom'
 export function feed(format) {
   const atom = format === 'atom'
+  const redis = format === 'redis-rss'
   const cloud = format === 'aws' || format === 'azure'
   return (body, headers) => {
     check(/^(application\/(rss\+xml|atom\+xml|xml)|text\/xml)(;|$)/i.test(headers['content-type']))
@@ -31,7 +32,7 @@ export function feed(format) {
       if ((node.local === 'entry' || node.local === 'item') &&
           (node.uri === '' || node.uri === atomNamespace || stack.length === depth || cloud)) {
         check(native && node.local === (atom ? 'entry' : 'item') && stack.length === depth)
-        check((atom || stack[1].local === 'channel') && incidents.length < 2000)
+        check((atom || stack[1].local === 'channel') && incidents.length < (redis ? 5000 : 2000))
         start = input.lastIndexOf('<', parser.position - 1)
         entry = new Map()
       }
@@ -53,7 +54,7 @@ export function feed(format) {
       if (entry && stack.length === depth) {
         check(Buffer.byteLength(input.slice(start, parser.position)) <= 65536)
         if (cloud) check(entry.get('title')?.trim())
-        const identity = entry.get(atom ? 'id' : 'guid')?.trim()
+        const identity = (entry.get(atom ? 'id' : 'guid') || (redis ? entry.get('link') : null))?.trim()
         check(identity && identity.length <= 2048)
         const date = entry.get(atom ? 'updated' : 'pubDate')?.trim()
         check(date && (atom || /(?:GMT|UTC|[+-]\d{4})$/i.test(date)))
@@ -66,6 +67,12 @@ export function feed(format) {
     })
     parser.write(input).close()
     check(atom || channel)
+    if (redis) {
+      incidents.sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))
+      const seen = new Set()
+      const latest = incidents.filter(i => !seen.has(i.key) && seen.add(i.key)).slice(0, 2000)
+      return { coverage: 'events', count: latest.length, incidents: latest }
+    }
     return { coverage: 'events', count: incidents.length, incidents }
   }
 }

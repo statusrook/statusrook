@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "tailscale",
+  "name": "Tailscale",
+  "category": "network",
+  "homepage": "https://status.tailscale.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.tailscale.com/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://tailscale.com/terms",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Distinguish control plane notices from customer network reachability. Keep tailnet data out of fixtures."
+  }
+}

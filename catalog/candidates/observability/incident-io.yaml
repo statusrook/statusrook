@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "incident-io",
+  "name": "incident.io",
+  "category": "observability",
+  "homepage": "https://status.incident.io",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.incident.io/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://incident.io/legal/terms",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+  }
+}

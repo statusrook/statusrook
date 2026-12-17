@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "mongodb",
+  "name": "MongoDB Cloud",
+  "category": "data",
+  "homepage": "https://status.cloud.mongodb.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.mongodb.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.mongodb.com/legal/terms-and-conditions/cloud",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Candidate implementation. hold: Check MongoDB Cloud coverage on the new host."
+  }
+}

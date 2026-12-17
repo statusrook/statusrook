@@ -1,16 +1,12 @@
-import { betterStack, mappedComponents } from './adapters/components.mjs'
+import { parsers } from './adapters/registry.mjs'
 import { setTimeout } from 'node:timers/promises'
 import { connectionStringFromFile, database, ready } from '@statusrook/db'
 import { runtimeCatalog } from './catalog/local.mjs'
-import { htmlStatus } from './adapters/html.mjs'
 import { synchronize } from './catalog/sync.mjs'
 import { claim, finish, plan } from './poll/leases.mjs'
 import { conditional, evaluate } from './poll/result.mjs'
 import { pollTracker } from './poll/tracker.mjs'
 import { request } from './poll/http.mjs'
-import { summary } from './adapters/statuspage.mjs'
-import { googleCloud, instatusSummary } from './adapters/cloud.mjs'
-import { feed } from './adapters/xml.mjs'
 
 const controller = new AbortController()
 const { signal } = controller
@@ -20,18 +16,7 @@ const catalog = await runtimeCatalog()
 const policy = plan(catalog)
 const pool = database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
 const pending = new Map()
-const parsers = new Map([
-  ['statuspage', summary],
-  ['json', mappedComponents],
-  ['html', htmlStatus],
-  ['better-stack', betterStack],
-  ['gcp', googleCloud],
-  ['instatus', instatusSummary],
-  ['atom', feed('atom')],
-  ['rss', feed('rss')],
-  ['aws', feed('aws')],
-  ['azure', feed('azure')],
-])
+
 
 function warn(warnings) {
   for (const warning of warnings ?? []) console.warn(warning.code, warning.id)
