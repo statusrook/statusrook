@@ -208,3 +208,9 @@ A successful poll commits the current impact, maintenance flag and observation s
 The timeline intersects segments with each frozen period and the requested UTC window. It sums the union of degraded or worse intervals and measures overlapping maintenance independently. Coverage divides known duration by monitored duration and is null outside monitored periods.
 
 The app checks the collector heartbeat every 15 seconds. A missing heartbeat or one at least 60 seconds old opens a collector health episode. While the collector is overdue the app suspends source transitions. Source failures affect only their own evidence. Health and readiness are independent.
+
+### Incremental cleanup
+
+Migration 012 adds `app.prune_expired()`. The running health watcher attempts one transaction per minute, with independent limits of 200 rows each for expired sessions, expired API tokens, expired idempotency records, audit entries older than 90 days and attempts finished over 30 days ago on terminal deliveries without a live cooldown. Locked rows wait for a later batch. A failed transaction rolls back all five deletions. Only the application role has an execution grant. The function has a fixed search path and no cutoff parameters.
+
+This first batch preserves delivery rows, events, receipts, hourly counters, incidents, revisions, coverage segments and watch periods. Their retention windows and the SSE replay watermark still need implementation.

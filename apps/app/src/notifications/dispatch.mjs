@@ -148,7 +148,7 @@ export function finish(pool, lease, result) {
     const delay = delays[current.attempt_count - 1] ?? 0
     const wait = Math.ceil(delay * (1 + Math.random() * 0.2))
     const cooldown =
-      retry && Number.isFinite(result?.retryAfterSeconds)
+      (retry || lease.kind === 'discord') && Number.isFinite(result?.retryAfterSeconds)
         ? Math.min(86400, Math.max(0, Math.ceil(result.retryAfterSeconds)))
         : 0
     const status =

@@ -109,6 +109,9 @@ export async function notifications({ el, api, action, all, section, announce, a
         [
           ['webhook', 'Signed webhook'],
           ['smtp', 'SMTP'],
+          ['slack', 'Slack'],
+          ['discord', 'Discord'],
+          ['teams', 'Teams Workflow'],
         ],
         entry?.kind ?? 'webhook',
       )
@@ -124,6 +127,9 @@ export async function notifications({ el, api, action, all, section, announce, a
             const url = field(details, 'Public HTTPS URL', 'password')
             const key = field(details, 'Signing secret (at least 32 random bytes)', 'password')
             secret = () => ({ url: url.value, signingSecret: key.value })
+          } else if (kind.value !== 'smtp') {
+            const url = field(details, 'Secret webhook URL', 'password')
+            secret = () => ({ url: url.value })
           } else {
             const host = field(details, 'Public SMTP hostname')
             const tls = field(

@@ -1,3 +1,4 @@
+import { bearer, tokenRoutes } from './tokens.mjs'
 import { reportRoutes } from './reports.mjs'
 import { identityRoutes } from './identity.mjs'
 import { oidcRoutes } from '../auth/oidc.mjs'
@@ -37,7 +38,9 @@ export async function buildServer(pool, config) {
   const server = Fastify({ logger: false, trustProxy: false, bodyLimit: 32 * 1024 })
   const auth = createAuth(pool, config)
   const guarded = (permission, handler, options) => async (request, reply) => {
-    const principal = await authorize(pool, auth, config, request, permission, options)
+    const principal = request.headers.authorization !== undefined
+      ? await bearer(pool, config, request, permission)
+      : await authorize(pool, auth, config, request, permission, options)
     return handler(request, reply, principal)
   }
   const sensitive = { write: true, recent: true }
@@ -119,6 +122,7 @@ export async function buildServer(pool, config) {
     })
     return reply.code(204).send()
   }, { write: true }))
+  tokenRoutes(server, pool, guarded, config, uuid)
   catalogRoutes(server, pool, guarded, config)
   reportRoutes(server, pool, guarded)
   incidentRoutes(server, pool, guarded, config)

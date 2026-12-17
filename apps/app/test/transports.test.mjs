@@ -58,7 +58,8 @@ test('HTTPS receiver verifies the raw signed bytes and stable key, refuses redir
   const c = { url: 'https://' + host + '/notify', signingSecret: randomBytes(32).toString('hex') }
   const { webhook } = transports({
     lookup,
-    httpsDial: (h, ip, signal, done) => dial(h, ip, signal, done, (opts) => tls.connect({ ...opts, port, ca })),
+    httpsDial: (h, ip, signal, done) =>
+      dial(h, ip, signal, done, (opts) => tls.connect({ ...opts, port, ca })),
   })
   const first = await webhook(c, payload, AbortSignal.timeout(5000))
   assert.equal(first.retryAfterSeconds, 75)
@@ -193,4 +194,70 @@ test('STARTTLS refusal never sends credentials or message content', async (t) =>
   assert.notEqual(result.status, 250)
   assert.ok(commands[0].startsWith('EHLO'))
   assert.doesNotMatch(commands.join(''), /AUTH|MAIL FROM|RCPT TO|DATA/)
+})
+
+test('chat receivers require confirmation, cap content, suppress mentions and preserve signed workflow URLs', async (t) => {
+  const messages = []
+  const replies = [
+    [200, 'ok'],
+    [410, 'gone'],
+    [429, 'slow'],
+    [200, 'no'],
+    [200, '{"id":"123"}'],
+    [204, ''],
+    [429, '{"retry_after":7.5}'],
+    [202, ''],
+  ]
+  const { port, ca } = await sink(t, (opts) =>
+    https.createServer(opts, async (req, res) => {
+      const chunks = []
+      for await (const c of req) chunks.push(c)
+      messages.push([req.url, JSON.parse(Buffer.concat(chunks))])
+      const [code, body] = replies.shift()
+      res
+        .writeHead(
+          code,
+          code === 429
+            ? { 'retry-after': '5' }
+            : { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset-after': '2.5' },
+        )
+        .end(body)
+    }),
+  )
+  const send = transports({
+    lookup,
+    httpsDial: (_, ip, signal, done) =>
+      dial(host, ip, signal, done, (opts) => tls.connect({ ...opts, port, ca })),
+  })
+  const url = {
+    slack: 'https://hooks.slack.com/services/T/B/secret',
+    discord: 'https://discord.com/api/webhooks/123/test',
+    teams:
+      'https://example.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/abc/triggers/manual/paths/invoke?sp=%2Ftriggers&sig=fixture',
+  }
+  const deliver = (k, providerId = '<!channel>&@here') =>
+    send[k]({ url: url[k] }, { ...payload, providerId }, AbortSignal.timeout(5000))
+  assert.equal((await deliver('slack')).status, 200)
+  const text = 'StatusRook opened · <!channel>&＠here · major\nDelivery ' + payload.deliveryId
+  assert.deepEqual(messages[0][1], {
+    text: text.replace('<!channel>&', '&lt;!channel&gt;&amp;'),
+    mrkdwn: false,
+    unfurl_links: false,
+    unfurl_media: false,
+    blocks: [{ type: 'section', text: { type: 'plain_text', text, emoji: false } }],
+  })
+  assert.equal((await deliver('slack')).status, 410)
+  assert.equal((await deliver('slack')).retryAfterSeconds, 5)
+  assert.equal((await deliver('slack')).error, 'unconfirmed')
+  assert.deepEqual(await deliver('discord', 'x'.repeat(5000)), { status: 200, retryAfterSeconds: 2.5 })
+  assert.equal(messages[4][0], '/api/webhooks/123/test?wait=true')
+  assert.deepEqual(messages[4][1].allowed_mentions, { parse: [] })
+  assert.ok(messages[4][1].embeds[0].description.length < 1100)
+  assert.equal((await deliver('discord')).error, 'unconfirmed')
+  assert.equal((await deliver('discord')).retryAfterSeconds, 7.5)
+  assert.equal((await deliver('teams')).status, 202)
+  assert.ok(messages[7][0].endsWith('?sp=%2Ftriggers&sig=fixture'))
+  assert.equal(messages[7][1].attachments[0].content.body[0].text, text)
+  for (const k of Object.keys(url))
+    assert.throws(() => validateDestination(k, { url: url[k].replace('.com/', '.com.example.org/') }))
 })

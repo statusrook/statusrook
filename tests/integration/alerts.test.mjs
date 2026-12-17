@@ -261,4 +261,48 @@ test('durable rules, recovery, leases and bounded delivery', async (t) => {
     await dispatch(pool, id, transports, ring)
     assert.deepEqual(seen, [{}, slots])
   })
+  await t.test(
+    'Discord bucket cooldown is channel-specific and retention protects pending attempts',
+    async () => {
+      const createChannel = async () => {
+        const id = randomUUID()
+        const c = seal(id, { label: 'test' }, ring)
+        await rows(
+          `INSERT INTO app.channel(id,kind,label,key_id,nonce,encrypted_config,enabled)
+        VALUES($1,'discord','Discord',$2,$3,$4,true)`,
+          [id, c.keyId, c.nonce, c.ciphertext],
+        )
+        return id
+      }
+      const add = async (key) =>
+        (
+          await first(
+            `INSERT INTO app.delivery(test,channel_id,channel_version,dedup_key)
+      VALUES(true,$1,1,$2) RETURNING id`,
+            [key, randomUUID()],
+          )
+        ).id
+      const key = await createChannel()
+      const a = await add(key),
+        b = await add(key),
+        other = await add(await createChannel())
+      const take = (id) => claim(pool, id, ['discord'])
+      await finish(pool, await take(a), { status: 200, retryAfterSeconds: 20 })
+      assert.equal(await take(b), undefined)
+      await finish(pool, await take(other), { status: 429, retryAfterSeconds: 50 })
+      await rows(
+        `UPDATE app.attempt SET started_at=now()-interval '32 days',
+      finished_at=now()-interval '31 days',retry_after=NULL WHERE delivery_id IN ($1,$2)`,
+        [a, other],
+      )
+      await rows('SELECT app.prune_expired()')
+      assert.deepEqual(
+        await rows('SELECT delivery_id FROM app.attempt WHERE delivery_id IN ($1,$2)', [a, other]),
+        [{ delivery_id: other }],
+      )
+      assert.equal((await delivery(other)).state, 'pending')
+      assert.equal((await delivery(a)).state, 'accepted')
+      assert.equal(classify({ status: 410 }), 'permanent')
+    },
+  )
 })

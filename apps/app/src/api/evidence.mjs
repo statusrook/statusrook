@@ -171,11 +171,20 @@ export function health(pool) {
 
 export function watchHealth(pool) {
   let running = false
+  let nextCleanup = 0
   async function sweep() {
     if (running) return
     running = true
     try {
       await pool.query('SELECT app.sweep_health()')
+      if (Date.now() >= nextCleanup) {
+        nextCleanup = Date.now() + 60000
+        try {
+          await pool.query('SELECT app.prune_expired()')
+        } catch {
+          console.error('Retention cleanup unavailable')
+        }
+      }
     } catch {
       console.error('Health evaluation unavailable')
     } finally {
