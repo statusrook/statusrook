@@ -6,12 +6,22 @@ const migrationDirectory = new URL('./migrations/', import.meta.url)
 const lockId = '6258908511741350801'
 
 export function database(connectionString) {
-  return new pg.Pool({
+  if (process.env.STATUSROOK_EXTERNAL_DB === '1') {
+    const url = new URL(connectionString)
+    if (url.protocol !== 'postgresql:' || !url.hostname || !url.username || !url.password ||
+        url.search !== '?sslmode=verify-full&sslrootcert=/run/secrets/db_ca' || url.hash) {
+      throw new Error('External PostgreSQL requires the verified TLS connection format')
+    }
+  }
+  const pool = new pg.Pool({
     connectionString,
     connectionTimeoutMillis: 5_000,
     statement_timeout: 30_000,
     idle_in_transaction_session_timeout: 45_000,
   })
+  // pg removes a failed idle connection. Let the next checkout reconnect.
+  pool.on('error', () => console.warn('Idle PostgreSQL connection lost'))
+  return pool
 }
 
 export async function connectionStringFromFile(variable) {

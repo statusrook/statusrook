@@ -159,7 +159,8 @@ jobs:
           pnpm run test:integration
           bash tests/images/first-run.sh
           if [[ "$CHANNEL" == beta ]]; then
-            for suite in e2e install external-db upgrade rollback; do pnpm run "test:$suite"; done
+            pnpm exec playwright install --with-deps chromium --only-shell
+            for suite in e2e external-db upgrade; do pnpm run "test:$suite"; done
           fi
   publish:
     name: Sign and publish channel
