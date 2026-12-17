@@ -21,6 +21,27 @@ class ObservationTests(unittest.TestCase):
         report = verify(self.row, self.log, self.now)
         self.assertEqual((report["hours"], report["valid"], report["unchanged"]), (24, 1, 288))
 
+    def test_mixed_batches_and_reserve(self):
+        with register.open(newline="", encoding="utf-8") as handle:
+            rows = [row for row in csv.DictReader(handle)
+                    if row["Batch"] in ("B08", "B09", "B10", "B11") or row["ID"] == "hugging-face"]
+        self.assertEqual(len(rows), 21)
+        for row in rows:
+            with self.subTest(provider=row["ID"]):
+                if row["ID"] == "railway":
+                    with self.assertRaisesRegex(ValueError, "No verified feed"):
+                        verify(row, [], self.now)
+                    continue
+                step = 1 if row["Adapter lead or next check"] == "statuspage" else 3
+                digest = hashlib.sha256(row["Feed URL"].encode()).hexdigest()
+                log = [{**entry, "provider": row["ID"], "endpointSha256": digest}
+                       for entry in self.log[::step]]
+                self.assertEqual(verify(row, log, self.now)["hours"], 24)
+                if step == 3:
+                    early = {**log[1], "utc": self.log[1]["utc"]}
+                    with self.assertRaisesRegex(ValueError, "too close"):
+                        verify(row, [log[0], early, *log[1:]], self.now)
+
     def test_invalid_evidence(self):
         for change in [{"provider": "other"}, {"endpointSha256": "other"}, {"result": "unchanged"},
                        {"result": "failed"}, {"body": "forbidden"}, {"utc": "2030-01-01T12:00:00Z"}]:

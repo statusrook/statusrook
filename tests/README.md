@@ -79,3 +79,7 @@ Run `pnpm run test:upgrade` for a disposable upgrade and restore from the frozen
 ### B04–B07 provider qualification
 
 Follow the [offline review procedure](../docs/providers/b04-b07.md#reproduce-the-offline-checks). The collector suite uses synthetic summaries only. The Python tests exercise a full day of synthetic timestamps and reject missing baselines, extra fields, wrong sources, short windows and invalid spacing. Never use synthetic logs as live acceptance evidence.
+
+### B08–B11 provider qualification
+
+Follow the [mixed-feed checks](../docs/providers/b08-b11.md#reproduce-the-checks) for the 19 primary drafts and the B19 reserve. Railway is represented by a blocked record. The observation tests exercise both five-minute and fifteen-minute budgets using synthetic timestamps. Never run the live feeds in PR checks.

@@ -44,3 +44,5 @@ Batch P1 covers rows 1–5 and P2 rows 6–10. B01–B18 are five-row stable bat
 See the [B01–B03 discovery review](stable-review.md) for individual feed leads and outstanding decisions.
 
 See the [B04–B07 qualification notes](b04-b07.md) for 20 additional API guides, policy links, scope questions and the offline observation checker.
+
+The [B08–B11 review](b08-b11.md) covers snapshot and event feeds, one blocked interface and a separate reserve.
