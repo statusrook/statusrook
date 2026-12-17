@@ -60,4 +60,3 @@ export async function fixture(page, { viewer = false, retired = false } = {}) {
   })
   return state
 }
-
