@@ -27,10 +27,11 @@ export function feed(format) {
         check(native && !channel)
         channel = true
       }
-      if (cloud && node.local === 'item') check(stack.length === depth && native)
-      if (cloud && stack.length === depth && native && node.local === 'entry') check(false)
-      if (stack.length === depth && node.local === (atom ? 'entry' : 'item')) {
-        check(native && (atom || stack[1].local === 'channel') && incidents.length < 2000)
+      // A misplaced item must not turn a format change into a successful empty poll.
+      if ((node.local === 'entry' || node.local === 'item') &&
+          (node.uri === '' || node.uri === atomNamespace || stack.length === depth || cloud)) {
+        check(native && node.local === (atom ? 'entry' : 'item') && stack.length === depth)
+        check((atom || stack[1].local === 'channel') && incidents.length < 2000)
         start = input.lastIndexOf('<', parser.position - 1)
         entry = new Map()
       }

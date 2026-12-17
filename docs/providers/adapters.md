@@ -151,3 +151,7 @@ services:
 Replace the example hosts with exact permitted public DNS names for all feed, homepage and terms URLs. Put definitions in `<category>/local-<slug>.yaml` under the private directory, with matching IDs. Use the normal definition schema and independent terms review. Keep private files outside the source checkout and build context. Use public URLs without credentials or query strings. Restart the collector to reload. Local definitions never enter the published catalog.
 
 The collector rejects writable directories and files, links, files over 32 KiB, unapproved hosts, duplicate endpoints, reserved names and custom quota groups. Use a dedicated tree with at most 16 category entries and 64 files total. Exceeding either directory budget discards the local set. Individual invalid definitions are skipped and reported without logging file contents. Local adapters are limited to statuspage, rss, atom, json, instatus, gcp, better-stack and the fixed custom-api protocol. Cloud RSS exceptions and HTML require stock review. The shared transport still checks DNS and egress on every fetch.
+
+### XML event feed validation
+
+RSS items must be direct children of the channel. Atom entries must be direct children of the Atom feed. Reject a misplaced item or entry even when other events are valid. Otherwise a change in document structure could be mistaken for a successful empty observation. Namespaced Atom links remain valid metadata. A changed title updates the event fingerprint without revealing the text or implying resolution.

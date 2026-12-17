@@ -10,9 +10,13 @@ import { feed } from '../src/adapters/xml.mjs'
 import { googleCloud, instatusSummary } from '../src/adapters/cloud.mjs'
 
 const script = fileURLToPath(new URL('../../../tests/providers/pilots.py', import.meta.url))
-const leads = JSON.parse(execFileSync('python3', [script], { encoding: 'utf8' }))
-const batches = JSON.parse(execFileSync('python3', [script, '--b01-b03'], { encoding: 'utf8' }))
-const nextBatches = JSON.parse(execFileSync('python3', [script, '--b04-b07'], { encoding: 'utf8' }))
+const drafts = (...args) => JSON.parse(execFileSync('python3', [script, ...args], { encoding: 'utf8' }))
+const leads = drafts()
+const batches = drafts('--b01-b03')
+const nextBatches = drafts('--b04-b07')
+const mixed = drafts('--b08-b11')
+const reserves = drafts('--b11-reserve')
+const enabledFixtures = mixed.filter((row) => row.draft)
 const reviewed = batches.filter((row) => row.draft)
 const shipped = (await build()).providers
 const parsers = {
@@ -20,6 +24,7 @@ const parsers = {
   'better-stack': betterStack,
   statuspage: summary,
   atom: feed('atom'),
+  rss: feed('rss'),
   gcp: googleCloud,
   instatus: instatusSummary,
 }
@@ -37,7 +42,7 @@ function fixture(source, key, resolved) {
         : '<entry><id>' + id + '</id><updated>' + start + '</updated><title>Sample</title></entry>') +
       '</feed>'
     )
-  if (source.adapter === 'azure') {
+  if (['azure', 'rss'].includes(source.adapter)) {
     const item =
       '<item><guid>' +
       id +
@@ -159,7 +164,49 @@ test('B04–B07 use distinct canonical summary endpoints and stay out of builds 
   }
 })
 
-for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches])
+test('B08–B11 have distinct endpoints and separate blocked candidates from reserves', () => {
+  for (const batch of ['B08', 'B09', 'B10', 'B11'])
+    assert.equal(mixed.filter((row) => row.batch === batch).length, 5)
+  assert.equal(mixed.length, 20)
+  assert.deepEqual(
+    mixed.filter((row) => row.blocked),
+    [{ batch: 'B11', blocked: 'railway', accepted: false }],
+  )
+  assert.ok(!shipped.some((p) => p.id === 'railway'))
+  assert.deepEqual(
+    reserves.map((row) => [row.batch, row.draft.id]),
+    [['B19', 'hugging-face']],
+  )
+  const all = [...leads, ...reviewed, ...nextBatches, ...enabledFixtures, ...reserves]
+  for (const get of [(p) => p.id, (p) => p.sources[0].endpoint])
+    assert.equal(new Set(all.map((row) => get(row.draft))).size, all.length)
+  for (const { draft, accepted } of [...enabledFixtures, ...reserves]) {
+    const [source] = draft.sources
+    const endpoint = new URL(source.endpoint)
+    assert.equal(endpoint.protocol, 'https:')
+    assert.equal(
+      endpoint.origin,
+      draft.id === 'ovhcloud' ? 'https://public-cloud.status-ovhcloud.com' : new URL(draft.homepage).origin,
+    )
+    assert.equal(endpoint.search + endpoint.hash + endpoint.username + endpoint.password, '')
+    const events = source.adapter !== 'statuspage'
+    if (!events) assert.equal(endpoint.pathname, '/api/v2/summary.json')
+    assert.equal(source.coverage, events ? 'events' : 'snapshot')
+    assert.deepEqual(
+      source.capabilities,
+      events ? ['incidents'] : ['components', 'incidents', 'maintenance', 'impact'],
+    )
+    assert.equal(source.minimumSeconds, events ? 900 : 300)
+    assert.equal(source.minimumSeconds * source.requestsPerHour, 3600)
+    assert.equal(source.staleAfterSeconds, source.minimumSeconds * 3)
+    if (draft.review.evidence.includes('hold:')) assert.equal(accepted, false)
+    const released = shipped.find((p) => p.id === draft.id)
+    assert.equal(Boolean(released), accepted)
+    if (released) assert.equal(released.sources[0].endpoint, source.endpoint)
+  }
+})
+
+for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches, ...enabledFixtures, ...reserves])
   test(batch + ' offline conformance for ' + draft.id, () => {
     const {
       sources: [source],
@@ -168,7 +215,7 @@ for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches])
       'content-type':
         source.adapter === 'atom'
           ? 'application/atom+xml'
-          : source.adapter === 'azure'
+          : ['azure', 'rss'].includes(source.adapter)
             ? 'application/rss+xml'
             : 'application/json',
     }
@@ -183,6 +230,19 @@ for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches])
     const initial = read(sample)
     assert.deepEqual(read(sample), initial)
     assert.equal(read(sample.slice(0, -1)).error, 'invalid-payload')
+    if (['atom', 'rss'].includes(source.adapter)) {
+      const [event] = initial.result.incidents
+      const [update] = read(sample.replace('Sample', 'Resolved')).result.incidents
+      assert.equal(event.key, update.key)
+      assert.notEqual(event.change, update.change)
+      assert.equal(update.phase, 'open')
+      assert.equal(update.impact, 'unknown')
+      assert.deepEqual(update.scope, [])
+      assert.ok(!JSON.stringify(update).includes('Resolved'))
+      assert.equal(read(sample.replace(draft.id + '-event', '')).error, 'invalid-payload')
+      assert.equal(read(sample.replace(/(GMT|00Z)/, '')).error, 'invalid-payload')
+      assert.equal(read('<!DOCTYPE rss>' + sample).error, 'invalid-payload')
+    }
     if (source.adapter === 'better-stack') {
       assert.equal(initial.result.observations[0].impact, 'major')
       assert.equal(read(fixture(source, draft.id, true)).result.observations[0].impact, 'operational')
