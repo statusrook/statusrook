@@ -7,6 +7,28 @@ from pathlib import Path
 
 register = Path(__file__).resolve().parents[2] / "docs/providers/candidates.csv"
 terms = {
+    "confluence": "https://www.atlassian.com/legal/atlassian-customer-agreement",
+    "trello": "https://www.atlassian.com/legal/acceptable-use-policy",
+    "asana": "https://asana.com/terms",
+    "dropbox": "https://www.dropbox.com/terms",
+    "airtable": "https://www.airtable.com/company/tos",
+    "monday": "https://monday.com/l/legal/",
+    "shopify": "https://www.shopify.com/legal/terms",
+    "anthropic": "https://www.anthropic.com/legal/commercial-terms",
+    "contentful": "https://www.contentful.com/legal/",
+    "sanity": "https://www.sanity.io/legal/tos",
+    "cloudinary": "https://cloudinary.com/tos",
+    "linode": "https://www.akamai.com/legal",
+    "vultr": "https://www.vultr.com/legal/tos/",
+    "hetzner": "https://www.hetzner.com/legal/terms-and-conditions/",
+    "ovhcloud": "https://www.ovhcloud.com/en/terms-and-conditions/",
+    "fly-io": "https://fly.io/legal/terms-of-service/",
+    "railway": "https://railway.com/legal/terms",
+    "tailscale": "https://tailscale.com/terms",
+    "gitlab": "https://about.gitlab.com/terms/",
+    "docker": "https://www.docker.com/legal/",
+    "hugging-face": "https://huggingface.co/terms-of-service",
+
     "crates-io": "https://crates.io/policies",
     "circleci": "https://circleci.com/terms-of-service/",
     "travis-ci": "https://docs.travis-ci.com/legal/terms-of-service/",
@@ -59,6 +81,7 @@ def candidate(row):
         "better-stack": ["components", "impact"],
         "statuspage": ["components", "incidents", "maintenance", "impact"],
         "atom": ["incidents"],
+        "rss": ["incidents"],
         "gcp": ["components", "regions", "incidents"],
         "instatus": ["incidents", "maintenance", "impact"],
     }
@@ -70,7 +93,7 @@ def candidate(row):
             "category": row["Category"], "homepage": row["Observed redirect"] or row["Discovery URL"],
             "sources": [{
                 "key": "public", "adapter": adapter, "endpoint": row["Feed URL"],
-                "coverage": "events" if adapter in ("atom", "gcp", "azure") else "snapshot",
+                "coverage": "events" if adapter in ("atom", "rss", "gcp", "azure") else "snapshot",
                 "capabilities": capabilities[adapter], "intervalSeconds": interval,
                 "minimumSeconds": interval, "requestsPerHour": cap, "staleAfterSeconds": interval * 3,
             }],
@@ -83,16 +106,28 @@ def candidate(row):
     }
 
 
+review_batches = {
+    "--b01-b03": ("B01", "B02", "B03"),
+    "--b04-b07": ("B04", "B05", "B06", "B07"),
+    "--b08-b11": ("B08", "B09", "B10", "B11"),
+}
+
+
+def review(row):
+    if row["Feed URL"] == "pending":
+        return {"batch": row["Batch"], "blocked": row["ID"], "accepted": row["Accepted"].lower() == "yes"}
+    return candidate(row)
+
+
 if __name__ == "__main__":
     with register.open(newline="", encoding="utf-8") as source:
         rows = csv.DictReader(source)
-        if sys.argv[1:] == ["--b04-b07"]:
-            print(json.dumps([candidate(row) for row in rows if row["Batch"] in ("B04", "B05", "B06", "B07")]))
-        elif sys.argv[1:] == ["--b01-b03"]:
-            print(json.dumps([candidate(row) if row["Feed URL"] != "pending" else
-                              {"batch": row["Batch"], "blocked": row["ID"], "accepted": row["Accepted"] == "yes"}
-                              for row in rows if row["Batch"] in ("B01", "B02", "B03")]))
-        elif not sys.argv[1:]:
-            print(json.dumps([candidate(row) for row in rows if row["Target"] == "Pilot"]))
+        if not sys.argv[1:]:
+            selected = [row for row in rows if row["Target"] == "Pilot"]
+        elif sys.argv[1:] == ["--b11-reserve"]:
+            selected = [row for row in rows if row["ID"] == "hugging-face" and row["Target"] == "Reserve"]
+        elif len(sys.argv) == 2 and sys.argv[1] in review_batches:
+            selected = [row for row in rows if row["Batch"] in review_batches[sys.argv[1]]]
         else:
-            raise SystemExit("Expected --b01-b03 or --b04-b07")
+            raise SystemExit("Expected --b01-b03, --b04-b07, --b08-b11 or --b11-reserve")
+        print(json.dumps([review(row) for row in selected]))

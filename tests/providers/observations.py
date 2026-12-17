@@ -1,14 +1,16 @@
-"""Validate a sanitized, previously authorized B04–B07 observation log offline."""
+"""Validate a sanitized, previously authorized B04–B11 observation log offline."""
 import argparse
 import csv
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 
-from pilots import candidate, register
+from pilots import candidate, register, review_batches
 
 
 def verify(row, records, now):
+    if row["Feed URL"] == "pending" or row["Minimum cadence"] == "disabled":
+        raise ValueError("No verified feed")
     source = candidate(row)["draft"]["sources"][0]
     endpoint = hashlib.sha256(source["endpoint"].encode()).hexdigest()
     window = []
@@ -53,7 +55,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with register.open(newline="", encoding="utf-8") as handle:
         row = next((r for r in csv.DictReader(handle) if r["ID"] == args.provider
-                    and r["Batch"] in ("B04", "B05", "B06", "B07")), None)
+                    and (r["Batch"] in review_batches["--b04-b07"] + review_batches["--b08-b11"]
+                         or r["ID"] == "hugging-face")), None)
     if not row:
         parser.error("Unknown provider for these batches")
     try:

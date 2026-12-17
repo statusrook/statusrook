@@ -45,6 +45,7 @@ jobs:
           python .github/ci/test_contracts.py
           python tests/providers/test_observations.py
           python .github/ci/test_release.py
+          python .github/ci/test_qualification.py
           docker compose --env-file .env.example config --quiet
           STATUSROOK_DEV_UID=1000 STATUSROOK_DEV_GID=1000 STATUSROOK_DEV_SECRETS=/tmp/statusrook-dev \
             docker compose -f docker-compose-dev.yml config --quiet
