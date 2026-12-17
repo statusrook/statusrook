@@ -18,8 +18,41 @@ const provider = {
   ],
 }
 const origin = 'https://fixture.example.org'
-for (const width of [360, 1200])
+async function checkKeyboardContrast(page) {
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  const ratios = await skip.evaluate((link) => {
+    function luminance(rgb) {
+      const channels = rgb.match(/\d+/g).slice(0, 3).map((value) => {
+        const n = Number(value) / 255
+        return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+    }
+    function contrast(a, b) {
+      const values = [luminance(a), luminance(b)]
+      return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05)
+    }
+    const style = getComputedStyle(link)
+    const body = getComputedStyle(document.body)
+    return [
+      contrast(body.color, body.backgroundColor),
+      contrast(style.color, style.backgroundColor),
+      style.outlineStyle === 'none' ? 0 : contrast(style.outlineColor, body.backgroundColor),
+    ]
+  })
+  expect(ratios[0]).toBeGreaterThanOrEqual(4.5)
+  expect(ratios[1]).toBeGreaterThanOrEqual(4.5)
+  expect(ratios[2]).toBeGreaterThanOrEqual(3)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.workspace')).toBeFocused()
+}
+
+for (const width of [320, 360, 1200])
   test('catalog keyboard flow at ' + width + 'px', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: width === 360 ? 'dark' : 'light' })
     await page.setViewportSize({ width, height: 780 })
     const assets = new Map([
       ['/', 'index.html'],
@@ -77,6 +110,8 @@ for (const width of [360, 1200])
     })
     await page.goto(origin + '/?view=providers')
     const search = page.getByRole('searchbox', { name: 'Name, alias or ID' })
+    await expect(search).toBeVisible()
+    await checkKeyboardContrast(page)
     await search.fill('absent')
     await search.press('Enter')
     await expect(page.getByText(/No matches/)).toBeVisible()
@@ -429,4 +464,54 @@ test('admin manages versioned OIDC bindings without changing the local password'
   await button('Remove binding').click()
   await expect(button('Remove binding')).toHaveCount(0)
   expect(writes).toEqual([['PUT','"0"','csrf','one'],['PUT','"1"','csrf','two'],['DELETE','"2"','csrf',null]])
+})
+
+test('README first alert with no providers and a simulated destination', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 })
+  const channels = []
+  const deliveries = []
+  await page.route('**/*', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin) return route.abort()
+    const path = url.pathname
+    if (path === '/' || path.startsWith('/assets/')) {
+      const file = path === '/' ? 'index.html' : path.split('/').at(-1)
+      return route.fulfill({
+        body: await readFile('apps/app/src/web/' + file),
+        contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html',
+      })
+    }
+    if (path === '/api/v1/setup') return route.fulfill({ json: { claimed: true } })
+    if (path === '/api/v1/session')
+      return route.fulfill({ json: { permissions: ['read', 'operate', 'admin'], csrfToken: 'fixture', setup: { step: 'provider' } } })
+    if (request.method() === 'POST') {
+      expect(request.headers()['idempotency-key']).toBeTruthy()
+      if (path === '/api/v1/channels') {
+        const { kind, label, enabled } = request.postDataJSON()
+        channels.push({ id: 'c1', kind, label, enabled })
+        return route.fulfill({ status: 201, json: channels[0] })
+      }
+      expect(path).toBe('/api/v1/channels/c1/test')
+      deliveries.push({ id: 'test1', channelId: 'c1', state: 'accepted', test: true, attemptCount: 1, createdAt: new Date().toISOString() })
+      return route.fulfill({ status: 202, json: { id: 'test1' } })
+    }
+    const items = path.endsWith('/channels') ? channels : path.endsWith('/deliveries') ? deliveries : []
+    return route.fulfill({ json: { items, nextCursor: null } })
+  })
+  await page.goto(origin + '/?view=providers')
+  await page.getByRole('link', { name: 'Notifications' }).press('Enter')
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Add destination').press('Enter')
+  await page.getByLabel('Destination label').fill('Test room')
+  await page.getByLabel('Protocol').selectOption('slack')
+  await page.getByLabel('Secret webhook URL').fill('https://example.invalid/synthetic')
+  await button('Save').press('Enter')
+  await expect(button('Send test')).toBeVisible()
+  expect(channels).toEqual([{ id: 'c1', kind: 'slack', label: 'Test room', enabled: true }])
+  page.once('dialog', (dialog) => dialog.accept())
+  await button('Send test').press('Enter')
+  await expect(page.getByRole('article').filter({ hasText: 'Synthetic test' })).toContainText('accepted')
+  expect(deliveries).toHaveLength(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })

@@ -73,8 +73,11 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.equal(home.statusCode, 200)
     assert.match(home.headers['content-security-policy'], /script-src 'self'/)
     const assets = [...home.body.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1])
-    assert.deepEqual(assets, ['/assets/statusrook.css','/assets/statusrook.js','/'])
-    for (const path of assets) assert.equal((await req('GET', path)).statusCode, 200)
+    assert.deepEqual(assets, ['/assets/statusrook.css','/assets/statusrook.js','#view','/'])
+    assert.match(home.body, /<div id="view" tabindex="-1">/)
+    for (const path of assets.filter((url) => url.startsWith('/'))) {
+      assert.equal((await req('GET', path)).statusCode, 200)
+    }
     const miss = await req('GET', '/api/v1/missing')
     assert.equal(miss.statusCode, 404)
     assert.match(miss.headers['content-type'], /application\/problem\+json/)

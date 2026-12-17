@@ -8,7 +8,7 @@ for service in app collector; do
   fi
 done
 if (( runtime == 0 )); then
-  if [[ ${PUBLISH_IMAGES:-} == true ]]; then
+  if [[ ${PUBLISH_RUNTIME:-} == true ]]; then
     echo "::error::Publishing requested without runnable services"
     exit 1
   fi

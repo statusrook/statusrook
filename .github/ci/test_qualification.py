@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+from io import BytesIO
 import os
 import subprocess
 import sys
@@ -73,9 +74,92 @@ class LogTests(unittest.TestCase):
 
 
 class PromotionTests(unittest.TestCase):
+    def test_push_and_manual_release_are_disjoint(self):
+        for event, ref, repo, expected in [
+            ("push", "refs/heads/main", release.REPO, "beta"),
+            ("push", "refs/heads/stg", release.REPO, "stg"),
+            ("push", "refs/tags/v1.2.3", release.REPO, None),
+            ("pull_request", "refs/heads/main", release.REPO, None),
+            ("workflow_dispatch", "refs/heads/stg", release.REPO, None),
+            ("push", "refs/heads/main", "fork/statusrook", None),
+        ]:
+            with self.subTest(event=event, ref=ref, repo=repo), patch.dict(
+                os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_REPOSITORY=repo,
+                BETA_SHA="a"*40, VERSION="1.2.3"
+            ), patch.object(release, "run") as run:
+                if expected:
+                    self.assertEqual(release.push_channel(), expected)
+                else:
+                    with self.assertRaises(ValueError):
+                        release.publish()
+                with self.assertRaisesRegex(ValueError, "manual dispatch"):
+                    release.stable(True)
+                run.assert_not_called()
+
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/main", GITHUB_REPOSITORY=release.REPO):
+            with self.assertRaisesRegex(ValueError, "push"):
+                release.publish()
+
+    def test_workflow_publication_boundaries(self):
+        import yaml
+        def workflow(name):
+            return yaml.load(Path(f".github/workflows/{name}.yml").read_text(), Loader=yaml.BaseLoader)
+        app = workflow("ci")
+        stable = workflow("stable")
+        self.assertEqual(set(stable["on"]), {"workflow_dispatch"})
+        self.assertEqual(stable["env"]["BETA_SHA"], "${{ inputs.beta_sha || github.sha }}")
+        self.assertEqual(stable["jobs"]["promote"]["needs"], "verify")
+        self.assertEqual(stable["jobs"]["promote"]["environment"], "docker-stable")
+        self.assertNotIn("docker/build-push-action", str(stable))
+        self.assertEqual(app["on"]["push"]["branches"], ["stg", "main"])
+        self.assertIn("github.event_name == 'push'", app["jobs"]["candidates"]["if"])
+        self.assertEqual(app["jobs"]["publish"]["needs"], "acceptance")
+
+    def test_public_metadata_and_checksums(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIR", Path(tmp)), \
+                patch.object(release, "urlopen") as get:
+            sha = "e"*40
+            names = ["source.tar.gz", "release.json", "website.json", "candidate.json"]
+            names += [name + ".sigstore.json" for name in names[1:]]
+            names += [f"{s}-{a}.spdx.json" for s in release.SERVICES for a in release.ARCHES]
+            assets = []
+            for name in names:
+                path = release.DIR / name
+                path.write_text(name)
+                assets.append(dict(name=name, digest="sha256:" + release.digest(path), state="uploaded"))
+            metadata = dict(assets=assets, tag_name="v1.0.0", body="Notes", draft=False, prerelease=False)
+            def request(url, timeout):
+                data = {"object": {"sha": sha}} if "/git/ref/" in url else metadata
+                return BytesIO(export.canonical(data))
+            get.side_effect = request
+            release.check_public_release("v1.0.0", sha)
+            with self.assertRaisesRegex(ValueError, "Git tag"):
+                release.check_public_release("v1.0.0", "f"*40)
+            assets[-1]["digest"] = "sha256:" + "0"*64
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                release.check_public_release("v1.0.0", sha)
+            metadata["body"] = ""
+            with self.assertRaisesRegex(ValueError, "notes"):
+                release.check_public_release("v1.0.0", sha)
+
+    def test_signature_substitution(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIR", Path(tmp)), \
+                patch.object(release, "run") as run:
+            release.write("candidate.json", {"attempt": 1})
+            with self.assertRaisesRegex(ValueError, "substituted"):
+                release.check_candidate_signature("beta")
+            self.assertIn(release.IDENTITY, run.call_args.args)
+            run.side_effect = [None, subprocess.CalledProcessError(1, "cosign"), None]
+            release.check_candidate_signature("stg")
+            self.assertIn(release.IDENTITY.replace("heads/main", "heads/stg"), run.call_args.args)
+            run.side_effect = subprocess.CalledProcessError(1, "cosign")
+            with self.assertRaises(subprocess.CalledProcessError):
+                release.check_candidate_signature("beta")
+
     def test_stable_signing_and_draft_recovery(self):
         sha = "a"*40
-        env = dict(BETA_SHA=sha, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", BETA_SHA=sha, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
                    GITHUB_REPOSITORY=release.REPO, GITHUB_SHA=sha)
         source = dict(head_sha=sha, head_repository={"full_name": release.REPO}, path=".github/workflows/ci.yml",
                       id=12, run_attempt=1, event="push", conclusion="success", head_branch="main")
@@ -87,6 +171,7 @@ class PromotionTests(unittest.TestCase):
                     patch.dict(os.environ, env), patch.object(release, "run") as run, \
                     patch.object(release, "output", return_value=""), patch.object(release, "api") as api, \
                     patch.object(release, "existing", return_value=None), patch.object(release, "promote_pair") as promote, \
+                    patch.object(release, "check_public_release") as public, \
                     patch.object(release, "validate_evidence", return_value={"images": images}):
                 release.write("catalog.json", {"sha": sha, "providers": list(range(100))})
                 (release.DIR / "env.example").write_text("APP_IMAGE=x\nCOLLECTOR_IMAGE=y\n")
@@ -95,7 +180,7 @@ class PromotionTests(unittest.TestCase):
                 draft = dict(tag_name="v1.2.3", target_commitish=sha, draft=True,
                              assets=[dict(name="candidate.json", digest="sha256:" + ("0"*64 if conflict else checksum))])
                 api.side_effect = [{"workflow_runs": [source]}, {"jobs": [dict(name=j, conclusion="success") for j in jobs]},
-                                   {"sha": sha}, [draft], {"object": {"sha": sha}}]
+                                   {"sha": sha}, [draft]]
                 if conflict:
                     with self.assertRaisesRegex(ValueError, "different beta attempt"):
                         release.stable(True)
@@ -103,6 +188,7 @@ class PromotionTests(unittest.TestCase):
                     self.assertFalse(any(c.args[0] == "gh" for c in run.call_args_list))
                     continue
                 release.stable(True)
+                public.assert_called_once_with("v1.2.3", sha)
                 promote.assert_called_once_with(images, "v1.2.3", "latest")
                 checks = [c.args for c in run.call_args_list if c.args[:2] == ("cosign", "verify-blob")]
                 self.assertEqual([c[-1].name for c in checks], ["website.json", "release.json"])
@@ -113,7 +199,7 @@ class PromotionTests(unittest.TestCase):
                 self.assertEqual([c.args[2] for c in run.call_args_list if c.args[0] == "gh"], ["upload", "edit"])
 
     def test_wrong_push_never_reaches_registry(self):
-        env = dict(BETA_SHA="a"*40, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", BETA_SHA="a"*40, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
                    GITHUB_REPOSITORY=release.REPO)
         with patch.dict(os.environ, env), patch.object(release, "run") as run, \
                 patch.object(release, "output", return_value=""), \

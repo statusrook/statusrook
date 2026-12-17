@@ -50,3 +50,40 @@ done
 Verify the signed release manifest's SHA, version and SHA-256 entries against the downloaded assets before use. The candidate signature binds the catalog hash to the upstream CI run and attempt. Only the reviewed Markdown allowlist and approved public provider fields enter the export. Review changes to those pages for private data and vendor content even when automated checks pass. Signature bundles contain signing evidence that varies by run.
 
 The offline tests simulate registry, signing and GitHub operations. A live rehearsal requires an authorized signed beta (#66), 100 or more approved providers and separate stable approval. Record the workflow run, rejected SHA and digest cases, and both services' anonymous version and latest pulls on amd64 and arm64. After an interruption, inspect both tag pairs and the draft. Resume from the same beta attempt and version. Matching immutable tags are skipped, conflicting tags stop writes, and existing draft candidate hashes must match. Moving tags with known prior values are restored on failure where possible. A first publication may leave a partial pair. Confirm both indexes before announcing availability.
+
+## Candidate and public rebuild drills (#90, #93)
+
+Use disposable Docker hosts with Git, Buildx, Compose, Node 24, Python 3 and OpenSSL. Independently review the revision and its build and test scripts before running them. The harness fetches the exact public Git commit without a Git credential helper, builds both runtime images with Docker layer caching disabled, checks their architecture and leaves the locally tagged images for inspection. It requires access to public package and image registries. It never pushes an image.
+
+```sh
+sha=e9c8f4509ba6afe432d16d32096e8455aa48ebc4
+bash tests/release/rebuild.sh "$sha" arm64
+bash tests/release/rebuild.sh "$sha" amd64
+```
+
+The local drills on 2026-12-17 UTC used the staging SHA above, before these workflow changes.
+
+|Runtime|Public rebuild|Bundled install|External TLS and roles|Upgrade and isolated rollback|
+|---|---|---|---|---|
+|Native ARM64|Pass|Pass|Pass|Pass|
+|AMD64 emulated on ARM64|Pass|Pass|Pass|Pass|
+
+The first AMD64 install selected a cached ARM64 PostgreSQL image. The harness now pulls the requested platform explicitly. The complete AMD64 rerun passed. These staging results leave native signed candidate qualification open.
+
+The drills exercise a fresh bundled install, the setup token, external PostgreSQL with certificate and hostname checks, reconnect and role isolation, migration from frozen schema 11 and restore to an isolated database. The schema rehearsal substitutes for a previous stable release until one exists. For a real upgrade repeat with an actual supported previous image pair and its backup. Record architecture, emulation, source SHA, both digest references, run links and recovery time. Keep credential files, tokens and database dumps private.
+
+The CI acceptance matrix tests each exact candidate pair on native AMD64 and ARM64 runners. It also runs the separate encrypted restore fixture, which changes a byte and requires decryption to fail before restoring the original and checking role boundaries. The publication job verifies the signed candidate, changes the attempt number in a temporary copy, requires verification to fail and rechecks the original with the workflow identity for the channel. Run `python .github/ci/test_qualification.py` for offline policy coverage. Record the live Cosign results separately.
+
+## Browser and documentation review (#91, #92)
+
+On 2026-12-17 UTC, 27 tests passed with Playwright 1.63.0 in a network-isolated Linux container. Run `pnpm exec playwright install --with-deps chromium firefox webkit` followed by `pnpm exec playwright test tests/e2e --browser=all`. The nine journeys per engine cover the catalog at 320, 360 and 1200 CSS pixels, onboarding and stale data, incidents and maintenance, notification rules, reports and CSV, identity bindings and the README's synthetic alert with an empty catalog.
+
+WCAG 2.1 AA review found that keyboard users had to traverse repeated navigation (2.4.1). The skip link now focuses the current workspace. Focus indicators use the system text color. Tests check the initial Tab and Enter sequence, visible focus, body and skip-link text at 4.5:1 or better and the focus outline at 3:1 or better in light and dark modes. These samples leave other control states, 200% zoom and assistive technology review open. Verify modal focus return, status announcements and errors with a screen reader on the candidate. Record browser, OS and any remaining barriers.
+
+The [first-alert exercise](support.md#fresh-tester-record-for-92) still requires an independent tester and an authorized receiving endpoint. Browser routes simulate API responses and delivery.
+
+## Public release confirmation (#93)
+
+Keep stable publication gated on #90–92 and maintainer approval. Retain the promotion log, matching signed image indexes, four platform SBOMs, signed content and verified source archive. Immediately after publication the workflow checks the public Git tag, release notes, upload state and every asset digest via anonymous GitHub requests. If confirmation fails after publication, inspect the existing release before any further action. Never move a published version tag.
+
+For a read-only recheck, place exactly the original release assets in `evidence/` at the repository root, verify the signatures and signed manifest as above, then run `python .github/ci/release.py check-public "$TAG" "$SHA"`. Use the full SHA and a canonical tag such as `v1.2.3`. Confirm anonymous pulls of both version and latest pairs, repeat the install with the published digests and repeat the public rebuild at that tag's SHA. Record these independently of the staging exercise.

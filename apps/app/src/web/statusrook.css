@@ -14,7 +14,7 @@ label { display: grid; gap: .3rem; }
 label:has(input[type=checkbox]) { display: flex; align-items: center; }
 input, button, select { font: inherit; padding: .48rem .62rem; }
 button { justify-self: start; cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
 .user-row { border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
 .user-row p { margin: 0; overflow-wrap: anywhere; }
 output { display: block; overflow-wrap: anywhere; padding-block: .5rem; }
@@ -40,3 +40,7 @@ dialog input[type=checkbox] { order:-1; width:1.25rem; height:1.25rem; flex:none
 dialog [role=alert]:empty { display:none; }
 button:disabled { cursor:not-allowed; }
 .workspace [hidden] { display: none; }
+
+.skip { position: absolute; inset: .25rem auto auto .25rem; transform: translateY(-150%); padding: .8rem; background: Canvas; color: CanvasText; z-index: 1; }
+.skip:focus { transform: none; }
+input:not([type=checkbox]), select, button { min-height: 44px; box-sizing: border-box; min-width: 0; max-width: 100%; }
