@@ -22,6 +22,7 @@ async function main() {
     const server = await buildServer(pool, {
       ring,
       origin: configuredOrigin.origin, development: development && loopback, secret, pollFloor,
+      oidcFile: process.env.OIDC_CONFIG_FILE,
       pauseDelivery: process.env.DELIVERY_PAUSED === 'true',
     })
     const stopNotifications = await startNotifications(pool, {

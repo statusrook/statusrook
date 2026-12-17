@@ -46,3 +46,14 @@ Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the browser flow 
 - Run `bash tests/integration/run.sh` for #47, #48 and #50. It checks pilot data on a synthetic PostgreSQL instance, verifies catalog limitations through the API and runs the [encrypted restore drill](../docs/installation/README.md#rehearse-the-restore-offline). The final JSON line records counts, role denials and recovery time.
 - For #48, run `node tests/integration/pilot.mjs` to check readiness. A nonzero result is expected with fewer than ten approvals. Only a [private deployment and volunteer review](../docs/operations/private-pilot.md) can supply pilot evidence.
 - For #49–50 run `pnpm --filter @statusrook/collector test`. The synthetic component fixtures exercise strict YAML validation, unknown states, incomplete snapshots, stale third parties and cache revalidation without contacting providers.
+
+## Public event adapters
+
+Run `pnpm --filter @statusrook/collector test` for #51–53. Synthetic RSS fixtures exercise scope, updates, missing items and format drift. The public tracker fixtures cover the fixed endpoint, cancellation, duplicate pages, overflow, schema changes, explicit resolution and replay. No cloud or GitHub requests are made by these fixtures.
+
+Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`. It verifies that empty AWS and Azure feeds leave incidents open, incomplete tracker pages preserve the prior baseline and replay consumes quota without duplicate events.
+
+## Optional integrations
+
+- For #54 and #55, run `pnpm --filter @statusrook/collector test`. The fixtures cover inert HTML, absent or duplicate selectors, permission validation, local namespace, links, size and count limits, read-only checks and exact hosts. With current runtime images selected by APP_IMAGE and COLLECTOR_IMAGE, run `bash tests/images/smoke.sh` to verify a real read-only mount with networking disabled.
+- Run `bash tests/integration/run.sh` for HTML quarantine, reserved names and #56. The simulated issuer verifies the PKCE challenge against the exchanged verifier. PostgreSQL tests cover session creation, nonce, state, replay, issuer, audience, expiry, signature, signing key rotation, unknown subjects, email mismatch and disabled principals. No live identity provider is contacted.

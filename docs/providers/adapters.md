@@ -112,3 +112,42 @@ mapping:
 The parser requires a nonempty array of up to 2,000 unique components with string IDs, labels and states. Unknown literals produce unknown impact and a warning. Maintenance is a separate flag. Invalid rows reject the complete response. Mapping changes invalidate the existing validator baseline.
 
 The `better-stack` adapter uses the [public JSON subscription](https://betterstack.com/docs/uptime/status-pages/subscribing-to-status-updates/subscribing-to-api/) at the reviewed origin's `/index.json`. No mapping or account token is accepted. Resource references must match included resource IDs. Only current component status is mapped. Missing regions, incident history and maintenance schedules remain unavailable. Third-party resources marked stale have unknown impact. HTTP Age reduces remaining freshness, and responses at or beyond the horizon are rejected. A 304 requires a matching stored baseline and sent validator. The catalog discloses caching and scope limitations. Adapter support does not approve a publisher.
+
+## Public event adapters
+
+The `aws`, `azure` and `custom-api` adapters require `coverage: events` and `capabilities: [incidents]`. They do not provide a complete inventory or evidence of an all-clear. All examples are synthetic. No live sources ship with these adapters.
+
+- [AWS Health](https://docs.aws.amazon.com/health/latest/ug/aws-health-dashboard-status.html) warns that RSS format and coverage can change. Keep the definition withheld until a reviewer records permission for the specific feed, cadence, retention and forwarding. No account access is used.
+- [Azure Status](https://learn.microsoft.com/en-us/azure/service-health/azure-status-overview) publishes broad events. Neither subscriptions nor tenants can be inferred. Regions mentioned in prose do not establish structured scope.
+- Both RSS profiles require an RSS channel and direct items with a title, GUID and zoned publication date. The GUID supplies a stable hashed key. Text changes supply a revision digest. A later update under that key can change an incident. Neither disappearance nor words such as “resolved” close it. Scope and severity remain unknown. Review drift or missing closure evidence with the publisher.
+
+### Fixed custom protocol
+
+The sole registered `custom-api` protocol uses GitHub's [public repository issues endpoint](https://docs.github.com/en/rest/issues/issues#list-repository-issues). Review only small public trackers whose maintainers use the following convention. The endpoint must be `https://api.github.com/repos/OWNER/REPO/issues` without a query. The adapter requests all states for the literal label `incident`, ordered by creation ascending. It skips pull requests, keys issues by number and accepts closure only with an explicit `resolved` label and valid close time. A closed item lacking confirmation invalidates the cycle. Labels are a project convention and require publisher review. No titles, bodies, users, tokens or links are imported.
+
+Each [page](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api) uses one separately reserved poll and consumes one shared host quota slot. The adapter generates page numbers locally and ignores response URLs. A short page terminates the cycle. Three full 30-row pages fail closed, so the maximum is 89 matching rows including pull requests. Choose a different protocol for larger histories. Mutable lists can omit entries during pagination. Repeated or decreasing issue numbers invalidate the cycle, and omissions never close an incident.
+
+Only normalized pending records survive between leases in memory. A restart, missed generation, expired continuation, changed mapping or invalid page starts a new cycle. Until completion the previous evidence keeps its original expiry. A successful final transaction commits the combined records. Replaying the same cycle creates no duplicate events.
+
+## Exceptional HTML and local files
+
+An HTML source is a last resort. Record why no structured feed exists in the review evidence. Set `adapter: html`, `coverage: snapshot`, `capabilities: [impact]` and `htmlPermission` with the source-specific permission reference. The normal reviewed digest must cover that reference. A runtime operator must also list the approved provider ID in the collector's comma-separated `STATUSROOK_HTML_IDS`. By default the collector excludes any provider containing an HTML source. No HTML source is approved here.
+
+The inert parse5 parser accepts UTF-8 HTML up to 128 KiB. Its only selector is `output#service-status` with one plain text child containing Operational, Degraded or Outage. It never loads scripts, images or linked documents. Duplicate or missing selectors, markup inside the result, unrecognized text or exceeded limits quarantine the source as unavailable. Pause monitoring and review source changes and permission before re-enabling. No fallback to a healthy result is permitted.
+
+### Local catalog
+
+Local loading requires a separate deployment allowlist. The following private Compose override mounts the directory read-only.
+
+```yaml
+services:
+  collector:
+    volumes:
+      - ./private-providers:/etc/statusrook/providers:ro
+    environment:
+      STATUSROOK_LOCAL_HOSTS: status.example.org,example.org
+```
+
+Replace the example hosts with exact permitted public DNS names for all feed, homepage and terms URLs. Put definitions in `<category>/local-<slug>.yaml` under the private directory, with matching IDs. Use the normal definition schema and independent terms review. Keep private files outside the source checkout and build context. Use public URLs without credentials or query strings. Restart the collector to reload. Local definitions never enter the published catalog.
+
+The collector rejects writable directories and files, links, files over 32 KiB, unapproved hosts, duplicate endpoints, reserved names and custom quota groups. Use a dedicated tree with at most 16 category entries and 64 files total. Exceeding either directory budget discards the local set. Individual invalid definitions are skipped and reported without logging file contents. Local adapters are limited to statuspage, rss, atom, json, instatus, gcp, better-stack and the fixed custom-api protocol. Cloud RSS exceptions and HTML require stock review. The shared transport still checks DNS and egress on every fetch.

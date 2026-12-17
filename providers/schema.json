@@ -185,6 +185,12 @@
                 }
               }
             }
+          },
+          "htmlPermission": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "pattern": "\\S"
           }
         },
         "required": [
@@ -267,6 +273,83 @@
                   "type": "string",
                   "pattern": "^https://[^/?#]+/index[.]json$"
                 }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "aws",
+                    "azure",
+                    "custom-api"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "events"
+                },
+                "capabilities": {
+                  "const": [
+                    "incidents"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "custom-api"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "pattern": "^https://api\\.github\\.com/repos/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}/issues$"
+                },
+                "requestsPerHour": {
+                  "type": "integer",
+                  "maximum": 60
+                },
+                "quotaGroup": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "html"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "htmlPermission": {},
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "impact"
+                  ]
+                }
+              },
+              "required": [
+                "htmlPermission"
+              ]
+            },
+            "else": {
+              "properties": {
+                "htmlPermission": false
               }
             }
           }

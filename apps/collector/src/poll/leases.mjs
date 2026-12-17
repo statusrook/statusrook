@@ -140,15 +140,16 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
     if (!active.rowCount) return null
     const { errors, denied, due } = schedule(job, result, now, random)
     const warnings = []
-    if (!result.error && !result.unchanged) {
+    const complete = !result.error && !result.pending
+    if (complete && !result.unchanged) {
       warnings.push(...(result.result.warnings ?? []))
       for (const [kind, items] of Object.entries(result.result.dimensions ?? {})) {
         warnings.push(...(await dimensions(db, job.provider_id, kind, items)))
       }
       warnings.push(...(await reduce(db, job, result.result.incidents ?? [], now)))
     }
-    const validUntil = result.error ? job.valid_until : after(now, job.horizon - (result.cacheAge ?? 0))
-    if (!result.error) await recordCoverage(db, job, result, now, validUntil)
+    const validUntil = !complete ? job.valid_until : after(now, job.horizon - (result.cacheAge ?? 0))
+    if (complete) await recordCoverage(db, job, result, now, validUntil)
     await db.query(
       `UPDATE ingest.origin SET lease_until=NULL,blocked_until=greatest(blocked_until,$2)
       WHERE origin=$1`,
@@ -161,7 +162,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
       ])
     }
     await db.query(
-      `UPDATE ingest.poll SET lease_until=NULL,due_at=$2,errors=$3,denied=$4,quarantined=$4>=3,
+      `UPDATE ingest.poll SET lease_until=NULL,due_at=$2,errors=$3,denied=$4,quarantined=($4>=3 OR $14),
       retry_after=$5,error_code=$6,latency_ms=$7,etag=$8,modified=$9,
       baseline_hash=$10,last_valid=$11,valid_until=$12,snapshot_hash=$13 WHERE source_id=$1`,
       [
@@ -174,10 +175,11 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
         +now - job.started,
         result.error === 'invalid-304' ? null : result.error ? job.etag : result.etag,
         result.error === 'invalid-304' ? null : result.error ? job.modified : result.modified,
-        result.error ? job.baseline_hash : job.mapping_hash,
-        result.error ? job.last_valid : now,
+        !complete ? job.baseline_hash : job.mapping_hash,
+        !complete ? job.last_valid : now,
         validUntil,
-        result.error ? job.snapshot_hash : result.digest,
+        !complete ? job.snapshot_hash : result.digest,
+        job.source.adapter === 'html' && result.error === 'invalid-payload',
       ],
     )
     await db.query(
@@ -188,7 +190,7 @@ export function finish(pool, job, result, { time = clock, random = Math.random }
       [
         job.id,
         job.started,
-        Number(!result.error && !result.unchanged),
+        Number(complete && !result.unchanged),
         Number(!!result.unchanged),
         Number(!!result.error),
         result.bytes ?? 0,
