@@ -27,7 +27,7 @@ At 2026-12-17 03:41 UTC, revision `46e37cbda2d1bb6ffb33ddb2fc8b36c9c28d77a2`, ar
 |Queued before lease|6|54.6|54.6|54.6|
 |Oldest pending or leased delivery|57|0|58.5|58.5|
 
-Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. Keep the gate open pending both durations, retention evidence (#64) and catalog freeze (#85).
+Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. The day run was stopped early at maintainer request. This PR omits the 24-hour test. Neither duration has a passing result here. Keep #86 open for the one-hour measurement, retention evidence (#64), catalog freeze (#85) and reconciliation of the duration requirement.
 
 ## Signed content and promotion (#87, #88)
 
