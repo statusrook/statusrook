@@ -69,3 +69,9 @@ Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`.
 Run `node --test apps/app/test/transports.test.mjs` with Node 24 and OpenSSL. The local TLS receiver exercises Slack escaping and rejection, Discord wait confirmation and throttling, and Teams signed query preservation and card structure. No vendor credentials are required. For Teams also follow the [authorized workflow verification](../docs/architecture/notifications.md#chat-destinations) before closing #62.
 
 Run `bash tests/integration/run.sh` with Docker. The alerts suite checks independent channel cooldowns and retention of pending attempts. The web suite checks token ownership, scope boundaries, expiry, replay without redisclosing a secret, revocation, pagination and rollback followed by a successful cleanup retry.
+
+### External deployment and first-release rehearsal
+
+Select the two local candidate images in APP_IMAGE and COLLECTOR_IMAGE. Run `pnpm run test:external-db` to create an isolated PostgreSQL 17 server outside the application Compose project. The fixture verifies migration, runtime health, TLS, rejection of a wrong certificate name, restricted collector access and a fresh connection after terminating a test session. Run `bash tests/integration/run.sh` for the loopback HTTP proxy test, including Last-Event-ID replay, untrusted forwarded headers and revocation on a live stream.
+
+Run `pnpm run test:upgrade` for a disposable upgrade and restore from the frozen migration 11 fixture. Run `python3 .github/ci/test_release.py` to test anonymous pull coverage and rejection of missing platform provenance or incomplete SBOMs with mocked registry calls. See [the provider review](../docs/providers/stable-review.md) for network-free B01–B03 checks.

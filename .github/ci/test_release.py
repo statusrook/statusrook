@@ -1,5 +1,7 @@
 """Exercise negative release paths without Docker Hub or OIDC credentials."""
 import json
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -43,12 +45,17 @@ class ReleasePolicy(unittest.TestCase):
         self.assertEqual(tags["statusrook/collector:latest"], "old-collector")
         self.assertEqual(tags["statusrook/app:v1.0.0"], "new-app")
 
-    def test_staging_pulls_every_tag_and_platform_anonymously(self):
+    def test_staging_and_beta_pull_every_tag_and_platform_anonymously(self):
+        for channel in ("stg", "beta"):
+            with self.subTest(channel=channel):
+                self.check_channel(channel)
+
+    def check_channel(self, channel):
         with patch.object(release, "existing", return_value=None), patch.object(release, "retag"), \
                 patch.object(release, "output", return_value="index"), \
                 patch.object(release, "platforms", return_value={"amd64":"a", "arm64":"b"}), \
                 patch.object(release, "run") as run:
-            release.promote_pair(dict.fromkeys(release.SERVICES, "index"), "stg-sha", "stg")
+            release.promote_pair(dict.fromkeys(release.SERVICES, "index"), channel + "-sha", channel)
         self.assertEqual(run.call_count, 8)
         for call in run.call_args_list:
             self.assertEqual(call.args[:2], ("docker", "--config"))
@@ -56,7 +63,24 @@ class ReleasePolicy(unittest.TestCase):
         self.assertEqual({call.args[3:] for call in run.call_args_list},
                          {("pull", "--platform", f"linux/{arch}", f"statusrook/{service}:{tag}")
                           for arch in release.ARCHES for service in release.SERVICES
-                          for tag in ("stg", "stg-sha")})
+                          for tag in (channel, channel + "-sha")})
+
+    def test_beta_requires_per_platform_provenance_and_sboms(self):
+        record = {"SLSA": {"buildDefinition": {"buildType": "test"}, "runDetails": {"builder": "fixture"}}}
+        data = {"linux/amd64": record}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIR", Path(tmp)), \
+                patch.object(release, "output", side_effect=lambda *args: json.dumps(data)):
+            for arch in release.ARCHES:
+                (release.DIR / f"app-{arch}.spdx.json").write_text(json.dumps({
+                    "SPDXID": "SPDXRef-DOCUMENT", "packages": [{"name": "fixture"}]}))
+            with self.assertRaisesRegex(ValueError, "provenance"):
+                release.beta_evidence("app", "example")
+            data["linux/arm64"] = record
+            release.beta_evidence("app", "example")
+            self.assertEqual(json.loads((release.DIR / "app.provenance.json").read_text()), data)
+            (release.DIR / "app-arm64.spdx.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "SPDX"):
+                release.beta_evidence("app", "example")
 
     def test_retag_must_preserve_digest(self):
         with patch.object(release, "run"), patch.object(release, "inspect", return_value="changed"):

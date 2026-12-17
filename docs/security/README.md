@@ -102,3 +102,7 @@ Keep [local mounts and HTML sources](../providers/adapters.md#exceptional-html-a
 ## Reporting controls
 
 Reports require a signed-in viewer. Restrict distribution of CSV files because they contain monitor names and dependency information. The exporter quotes text fields, doubles embedded quotes and prefixes spreadsheet formula triggers with an apostrophe, including triggers hidden behind whitespace. The API rejects malformed filters, enforces a 366-day limit and bounds concurrent calculations. The browser and server share one serializer.
+
+### External deployment boundaries
+
+Use the external Compose file only with a trusted CA file and the fixed verify-full connection format in the [installation guide](../installation/README.md). The migrator, app and collector mount distinct URLs. Never copy a database superuser URL to these files. Protect the CA against modification. Keep the app bound to loopback, restrict access to the reverse proxy and preserve the browser Origin. The app ignores forwarding headers for client identity. Disable proxy buffering for the event stream and keep connection and request logs free of cookies and authorization data.

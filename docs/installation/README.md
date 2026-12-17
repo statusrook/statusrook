@@ -71,3 +71,25 @@ From a source checkout with Node 24 and Docker Compose, run `node tests/integrat
 The timer starts before provisioning the replacement cluster and stops after verification. A local run on 2026-12-16 took 2.59 seconds. All 10 migration checksums matched, with one settings row and one channel before and after. Channel decryption succeeded, a modified archive failed authentication, the collector could not read channel secrets and the app could not delete migration records. No writes occurred after the snapshot.
 
 The fixture buffers up to 32 MiB in memory and deletes its temporary key and archive directories. For production use the separate off-host storage and key escrow procedure above. Measure recovery time and data loss again at installation scale.
+
+## External PostgreSQL 17
+
+Use the standalone `docker-compose-external.yml` from the same verified candidate as your images. Use it by itself. Combining it with the bundled file would also start a local database. The external server must be reachable by its certificate DNS name from the containers. Use a dedicated database with direct, session-capable connections and restrict ingress to your hosts.
+
+1. Have the database administrator provision three separate login roles following [the bundled grants](../../init-roles.sql). Give only `statusrook_owner` database CREATE for migrations. Retain the names `statusrook_app` and `statusrook_collector` for the runtime grants. Keep database administrator credentials off the deployment host.
+2. Set the verified image digests and HTTPS origin in `.env`. Prepare the same `signing` and `keyring` files as the bundled deployment. Keep them across upgrades and restores. Place the issuing certificate chain in `secrets/production/db-ca.pem`. Restrict this directory to the installer and grant the image user (65532) read access to its mounted files.
+3. Store one connection URL each in `secrets/production/owner`, `app` and `collector`. Substitute the matching login, percent-encoded password, DNS name and database. Keep the TLS query exactly as shown. The CA path is inside the container.
+
+```text
+postgresql://statusrook_app:PASSWORD@db.example.org:5432/statusrook?sslmode=verify-full&sslrootcert=/run/secrets/db_ca
+```
+
+4. Back up the database before upgrading. Start the deployment and check the migration exit code and both health checks.
+
+```sh
+docker compose --env-file .env -f docker-compose-external.yml config --quiet
+docker compose --env-file .env -f docker-compose-external.yml up -d --wait
+docker compose --env-file .env -f docker-compose-external.yml ps -a
+```
+
+Terminate HTTPS at the reverse proxy. Forward the original Origin, Cookie and Last-Event-ID. Disable buffering and caching for `/api/v1/events`. Do not use client-supplied forwarding headers for identity or authorization. Reconnect interrupted streams with the last received ID and refresh the snapshot on a reset event.

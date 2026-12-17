@@ -128,7 +128,7 @@ def promote_pair(images, immutable, moving):
                     require(output("docker", "--config", config, "buildx", "imagetools", "inspect",
                                    ref, "--format", "{{.Manifest.Digest}}") == images[service],
                             f"Anonymous digest mismatch on {ref}")
-                    if moving == "stg":
+                    if moving in ("stg", "beta"):
                         client = ("docker", "--config", config)
                         children = platforms(ref, client)
                         for arch in ARCHES:
@@ -145,6 +145,20 @@ def promote_pair(images, immutable, moving):
         raise
 
 
+def beta_evidence(service, target):
+    # Resolve attestations through the signed, immutable index, never a moving tag.
+    provenance = json.loads(output("docker", "buildx", "imagetools", "inspect", target,
+                                   "--format", "{{json .Provenance}}"))
+    for arch in ARCHES:
+        record = provenance.get(f"linux/{arch}", {}).get("SLSA") or {}
+        require(record.get("buildDefinition") and record.get("runDetails"),
+                f"Missing build provenance for {service} {arch}")
+        sbom = json.loads((DIR / f"{service}-{arch}.spdx.json").read_text())
+        require(sbom.get("SPDXID") == "SPDXRef-DOCUMENT" and sbom.get("packages"),
+                f"Missing SPDX package evidence for {service} {arch}")
+    write(service + ".provenance.json", provenance)
+
+
 def publish():
     from contracts import catalog
     ref = os.environ["GITHUB_REF_NAME"]
@@ -157,10 +171,13 @@ def publish():
         target = f"{image(s)}@{index}"
         require(platforms(target) == json.loads((DIR / (s + ".platforms.json")).read_text()), "Platform mismatch")
         run("cosign", "sign", "--yes", target)
+        if channel == "beta":
+            run("cosign", "verify", *TRUST, target)
+            beta_evidence(s, target)
         images[s] = index
     docs = {p.as_posix(): p.read_text() for p in sorted(Path("docs").rglob("*.md")) if not p.is_symlink()}
     write("catalog.json", {"schemaVersion": 1, "sha": sha, "docs": docs, "providers": catalog()})
-    for name in ["docker-compose.yml", ".env.example", "init-roles.sql", "init-secrets.mjs", "NOTICE"]:
+    for name in ["docker-compose.yml", "docker-compose-external.yml", ".env.example", "init-roles.sql", "init-secrets.mjs", "NOTICE"]:
         target = "env.example" if name == ".env.example" else name
         (DIR / target).write_bytes(Path(name).read_bytes())
     env = (DIR / "env.example").read_text()
@@ -186,9 +203,9 @@ def validate_evidence(sha, run_id, attempt):
     require((record["repository"], record["revision"], record["channel"], record["run"], record["attempt"])
             == (REPO, sha, "beta", run_id, attempt), "Untrusted beta record")
     require(set(record["images"]) == set(SERVICES), "Two image indexes required")
-    expected = {"catalog.json", "env.example", "docker-compose.yml", "init-roles.sql", "init-secrets.mjs", "NOTICE"}
+    expected = {"catalog.json", "env.example", "docker-compose.yml", "docker-compose-external.yml", "init-roles.sql", "init-secrets.mjs", "NOTICE"}
     for s in SERVICES:
-        expected.update([s+".platforms.json", s+".digest", *(f"{s}-{a}.spdx.json" for a in ARCHES)])
+        expected.update([s+".platforms.json", s+".provenance.json", s+".digest", *(f"{s}-{a}.spdx.json" for a in ARCHES)])
     require(set(record["files"]) == expected, "Incomplete evidence")
     require({p.name for p in DIR.iterdir()} == expected | {"candidate.json", "candidate.json.sigstore.json"},
             "Unexpected artifact content")

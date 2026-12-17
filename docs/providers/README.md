@@ -40,3 +40,5 @@ Batch P1 covers rows 1–5 and P2 rows 6–10. B01–B18 are five-row stable bat
 4. Add synthetic fixtures for each supported transition, invalid payload, replay and unknown states. Run sanctioned low-rate smoke checks independently from pull-request CI. Keep a dated observation log with no customer content. Require 24 hours of permitted checks or equivalent recorded evidence for slow feeds and a passing conformance suite.
 5. Update register with reviewer, accepted revision and next review date. Include only approved metadata, not vendor incident text, logos or raw snapshots, in website export. Recheck changes and review quarterly. On rights changes suspend, document migration and release a removal. Offline installations need an operator update.
 6. Replace rejected rows with reserve entries of comparable utility, keeping IDs stable. If fewer than 100 qualify, research additional candidates and move the release date. Support 101–250 by repeating the same five-provider issue template. Track new pipeline intake separately from supported count.
+
+See the [B01–B03 discovery review](stable-review.md) for individual feed leads and outstanding decisions.

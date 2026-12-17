@@ -1,3 +1,4 @@
+import { createServer, request as upstreamRequest } from 'node:http'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -284,9 +285,23 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.match((await req('GET','/api/v1/events?after=99',{session:admin})).body,/event: reset/)
     const streamingAdmin=await login(adminEmail,newPassword)
     const endpoint=await server.listen({port:0,host:'127.0.0.1'})
+    const proxy=createServer((incoming,outgoing)=>{
+      const upstream=upstreamRequest(endpoint+incoming.url,{headers:{
+        cookie:incoming.headers.cookie, 'last-event-id':incoming.headers['last-event-id'],
+        'x-forwarded-host':'untrusted.invalid', 'x-forwarded-proto':'http'
+      }},response=>{
+        outgoing.writeHead(response.statusCode,response.headers)
+        response.pipe(outgoing)
+      })
+      upstream.on('error',()=>outgoing.destroy())
+      outgoing.on('close',()=>upstream.destroy())
+      incoming.pipe(upstream)
+    })
+    await new Promise((resolve,reject)=>proxy.once('error',reject).listen(0,'127.0.0.1',resolve))
     try {
-      const response=await fetch(endpoint+'/api/v1/events?after=99',{
+      const response=await fetch('http://127.0.0.1:'+proxy.address().port+'/api/v1/events?after=99',{
         headers:{cookie:streamingAdmin.cookie,'last-event-id':'2'},signal:AbortSignal.timeout(10000)})
+      assert.equal(response.headers.get('x-accel-buffering'),'no')
       const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
       let received=''
       while (!received.includes('id: 4')) {
@@ -304,6 +319,8 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
       }
       assert.match(received,/event: revoked/)
     } finally {
+      proxy.closeAllConnections()
+      proxy.close()
       await server.close()
       server=await buildServer(pool,config)
     }

@@ -4,6 +4,10 @@
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
+    "test:e2e": "playwright test tests/e2e",
+    "test:install": "bash tests/images/first-run.sh",
+    "test:upgrade": "bash tests/upgrade/rehearse.sh",
+    "test:external-db": "bash tests/images/external-db.sh",
     "test:smoke": "bash tests/images/smoke.sh",
     "test:integration": "bash tests/images/integration.sh",
     "build": "pnpm -r --filter './apps/*' run build"

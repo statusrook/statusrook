@@ -26,8 +26,9 @@ done
 export APP_IMAGE=statusrook/app:check COLLECTOR_IMAGE=statusrook/collector:check
 pnpm run test:integration
 pnpm run test:smoke
+pnpm run test:external-db
 if [[ $GITHUB_REF == refs/heads/main || ${GITHUB_BASE_REF:-} == main ]]; then
-  for suite in e2e install external-db upgrade rollback; do
+  for suite in e2e install upgrade; do
     pnpm run "test:$suite"
   done
 fi
