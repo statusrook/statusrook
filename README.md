@@ -2,7 +2,7 @@
 
 StatusRook is a free, open-source, self-hosted project for monitoring the third-party services your team depends on. The goal is to put vendor incidents, regional status, maintenance and notifications in one place while making it clear when a feed has gone stale.
 
-**Development status** — [public staging images and a Compose installation](docs/installation/README.md) are available for testing. The approved catalog is currently empty. The first target is a private pilot with ten reviewed providers. The first stable release targets 100–250.
+**Development status** — [public staging images and a Compose installation](docs/installation/README.md) are available for testing. The beta runtime includes 101 provider configurations for hardware testing. Each configuration is a JSON file under providers/<category> and polling begins when monitoring is enabled. The first stable release targets 100–250.
 
 ## Send your first test alert
 
@@ -10,7 +10,7 @@ StatusRook is a free, open-source, self-hosted project for monitoring the third-
 2. Open **Notifications → Add destination**. Enter a label, select **Slack** and paste a webhook URL for a private test channel you control. Keep **Enabled** selected and save. Use a disposable integration approved for testing. Store the webhook URL like a password.
 3. Choose **Send test** and confirm. Refresh delivery history and find **Synthetic test**. Check for `accepted` and verify the message arrived in the intended channel. A queued test alone does not establish delivery.
 
-A synthetic test works with an empty provider catalog. To receive incident alerts once approved providers are available, use **Providers → Add monitor**, then **Notifications → Add rule** to select the monitor, events and destination. Review the preview before saving.
+A synthetic test works with an empty provider catalog. To receive incident alerts, use **Providers → Add monitor**, then **Notifications → Add rule** to select the monitor, events and destination. Review the preview before saving.
 
 See [troubleshooting, recovery and offline use](docs/operations/support.md) and the [release qualification record](docs/operations/qualification.md).
 

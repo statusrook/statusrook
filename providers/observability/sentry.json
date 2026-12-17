@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "sentry",
+  "name": "Sentry",
+  "category": "observability",
+  "homepage": "https://status.sentry.io",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.sentry.io/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://sentry.io/terms/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish event ingestion and dashboard availability. Exclude project identifiers and customer event data. Live verified 2026-12-17T14:42:09.448Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

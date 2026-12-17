@@ -1,6 +1,6 @@
 import { betterStack } from '../src/adapters/components.mjs'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { build, definition } from '../src/catalog/build.mjs'
@@ -16,9 +16,14 @@ const batches = drafts('--b01-b03')
 const nextBatches = drafts('--b04-b07')
 const mixed = drafts('--b08-b11')
 const reserves = drafts('--b11-reserve')
+const remaining = drafts('--b12-b22')
+const allReviews = [...leads, ...batches, ...nextBatches, ...mixed, ...remaining]
 const enabledFixtures = mixed.filter((row) => row.draft)
 const reviewed = batches.filter((row) => row.draft)
-const shipped = (await build()).providers
+const runtime = (await build()).providers
+// These legacy batch fixtures track stable qualification. Beta availability is
+// covered against every JSON definition in provider-catalog.test.mjs.
+const shipped = runtime.filter(p => !p.review.evidence.startsWith('Maintainer accepted for hardware beta'))
 const parsers = {
   azure: feed('azure'),
   'better-stack': betterStack,
@@ -28,83 +33,9 @@ const parsers = {
   gcp: googleCloud,
   instatus: instatusSummary,
 }
+import { fixture } from './provider-fixtures.mjs'
 const now = new Date('2026-06-01T12:00:00Z')
 const start = '2026-06-01T11:00:00Z'
-
-function fixture(source, key, resolved) {
-  const part = { id: key + '-api', name: 'Sample API', status: resolved ? 'operational' : 'major_outage' }
-  const id = key + '-event'
-  if (source.adapter === 'atom')
-    return (
-      '<feed xmlns="http://www.w3.org/2005/Atom">' +
-      (resolved
-        ? ''
-        : '<entry><id>' + id + '</id><updated>' + start + '</updated><title>Sample</title></entry>') +
-      '</feed>'
-    )
-  if (['azure', 'rss'].includes(source.adapter)) {
-    const item =
-      '<item><guid>' +
-      id +
-      '</guid><title>Sample</title><pubDate>Mon, 01 Jun 2026 11:00:00 GMT</pubDate></item>'
-    return '<rss><channel>' + (resolved ? '' : item) + '</channel></rss>'
-  }
-  if (source.adapter === 'better-stack') {
-    const resource = { type: 'status_page_resource', id: part.id }
-    return JSON.stringify({
-      data: { type: 'status_page', id: key, relationships: { resources: { data: [resource] } } },
-      included: [
-        {
-          ...resource,
-          attributes: { public_name: 'Sample API', status: resolved ? 'operational' : 'downtime' },
-        },
-      ],
-    })
-  }
-  const row = {
-    statuspage: {
-      page: { id: key },
-      status: { indicator: resolved ? 'none' : 'critical' },
-      components: [part],
-      incidents: [
-        {
-          id,
-          status: resolved ? 'resolved' : 'investigating',
-          impact: 'critical',
-          components: [part],
-          created_at: start,
-          updated_at: resolved ? now : start,
-          resolved_at: resolved ? now : null,
-        },
-      ],
-      scheduled_maintenances: [],
-    },
-    gcp: [
-      {
-        id,
-        begin: start,
-        modified: resolved ? now : start,
-        updates: [],
-        affected_products: [part],
-        currently_affected_locations: [{ id: key + '-west' }],
-        end: resolved ? now : null,
-      },
-    ],
-    instatus: {
-      page: { status: resolved ? 'UP' : 'HASISSUES' },
-      activeMaintenances: [],
-      activeIncidents: [
-        {
-          id,
-          started: start,
-          updatedAt: resolved ? now : start,
-          status: resolved ? 'RESOLVED' : 'INVESTIGATING',
-        },
-      ],
-    },
-  }[source.adapter]
-  return JSON.stringify(row)
-}
 
 test('two five-source review batches, distinct endpoints and explicitly separated approvals', () => {
   assert.deepEqual(
@@ -126,9 +57,9 @@ test('B01 to B03 keep fifteen distinct reviews separate from release approvals',
   assert.equal(new Set(batches.map((row) => row.blocked ?? row.draft.id)).size, 15)
   assert.deepEqual(
     batches.filter((row) => row.blocked).map((row) => row.blocked),
-    ['zen-internet', 'andrews-arnold', 'sonic'],
+    [],
   )
-  assert.equal(new Set(reviewed.map((row) => row.draft.sources[0].endpoint)).size, 12)
+  assert.equal(new Set(reviewed.map((row) => row.draft.sources[0].endpoint)).size, 15)
   for (const { draft, blocked, accepted } of batches) {
     if (blocked) assert.equal(accepted, false)
     assert.equal(
@@ -206,7 +137,41 @@ test('B08–B11 have distinct endpoints and separate blocked candidates from res
   }
 })
 
-for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches, ...enabledFixtures, ...reserves])
+test('every registered candidate has one review and held sources stay out of builds', () => {
+  assert.equal(allReviews.length, 120)
+  const ids = new Set()
+  const endpoints = new Set()
+  for (const { draft, blocked, accepted } of allReviews) {
+    const id = blocked ?? draft.id
+    assert.ok(!ids.has(id))
+    ids.add(id)
+    assert.equal(shipped.some((item) => item.id === id), accepted)
+    if (blocked) {
+      assert.equal(accepted, false)
+      continue
+    }
+    const [source] = draft.sources
+    assert.ok(!endpoints.has(source.endpoint))
+    endpoints.add(source.endpoint)
+  }
+  assert.equal(endpoints.size, 96)
+})
+
+test('manual pilot checker lists the ten pinned endpoints offline', () => {
+  const checker = fileURLToPath(new URL('../../../tests/providers/check-pilot.mjs', import.meta.url))
+  const inventory = execFileSync(process.execPath, [checker], { encoding: 'utf8' })
+  assert.deepEqual(inventory.trim().split('\n'), leads.map(({ draft }) => draft.id + ' ' + draft.sources[0].endpoint))
+  for (const [target, ci] of [['all', 'true'], ['https://example.invalid/', '']]) {
+    const denied = spawnSync(process.execPath, [checker, '--once', target], {
+      encoding: 'utf8', env: { ...process.env, CI: ci },
+    })
+    assert.equal(denied.status, 1)
+    assert.equal(denied.stdout, '')
+    assert.match(denied.stderr, /Expected a manual/)
+  }
+})
+
+for (const { batch, draft } of allReviews.filter((row) => row.draft))
   test(batch + ' offline conformance for ' + draft.id, () => {
     const {
       sources: [source],

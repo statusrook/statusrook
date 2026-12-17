@@ -85,7 +85,9 @@ def build(sha):
     # ignored or untracked definitions, before exporting its public projection.
     from pathlib import Path
     paths = ["providers/schema.json", "docs/providers/adapters.md", "docs/providers/candidates.csv"]
-    paths.extend(str(p) for p in Path("providers").rglob("*.y*ml"))
+    paths.append("providers/approved.json")
+    paths.extend(str(p) for p in Path("providers").rglob("*")
+                 if p.suffix in (".json", ".yaml", ".yml") and p.name not in ("schema.json", "approved.json"))
     check(not git("diff", "--name-only", sha, "--", "providers"))
     for path in paths:
         check(git("ls-tree", sha, "--", path).startswith(b"100644 blob "))

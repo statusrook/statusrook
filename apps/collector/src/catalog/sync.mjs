@@ -1,7 +1,7 @@
 import { transaction } from '@statusrook/db'
 import { hash } from './build.mjs'
 
-export const mapping = (source) => hash([3, source])
+export const mapping = (source) => hash([4, source])
 
 // Call only with a complete, validated list, in the lease completion transaction.
 export async function dimensions(db, provider, kind, items) {

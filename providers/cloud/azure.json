@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "azure",
+  "name": "Microsoft Azure",
+  "category": "cloud",
+  "homepage": "https://azure.status.microsoft/en-us/status",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "azure",
+      "endpoint": "https://azure.status.microsoft/status/feed/",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://learn.microsoft.com/en-us/azure/service-health/azure-status-overview",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Microsoft Azure polling, distribution, attribution and forwarding Live verified 2026-12-17T14:41:50.794Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

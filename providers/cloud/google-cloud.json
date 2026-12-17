@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "google-cloud",
+  "name": "Google Cloud",
+  "category": "cloud",
+  "homepage": "https://status.cloud.google.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "gcp",
+      "endpoint": "https://status.cloud.google.com/incidents.json",
+      "coverage": "events",
+      "capabilities": [
+        "components",
+        "regions",
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://cloud.google.com/terms",
+    "reviewedOn": "2026-12-15",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public JSON feed use and volume Live verified 2026-12-17T14:41:51.512Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

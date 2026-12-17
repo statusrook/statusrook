@@ -1,11 +1,11 @@
-"""Validate a sanitized, previously authorized B04–B11 observation log offline."""
+"""Validate a sanitized, previously authorized observation log offline."""
 import argparse
 import csv
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 
-from pilots import candidate, register, review_batches
+from pilots import candidate, register
 
 
 def verify(row, records, now):
@@ -54,11 +54,9 @@ if __name__ == "__main__":
     parser.add_argument("log", type=argparse.FileType("r", encoding="utf-8"))
     args = parser.parse_args()
     with register.open(newline="", encoding="utf-8") as handle:
-        row = next((r for r in csv.DictReader(handle) if r["ID"] == args.provider
-                    and (r["Batch"] in review_batches["--b04-b07"] + review_batches["--b08-b11"]
-                         or r["ID"] == "hugging-face")), None)
+        row = next((r for r in csv.DictReader(handle) if r["ID"] == args.provider), None)
     if not row:
-        parser.error("Unknown provider for these batches")
+        parser.error("Unknown provider")
     try:
         print(json.dumps(verify(row, (json.loads(line) for line in args.log), datetime.now(timezone.utc))))
     except (ValueError, TypeError):

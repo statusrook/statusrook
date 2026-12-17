@@ -18,6 +18,15 @@ class ProviderTests(unittest.TestCase):
             approved_ids([row, row])
         self.assertEqual(approved_ids([{**row, "Accepted": "no", "Feed URL": "pending"}]), set())
 
+    def test_beta_acceptance_is_separate_from_stable_review(self):
+        beta = {"ID": "demo", "Accepted": "beta", "Feed URL": "https://example.org/feed",
+                "Terms and polling review": "hold: further stable review"}
+        self.assertEqual(approved_ids([beta]), {"demo"})
+        with self.assertRaises(ValueError):
+            approved_ids([{**beta, "Feed URL": "pending"}])
+        with self.assertRaises(ValueError):
+            approved_ids([{**beta, "Accepted": "yes"}])
+
     def test_valid(self):
         self.assertEqual(yaml.load("name: example", Loader=DefinitionLoader), {"name": "example"})
 

@@ -61,9 +61,14 @@
             "enum": [
               "statuspage",
               "rss",
+              "redis-rss",
               "atom",
               "json",
               "instatus",
+              "postmark",
+              "heroku",
+              "zendesk",
+              "oci",
               "better-stack",
               "aws",
               "azure",
@@ -350,6 +355,77 @@
             "else": {
               "properties": {
                 "htmlPermission": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "postmark"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "impact"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "heroku",
+                    "oci"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "components",
+                    "impact"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "zendesk"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "events"
+                },
+                "capabilities": {
+                  "const": [
+                    "incidents"
+                  ]
+                }
               }
             }
           }

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "airtable",
+  "name": "Airtable",
+  "category": "collaboration",
+  "homepage": "https://status.airtable.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.airtable.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.airtable.com/company/tos",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check base access, automation and API boundaries. Confirm storage duration for derived observations. Live verified 2026-12-17T14:41:54.715Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

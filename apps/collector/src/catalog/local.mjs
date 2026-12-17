@@ -25,7 +25,7 @@ async function load(path, relative, hosts) {
     if ([item.name, ...(item.aliases ?? [])].some(s => /[<>\p{Cc}]/u.test(s)) || JSON.stringify(item).includes('\\u0000')) throw Error()
     if (!/^local-[a-z][a-z0-9-]*$/.test(item.id)) throw Error()
     for (const source of item.sources) {
-      if (!['json','statuspage','rss','atom','gcp','better-stack','instatus','custom-api'].includes(source.adapter) ||
+      if (!['redis-rss','json','statuspage','rss','atom','gcp','better-stack','instatus','postmark','heroku','zendesk','oci','custom-api'].includes(source.adapter) ||
           source.quotaGroup) throw Error()
     }
     for (const value of [item.homepage, item.review.termsUrl, ...item.sources.map(s => s.endpoint)]) {
@@ -55,7 +55,7 @@ export async function localCatalog(stock, directory, allowlist, warn = console.w
       for await (const entry of await opendir(dir)) {
         if (++files > 64) throw Error()
         try {
-          if (!entry.isFile() || !entry.name.endsWith('.yaml')) throw Error()
+          if (!entry.isFile() || !/\.(json|ya?ml)$/.test(entry.name)) throw Error()
           const item = await load(join(dir, entry.name), category.name + '/' + entry.name, hosts)
           const keys = names(item)
           const endpoints = item.sources.map(s => s.endpoint)

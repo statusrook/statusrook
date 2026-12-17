@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "new-provider",
+  "name": "New Provider",
+  "category": "network",
+  "homepage": "https://status.example.org",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.example.org/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://example.org/terms",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Template only. Replace example URLs and record the provider review before adding to the catalog."
+  }
+}

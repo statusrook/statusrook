@@ -21,18 +21,17 @@ class ObservationTests(unittest.TestCase):
         report = verify(self.row, self.log, self.now)
         self.assertEqual((report["hours"], report["valid"], report["unchanged"]), (24, 1, 288))
 
-    def test_mixed_batches_and_reserve(self):
+    def test_all_registered_candidates(self):
         with register.open(newline="", encoding="utf-8") as handle:
-            rows = [row for row in csv.DictReader(handle)
-                    if row["Batch"] in ("B08", "B09", "B10", "B11") or row["ID"] == "hugging-face"]
-        self.assertEqual(len(rows), 21)
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), 120)
         for row in rows:
             with self.subTest(provider=row["ID"]):
-                if row["ID"] == "railway":
+                if row["Minimum cadence"] == "disabled":
                     with self.assertRaisesRegex(ValueError, "No verified feed"):
                         verify(row, [], self.now)
                     continue
-                step = 1 if row["Adapter lead or next check"] == "statuspage" else 3
+                step = int(row["Minimum cadence"].split()[1]) // 300
                 digest = hashlib.sha256(row["Feed URL"].encode()).hexdigest()
                 log = [{**entry, "provider": row["ID"], "endpointSha256": digest}
                        for entry in self.log[::step]]

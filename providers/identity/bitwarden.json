@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "bitwarden",
+  "name": "Bitwarden",
+  "category": "identity",
+  "homepage": "https://status.bitwarden.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.bitwarden.com/state_feed/feed",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://bitwarden.com/terms/",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable event IDs and self-hosted versus hosted scope. Live verified 2026-12-17T14:42:02.068Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

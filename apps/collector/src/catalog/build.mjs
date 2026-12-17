@@ -16,7 +16,9 @@ export const hash = (value) => createHash('sha256').update(JSON.stringify(value)
 
 export function definition(bytes, path, local = false) {
   if (bytes.length > 32768) throw new Error('definition-size')
-  const doc = parseDocument(new TextDecoder('utf8', { fatal: true }).decode(bytes), { schema: 'core' })
+  const text = new TextDecoder('utf8', { fatal: true }).decode(bytes)
+  if (path.endsWith('.json')) JSON.parse(text)
+  const doc = parseDocument(text, { schema: 'core' })
   if (doc.errors.length || doc.warnings.length || doc.directives.yaml.version !== '1.2') {
     throw new Error('invalid-yaml')
   }
@@ -38,7 +40,7 @@ export function definition(bytes, path, local = false) {
     },
   })
   const item = doc.toJS({ maxAliasCount: 0 })
-  if (!validate(item) || path !== item.category + '/' + item.id + '.yaml' || item.id.startsWith('local-') !== local) {
+  if (!validate(item) || !['.json', '.yaml', '.yml'].some(ext => path === item.category + '/' + item.id + ext) || item.id.startsWith('local-') !== local) {
     throw new Error('invalid-definition')
   }
   publicUrl(item.homepage)
@@ -71,7 +73,7 @@ export async function build(directory = root, approvals) {
       const file = join(dir, entry.name)
       if (entry.isSymbolicLink()) throw new Error('symlink')
       if (entry.isDirectory()) await scan(file)
-      else if (/\.ya?ml$/i.test(entry.name)) {
+      else if (/\.(?:json|ya?ml)$/i.test(entry.name) && !['schema.json', 'approved.json'].includes(entry.name)) {
         if (!entry.isFile() || (await stat(file)).size > 32768) throw new Error('unsafe-file')
         files.push(file)
       }

@@ -1,6 +1,12 @@
 # Initial provider integration register
 
-[candidates.csv](candidates.csv) ranks 120 distinct candidates across 11 categories. The first ten are the private pilot, the next 90 form the working stable target, and 20 are substitutes. Reviewed page leads on 14 December 2026. There are 101 pages with readable content, 11 with limited content and 8 unconfirmed. These are discovery observations from public web results. A returned page does not establish a usable API, current reachability, rights or uptime. **Zero entries are approved for release today.**
+[candidates.csv](candidates.csv) ranks 120 distinct candidates across 11 categories. The first ten are the private pilot, the next 90 form the working stable target, and 20 are substitutes. Reviewed page leads on 14 December 2026. There are 101 pages with readable content, 11 with limited content and 8 unconfirmed. These are discovery observations from public web results. A returned page does not establish a usable API, current reachability, rights or uptime. **The maintainer has accepted 101 coded providers for hardware beta testing in #120. Their JSON files are included in the runtime catalog. Stable qualification remains separate.**
+
+See the [December 17 polling plan](polling-plan.md) for current endpoint discovery, proposed methods, blocked sources and reproducible checks.
+
+See [adding and testing a provider](adding-providers.md) for the JSON template, file validation command and live build checks.
+
+See the [100 working verified providers](verified-providers.md) and the dated verification record, including complete tested JSON configurations. Fastly responded but failed parser validation and is excluded from that list.
 
 ## First ten in priority order
 
