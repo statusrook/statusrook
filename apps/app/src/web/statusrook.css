@@ -39,3 +39,4 @@ dialog label:has(input[type=checkbox]) { min-height:2.5rem; }
 dialog input[type=checkbox] { order:-1; width:1.25rem; height:1.25rem; flex:none; }
 dialog [role=alert]:empty { display:none; }
 button:disabled { cursor:not-allowed; }
+.workspace [hidden] { display: none; }

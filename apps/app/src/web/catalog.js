@@ -11,6 +11,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
     'Providers',
     'Incidents',
     'Maintenance',
+    'Reports',
     ...(operate ? ['Notifications', 'Health'] : []),
     ...(session.permissions.includes('admin') ? ['Settings'] : []),
   ]
@@ -42,6 +43,10 @@ export async function dashboard({ api, element: el, action, session, view, notic
       if (!page.nextCursor) return items
       search.set('cursor', page.nextCursor)
     } while (true)
+  }
+  if (current === 'Reports') {
+    const { reports } = await import('./reports.js')
+    return reports({ el, api, action, all, section, announce })
   }
   if (current === 'Notifications') {
     const { notifications } = await import('./notifications.js')

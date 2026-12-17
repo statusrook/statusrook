@@ -340,3 +340,93 @@ test('notification editor, preview, synthetic send and filtered replay work by k
   await expect(button('Edit destination')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('reports filter by scope, reject oversized ranges and download the displayed snapshot on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const requests = []
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url())
+    if (url.origin !== origin) return route.abort()
+    if (url.pathname === '/' || url.pathname.startsWith('/assets/')) {
+      const file = url.pathname.split('/').at(-1) || 'index.html'
+      const body = await readFile('apps/app/src/web/' + file)
+      return route.fulfill({body, contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html'})
+    }
+    switch (url.pathname.split('/').at(-1)) {
+      case 'setup': return route.fulfill({json:{claimed:true}})
+      case 'session': return route.fulfill({json:{role:'viewer',permissions:['read']}})
+      case 'monitors': return route.fulfill({json:{items:[{id:'main',providerId:'demo',name:'Web'}]}})
+      case 'providers': return route.fulfill({json:{items:[provider]}})
+      case 'reports':
+        requests.push(url.searchParams)
+        return route.fulfill({json:{from:'2026-01-01T00:00:00Z',to:'2026-01-01T01:00:00Z',
+          provenance:'StatusRook observed history',componentId:url.searchParams.get('componentId'),
+          rows:[{monitorId:'main',name:'=Web',providerId:'demo',monitoredSeconds:3600,knownSeconds:3000,
+            unknownSeconds:600,impactSeconds:1200,maintenanceSeconds:300,incidents:2,newIncidents:1,
+            maintenanceEvents:1,coveragePercent:83.3}]}})
+      default: return route.abort()
+    }
+  })
+  await page.goto(origin + '/?view=reports')
+  await expect(page.getByText(/20 min impacted/)).toBeVisible()
+  expect(requests[0].get('preset')).toBe('24h')
+  await page.getByRole('combobox',{name:'Provider',exact:true}).selectOption('demo')
+  await page.getByRole('combobox',{name:'Component',exact:true}).selectOption('api')
+  await page.getByLabel('Time window').selectOption('custom')
+  await page.getByLabel('From (UTC)').fill('2023-01-01T00:00')
+  await page.getByLabel('To (UTC)').fill('2026-01-01T01:00')
+  await page.getByRole('button',{name:'Run report'}).click()
+  await expect(page.getByText(/up to 366 days/)).toBeVisible()
+  await page.getByLabel('From (UTC)').fill('2026-01-01T00:00')
+  await page.getByRole('button',{name:'Run report'}).press('Enter')
+  await expect(page.getByText(/83.3% coverage/)).toBeVisible()
+  expect(requests[1].get('componentId')).toBe('api')
+  expect(requests[1].get('from')).toBe('2026-01-01T00:00:00.000Z')
+  const ready = page.waitForEvent('download')
+  await page.getByRole('button',{name:'Download CSV'}).click()
+  const csv = await readFile(await (await ready).path(),'utf8')
+  expect(csv).toContain("'=Web")
+  expect(csv).toContain('3600,3000,600,1200,300,2,1,1,83.3')
+  expect(requests).toHaveLength(2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test('admin manages versioned OIDC bindings without changing the local password', async ({ page }) => {
+  const writes = []
+  let subject = null
+  await page.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin) return route.abort()
+    if (url.pathname === '/' || url.pathname.startsWith('/assets/')) {
+      const file = url.pathname.split('/').at(-1) || 'index.html'
+      const body = await readFile('apps/app/src/web/' + file)
+      return route.fulfill({body, contentType: file.endsWith('js') ? 'text/javascript' : file.endsWith('css') ? 'text/css' : 'text/html'})
+    }
+    const issuer = 'https://issuer.example.org'
+    switch (url.pathname.split('/').at(-1)) {
+      case 'setup': return route.fulfill({json:{claimed:true,oidc:true}})
+      case 'session': return route.fulfill({json:{id:'admin',permissions:['read','operate','admin'],csrfToken:'csrf'}})
+      case 'settings': return route.fulfill({json:{name:'Test',zone:'UTC',locks:{minimumPollFloor:60}}})
+      case 'users': return route.fulfill({json:{items:[{id:'viewer',role:'viewer',enabled:true,email:'viewer@example.org'}]}})
+      case 'identity':
+        if (request.method() === 'GET') return route.fulfill({json:{issuer,subject},headers:{etag:'"' + writes.length + '"'}})
+        subject = request.method() === 'DELETE' ? null : request.postDataJSON().subject
+        writes.push([request.method(),request.headers()['if-match'],request.headers()['x-csrf-token'],subject])
+        return subject ? route.fulfill({json:{issuer,subject}}) : route.fulfill({status:204})
+      default: return route.abort()
+    }
+  })
+  await page.goto(origin + '/?view=settings')
+  const button = name => page.getByRole('button',{name,exact:true})
+  for (const [value,label] of [['one','Bind subject'],['two','Replace subject']]) {
+    await button('Manage single sign-on').click()
+    await page.getByLabel('Exact subject').fill(value)
+    await button(label).click()
+    await expect(button(label)).toHaveCount(0)
+  }
+  await button('Manage single sign-on').click()
+  await button('Remove binding').click()
+  await expect(button('Remove binding')).toHaveCount(0)
+  expect(writes).toEqual([['PUT','"0"','csrf','one'],['PUT','"1"','csrf','two'],['DELETE','"2"','csrf',null]])
+})

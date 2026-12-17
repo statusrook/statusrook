@@ -2235,7 +2235,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -2244,7 +2244,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -2280,6 +2280,19 @@
               "format": "uuid"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "preset",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "7d",
+                "30d",
+                "90d"
+              ]
+            }
           }
         ],
         "responses": {
@@ -2302,7 +2315,8 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "x-token-scope": "reports:read"
+        "x-token-scope": "reports:read",
+        "description": "Select a preset or both UTC bounds. The end is exclusive. Custom windows must end in the past and span at most 366 days."
       }
     },
     "/events": {
@@ -3885,6 +3899,21 @@
                 "newIncidents": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "name": {
+                  "type": "string"
+                },
+                "providerId": {
+                  "type": "string"
+                },
+                "maintenanceEvents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coveragePercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
                 }
               },
               "required": [
@@ -3895,15 +3924,39 @@
                 "impactSeconds",
                 "maintenanceSeconds",
                 "incidents",
-                "newIncidents"
+                "newIncidents",
+                "name",
+                "providerId",
+                "maintenanceEvents",
+                "coveragePercent"
               ]
             }
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "regionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
           "from",
           "to",
-          "rows"
+          "rows",
+          "provenance",
+          "componentId",
+          "regionId"
         ]
       },
       "ChannelInput": {

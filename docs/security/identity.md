@@ -76,4 +76,12 @@ Register exactly `PUBLIC_URL/api/auth/oidc/callback` with the actual HTTPS origi
 
 The app pins endpoints instead of performing discovery. It accepts RS256 with the configured issuer and sole audience, checks authorized party when supplied, verifies time claims and refreshes cached JWKS once on key mismatch. No userinfo or offline access is requested. Neither access tokens nor ID tokens are persisted. Only an explicit issuer and subject grant for an enabled principal can obtain a session. A supplied email must match that principal. A private Better Auth endpoint creates and signs the ordinary local session inside the grant check transaction. Local logout revokes that session.
 
-Keep a tested local administrator available. Missing or invalid configuration and issuer outages leave password login independent. Binding administration and recovery controls are tracked in [#57](https://github.com/statusrook/statusrook/issues/57). Without a pre-existing grant the callback denies access.
+Keep a tested local administrator available. Missing or invalid configuration and issuer outages leave password login independent. Without a pre-existing grant the callback denies access.
+
+### Administer a binding
+
+In Settings, open Users and choose **Manage single sign-on** on the intended account. Verify the pinned issuer and the exact, case-sensitive subject independently with the identity provider. Do not infer a subject from an email address. Sign in again if the last authentication was more than five minutes ago.
+
+Bind, replace or remove the subject. Each change ends the target user's browser sessions, including the current session for a self-change. A transaction updates the version and records actor, target and action in the audit log without storing subjects or credentials there. Duplicate assignments and stale edits fail. Local passwords remain available. Only the configured issuer is managed. The application role can delete bindings after migration 011.
+
+During an issuer outage use local sign-in. If the passphrase is unavailable, follow the [host reset procedure](../installation/README.md) for an existing local administrator. Keep the one-use token private. After setting the new passphrase, verify login and review the audit trail. If the issuer configuration itself is invalid, correct the mounted file and restart the app before editing bindings.

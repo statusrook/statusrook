@@ -127,6 +127,27 @@ async function adminView() {
         const result = await api('/api/v1/users/' + user.id + '/reset', 'POST', {})
         showToken(result.token)
       }))
+      if (oidc) {
+        const panel = element('div')
+        row.append(action('Manage single sign-on', async () => {
+          const path = '/api/v1/users/' + user.id + '/identity'
+          const response = await fetch(path)
+          if (!response.ok) throw new Error('Check the identity provider configuration.')
+          const { issuer, subject } = await response.json()
+          const headers = { 'If-Match': response.headers.get('etag') }
+          async function save(method, value) {
+            await api(path, method, value, { ...headers })
+            if (user.id === session.id) return load()
+            await renderUsers()
+            notice.textContent = 'Binding updated. Existing sessions ended.'
+          }
+          panel.replaceChildren(element('p', 'Issuer · ' + issuer),
+            element('p', 'Changes end all sessions for this user. Local passwords remain valid.'))
+          if (user.enabled) panel.append(form([{ name: 'subject', label: 'Exact subject', value: subject }],
+            subject ? 'Replace subject' : 'Bind subject', data => save('PUT', { issuer, subject: data.subject })))
+          if (subject) panel.append(action('Remove binding', () => save('DELETE')))
+        }), panel)
+      }
       users.append(row)
     }
     if (nextCursor) {

@@ -1,3 +1,5 @@
+import { reportRoutes } from './reports.mjs'
+import { identityRoutes } from './identity.mjs'
 import { oidcRoutes } from '../auth/oidc.mjs'
 import { notificationRoutes } from './notifications.mjs'
 import { incidentRoutes } from './incidents.mjs'
@@ -14,6 +16,8 @@ import { catalogRoutes } from './catalog.mjs'
 import { health, overview } from './evidence.mjs'
 
 const staticFiles = [
+  ['/assets/reports.js', 'reports.js', 'text/javascript; charset=utf-8'],
+  ['/assets/report-csv.js', 'report-csv.js', 'text/javascript; charset=utf-8'],
   ['/assets/notifications.js', 'notifications.js', 'text/javascript; charset=utf-8'],
   ['/assets/catalog.js', 'catalog.js', 'text/javascript; charset=utf-8'],
   ['/', 'index.html', 'text/html; charset=utf-8'],
@@ -65,7 +69,8 @@ export async function buildServer(pool, config) {
     const contents = await readFile(new URL('../web/' + name, import.meta.url))
     server.get(route, async (_request, reply) => reply.type(type).send(contents))
   }
-  await oidcRoutes(server, pool, config)
+  const issuer = await oidcRoutes(server, pool, config)
+  if (issuer) identityRoutes(server, pool, guarded, issuer, uuid)
   server.get('/api/v1/live', async () => ({ ok: true }))
   server.get('/api/v1/ready', async (_request, reply) => (await ready(pool))
     ? { ok: true } : reply.code(503).send({ ok: false }))
@@ -115,6 +120,7 @@ export async function buildServer(pool, config) {
     return reply.code(204).send()
   }, { write: true }))
   catalogRoutes(server, pool, guarded, config)
+  reportRoutes(server, pool, guarded)
   incidentRoutes(server, pool, guarded, config)
   notificationRoutes(server, pool, guarded, config)
   server.get('/api/v1/overview', guarded('read', () => overview(pool)))

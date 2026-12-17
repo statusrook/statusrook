@@ -63,6 +63,7 @@ export function client(settings, origin, send = json) {
     }
   }
   return {
+    issuer: cfg.issuer,
     start() {
       for (const [key, value] of pending) if (value.until <= Date.now()) pending.delete(key)
       check(pending.size < 512)
@@ -145,4 +146,5 @@ export async function oidcRoutes(server, pool, config) {
       return reply.redirect('/')
     } catch { throw fail() }
   })
+  return provider?.issuer
 }
