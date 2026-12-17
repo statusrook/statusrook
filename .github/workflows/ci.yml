@@ -60,8 +60,12 @@ jobs:
           pnpm run test:providers:live
       - name: Check keyboard, contrast and mobile flows on three engines
         run: |
-          pnpm exec playwright install --with-deps chromium firefox webkit
-          pnpm exec playwright test tests/e2e --browser=all
+          docker run --rm --network none --shm-size=1g -e CI=true \
+            -v "$PWD/node_modules:/work/node_modules:ro" \
+            -v "$PWD/apps/app/src/web:/work/apps/app/src/web:ro" \
+            -v "$PWD/tests/e2e:/work/tests/e2e:ro" -w /work \
+            mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 \
+            node node_modules/@playwright/test/cli.js test tests/e2e --browser=all --workers=3 --reporter=line
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64
