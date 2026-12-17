@@ -75,3 +75,7 @@ Run `bash tests/integration/run.sh` with Docker. The alerts suite checks indepen
 Select the two local candidate images in APP_IMAGE and COLLECTOR_IMAGE. Run `pnpm run test:external-db` to create an isolated PostgreSQL 17 server outside the application Compose project. The fixture verifies migration, runtime health, TLS, rejection of a wrong certificate name, restricted collector access and a fresh connection after terminating a test session. Run `bash tests/integration/run.sh` for the loopback HTTP proxy test, including Last-Event-ID replay, untrusted forwarded headers and revocation on a live stream.
 
 Run `pnpm run test:upgrade` for a disposable upgrade and restore from the frozen migration 11 fixture. Run `python3 .github/ci/test_release.py` to test anonymous pull coverage and rejection of missing platform provenance or incomplete SBOMs with mocked registry calls. See [the provider review](../docs/providers/stable-review.md) for network-free B01–B03 checks.
+
+### B04–B07 provider qualification
+
+Follow the [offline review procedure](../docs/providers/b04-b07.md#reproduce-the-offline-checks). The collector suite uses synthetic summaries only. The Python tests exercise a full day of synthetic timestamps and reject missing baselines, extra fields, wrong sources, short windows and invalid spacing. Never use synthetic logs as live acceptance evidence.

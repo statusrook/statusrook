@@ -12,6 +12,7 @@ import { googleCloud, instatusSummary } from '../src/adapters/cloud.mjs'
 const script = fileURLToPath(new URL('../../../tests/providers/pilots.py', import.meta.url))
 const leads = JSON.parse(execFileSync('python3', [script], { encoding: 'utf8' }))
 const batches = JSON.parse(execFileSync('python3', [script, '--b01-b03'], { encoding: 'utf8' }))
+const nextBatches = JSON.parse(execFileSync('python3', [script, '--b04-b07'], { encoding: 'utf8' }))
 const reviewed = batches.filter((row) => row.draft)
 const shipped = (await build()).providers
 const parsers = {
@@ -132,7 +133,33 @@ test('B01 to B03 keep fifteen distinct reviews separate from release approvals',
   }
 })
 
-for (const { batch, draft } of [...leads, ...reviewed])
+test('B04–B07 use distinct canonical summary endpoints and stay out of builds on hold', () => {
+  const ids = new Set([...leads, ...reviewed].map(({ draft }) => draft.id))
+  const endpoints = new Set([...leads, ...reviewed].map(({ draft }) => draft.sources[0].endpoint))
+  assert.equal(nextBatches.length, 20)
+  for (const batch of ['B04', 'B05', 'B06', 'B07'])
+    assert.equal(nextBatches.filter((item) => item.batch === batch).length, 5)
+  for (const { draft, accepted } of nextBatches) {
+    const [source] = draft.sources
+    assert.equal(ids.has(draft.id), false)
+    assert.equal(endpoints.has(source.endpoint), false)
+    ids.add(draft.id)
+    endpoints.add(source.endpoint)
+    assert.equal(source.endpoint, new URL('/api/v2/summary.json', draft.homepage).href)
+    if (draft.id === 'zoom') assert.equal(new URL(source.endpoint).host, 'www.zoomstatus.com')
+    assert.equal(source.adapter, 'statuspage')
+    assert.equal(source.intervalSeconds * source.requestsPerHour, 3600)
+    assert.equal(source.minimumSeconds, 300)
+    assert.equal(source.staleAfterSeconds, 900)
+    assert.equal(draft.review.textPolicy, 'facts-only')
+    if (draft.review.evidence.includes('hold:')) assert.equal(accepted, false)
+    const released = shipped.find((p) => p.id === draft.id)
+    assert.equal(Boolean(released), accepted)
+    if (released) assert.equal(released.sources[0].endpoint, source.endpoint)
+  }
+})
+
+for (const { batch, draft } of [...leads, ...reviewed, ...nextBatches])
   test(batch + ' offline conformance for ' + draft.id, () => {
     const {
       sources: [source],
@@ -160,6 +187,58 @@ for (const { batch, draft } of [...leads, ...reviewed])
       assert.equal(initial.result.observations[0].impact, 'major')
       assert.equal(read(fixture(source, draft.id, true)).result.observations[0].impact, 'operational')
       return
+    }
+    if (source.adapter === 'statuspage') {
+      assert.equal(initial.result.observations[0].impact, 'major')
+      const doc = JSON.parse(sample)
+      const [part] = doc.components
+      const [incident] = doc.incidents
+      const other = { id: draft.id + '-secondary', name: 'Secondary', status: 'under_maintenance' }
+      doc.components.push(other)
+      incident.updated_at = now
+      incident.status = 'monitoring'
+      incident.incident_updates = [
+        { id: 'first', status: 'investigating', created_at: start },
+        { id: 'second', status: 'identified', created_at: '2026-06-01T11:30:00Z' },
+      ]
+      const work = {
+        id: 'work',
+        impact: 'maintenance',
+        components: [other],
+        created_at: start,
+        updated_at: now,
+        scheduled_for: '2026-06-01T12:00:00Z',
+        scheduled_until: '2026-06-01T13:00:00Z',
+      }
+      doc.scheduled_maintenances = [work]
+      const phases = {
+        scheduled: 'planned',
+        postponed: 'postponed',
+        in_progress: 'active',
+        verifying: 'active',
+        completed: 'completed',
+        cancelled: 'cancelled',
+      }
+      for (const [state, phase] of Object.entries(phases)) {
+        work.status = state
+        const { result } = read(JSON.stringify(doc))
+        assert.deepEqual(
+          result.incidents.map((i) => i.phase),
+          ['open', 'identified', 'monitoring', phase],
+        )
+        assert.deepEqual(result.incidents[0].scope, [{ kind: 'component', key: part.id }])
+        const maintenance = result.incidents.at(-1)
+        assert.deepEqual(maintenance.scope, [{ kind: 'component', key: other.id }])
+        assert.equal(maintenance.schedule.end, '2026-06-01T13:00:00.000Z')
+        assert.equal(result.observations[1].maintenance, true)
+        assert.equal(result.observations[1].impact, 'unknown')
+      }
+      work.components = [{ id: 'missing' }]
+      assert.equal(read(JSON.stringify(doc)).error, 'invalid-payload')
+      doc.scheduled_maintenances = []
+      part.status = 'new_vendor_state'
+      assert.equal(read(JSON.stringify(doc)).error, 'invalid-payload')
+      assert.equal(read(fixture(source, draft.id, true)).result.observations[0].impact, 'operational')
     }
     assert.equal(initial.result.incidents[0].phase, 'open')
     if (source.capabilities.includes('components'))
