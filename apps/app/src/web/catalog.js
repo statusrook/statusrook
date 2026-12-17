@@ -426,22 +426,30 @@ export async function dashboard({ api, element: el, action, session, view, notic
   }
   section.insertBefore(stats, filters)
   const statusUpdates = []
+  let statusAvailable = Boolean(snapshot), statusBusy = false
+  async function refreshProviderStatus(explicit = false) {
+    if (statusBusy || !section.isConnected) return
+    statusBusy = true
+    try {
+      snapshot = await api('/api/v1/overview', 'GET', undefined, { 'X-StatusRook-Background': '1' })
+      statusAvailable = true
+      if (explicit) announce('Provider status refreshed.')
+    } catch {
+      statusAvailable = false
+      if (explicit) announce('Status unavailable. Your monitoring settings have been kept.')
+    } finally {
+      statusBusy = false
+      if (section.isConnected) statusUpdates.forEach(update => update())
+    }
+  }
   const statusTools = el('div', undefined, { class: 'provider-status-tools' })
-  statusTools.append(el('p', 'Polling starts on the next scheduled check.'),
-    action('Refresh status', async () => {
-      try {
-        snapshot = await api('/api/v1/overview', 'GET', undefined, { 'X-StatusRook-Background': '1' })
-        announce('Provider status refreshed.')
-      } catch {
-        snapshot = null
-        announce('Status unavailable. Your monitoring settings have been kept.')
-      }
-      statusUpdates.forEach(update => update())
-    }))
+  statusTools.append(el('p', 'Polling starts on the next scheduled check. Status refreshes automatically.'),
+    action('Refresh status', () => refreshProviderStatus(true)))
   section.append(statusTools)
   const freshnessTimer = setInterval(() => {
     if (!section.isConnected) return clearInterval(freshnessTimer)
     statusUpdates.forEach(update => update())
+    if (!document.hidden && monitoredIds.size) refreshProviderStatus()
   }, 15000)
   window.addEventListener('pagehide', () => clearInterval(freshnessTimer), { once: true })
   announce(providers.length + ' provider' + (providers.length === 1 ? '' : 's') + ' found')
@@ -579,6 +587,11 @@ export async function dashboard({ api, element: el, action, session, view, notic
     name: m.name, providerId: m.providerId, enabled, components: m.components, regions: m.regions,
     includeUnspecified: m.includeUnspecified, ...(m.intervalSeconds ? { intervalSeconds: m.intervalSeconds } : {}),
   })
+  let restoreProviderFocus
+  try {
+    restoreProviderFocus = sessionStorage.getItem('statusrook-provider-focus')
+    sessionStorage.removeItem('statusrook-provider-focus')
+  } catch {}
   const grid = el('div', undefined, { class: 'provider-grid' })
   section.append(grid)
   for (const p of providers) {
@@ -600,7 +613,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
       let label = 'Not monitoring', tone = 'muted'
       if (p.retired) label = 'Provider unavailable'
       else if (active.length) {
-        if (!snapshot) label = 'Status unavailable'
+        if (!statusAvailable) label = 'Status unavailable'
         else if (rows.some(row => row.freshness === 'unavailable')) label = 'Polling unavailable'
         else if (rows.length < active.length || rows.some(row => row.freshness === 'pending' || !row.lastValidAt))
           label = 'Waiting for first poll'
@@ -682,14 +695,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
         }
       })
       item.append(toggle)
-      requestAnimationFrame(() => {
-        try {
-          if (sessionStorage.getItem('statusrook-provider-focus') === p.id) {
-            sessionStorage.removeItem('statusrook-provider-focus')
-            toggle.focus()
-          }
-        } catch {}
-      })
+      if (restoreProviderFocus === p.id) requestAnimationFrame(() => toggle.focus())
       if (matches.length > 1) item.append(el('p',
         'Turning off pauses all monitors. Turning on resumes your most recent monitor.',
         { class: 'provider-timing' }))

@@ -8,7 +8,7 @@ Turning off pauses all enabled monitors for that provider. Turning on resumes th
 
 Each card shows the default interval, supported capabilities, an official status link and coverage notes. Monitoring on describes the configuration. Operational requires fresh, complete evidence for all enabled monitoring selections. Scoped monitors are labelled Monitored scope operational. Pending checks, unavailable polling, expired data, maintenance, service disruption and unknown availability have distinct labels.
 
-Refresh status reads the latest collector snapshot. It does not trigger an upstream poll. Displayed freshness expires automatically as its validity time passes. Read-only users can browse providers and check status.
+Status refreshes every 15 seconds while the page is visible and monitoring is enabled. Refresh status also reads the latest collector snapshot. These reads do not trigger upstream polls. Displayed freshness expires automatically as its validity time passes. If the app connection fails, the last valid check time is retained and the status becomes unavailable. Read-only users can browse providers and check status.
 
 Updates use version conditions and new monitor creation uses an idempotency key. A failed or conflicting write leaves an error and a reload action. A multi-monitor pause can partly succeed, so reload before continuing after an error.
 

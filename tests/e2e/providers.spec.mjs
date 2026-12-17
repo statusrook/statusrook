@@ -105,3 +105,15 @@ test('provider pause preserves scoped monitor configuration and versions', async
   expect(state.writes.map(w => w.body.components)).toEqual([['component-1'], ['component-2']])
   expect(state.writes.every(w => w.body.intervalSeconds === 900 && w.body.enabled === false)).toBe(true)
 })
+
+test('scheduled status refresh shows the first successful poll without a page reload', async ({ page }) => {
+  await page.clock.install()
+  const state = await fixture(page)
+  state.monitors = [{ id: 'auto', name: 'Cloudflare', providerId: 'cloudflare', version: 1,
+    enabled: true, components: [], regions: [], includeUnspecified: true }]
+  await page.goto(origin + '/?view=providers&q=cloudflare')
+  await expect(page.getByText('Waiting for first poll', { exact: true })).toBeVisible()
+  state.ready = true
+  await page.clock.fastForward(15001)
+  await expect(page.getByText('Operational', { exact: true })).toBeVisible()
+})
