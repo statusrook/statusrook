@@ -8,6 +8,8 @@ See [adding and testing a provider](adding-providers.md) for the JSON template, 
 
 See the [100 working verified providers](verified-providers.md) and the dated verification record, including complete tested JSON configurations. Fastly responded but failed parser validation and is excluded from that list.
 
+See [provider monitoring](ui.md) for browsing, monitoring switches, scope editing and status labels.
+
 ## First ten in priority order
 
 The [dated pilot review](pilot-review.md) records the observed endpoints, use decisions, proposed rates, retention limits and substitute leads.

@@ -339,12 +339,29 @@ export async function dashboard({ api, element: el, action, session, view, notic
     if (!health) view.append(el('a', 'Browse providers', { href: urlFor('providers') }))
     return refresh()
   }
-  const filters = el('form', undefined, { class: 'filters', role: 'search' })
+  const categoryNames = {
+    cloud: 'Cloud', collaboration: 'Collaboration', communications: 'Communications',
+    data: 'Data', developer: 'Developer tools', identity: 'Identity', isp: 'Internet providers',
+    network: 'Network & CDN', observability: 'Observability', payments: 'Payments', saas: 'SaaS',
+  }
+  const capabilityNames = { components: 'Component status', regions: 'Regional status',
+    incidents: 'Incidents', maintenance: 'Maintenance', impact: 'Service status' }
+  const intro = el('div', undefined, { class: 'provider-intro' })
+  intro.append(el('p', 'Turn on the services you rely on. Choose specific components and regions when you need more control.'))
+  section.append(intro)
+  const filters = el('form', undefined, { class: 'filters provider-filters', role: 'search' })
   const add = (key, label, choices) => {
     const caption = el('label', label)
     const field = choices ? el('select') : el('input', undefined, { type: 'search', maxlength: '100' })
     field.name = key
     if (choices) for (const [value, title] of choices) field.append(el('option', title, { value }))
+    if (key === 'category') {
+      field.setAttribute('list', 'provider-categories')
+      const options = el('datalist', undefined, { id: 'provider-categories' })
+      for (const [value, title] of Object.entries(categoryNames))
+        options.append(el('option', title, { value }))
+      filters.append(options)
+    }
     field.value = query.get(key) ?? ''
     caption.append(field)
     filters.append(caption)
@@ -354,15 +371,22 @@ export async function dashboard({ api, element: el, action, session, view, notic
   add('region', 'Region')
   add('capability', 'Capability', [
     ['', 'All capabilities'],
-    ...['components', 'regions', 'incidents', 'maintenance', 'impact'].map((v) => [v, v]),
+    ...['components', 'regions', 'incidents', 'maintenance', 'impact'].map((v) => [v, capabilityNames[v]]),
   ])
   add('monitored', 'Monitoring', [
     ['', 'Any status'],
     ['true', 'Monitored'],
     ['false', 'Not monitored'],
   ])
+  const more = el('details', undefined, { class: 'provider-more-filters' })
+  more.open = Boolean(query.get('region') || query.get('capability'))
+  more.append(el('summary', 'More filters'))
+  const advanced = el('div', undefined, { class: 'provider-advanced' })
+  for (const key of ['region', 'capability'])
+    advanced.append(filters.querySelector('[name=' + key + ']').closest('label'))
+  more.append(advanced)
   const clear = el('a', 'Clear filters', { href: urlFor('providers') })
-  filters.append(el('button', 'Search', { type: 'submit' }), clear)
+  filters.append(el('button', 'Search', { type: 'submit' }), clear, more)
   filters.addEventListener('submit', (event) => {
     event.preventDefault()
     const params = new URLSearchParams()
@@ -377,7 +401,49 @@ export async function dashboard({ api, element: el, action, session, view, notic
   }
   section.append(filters)
   query.delete('view')
-  const [providers, monitors] = await Promise.all([all('providers', query), all('monitors')])
+  let providers, monitors, snapshot
+  announce('Loading providers…')
+  try {
+    [providers, monitors, snapshot] = await Promise.all([
+      all('providers', query), all('monitors'),
+      api('/api/v1/overview', 'GET', undefined, { 'X-StatusRook-Background': '1' }).catch(() => null),
+    ])
+  } catch {
+    announce('Provider catalog unavailable. Try again when the app connection is restored.')
+    section.append(action('Retry', () => location.reload()))
+    return
+  }
+  const stats = el('div', undefined, { class: 'provider-stats', 'aria-label': 'Provider summary' })
+  const monitoredIds = new Set(monitors.filter(m => m.enabled).map(m => m.providerId))
+  for (const [value, label] of [
+    [providers.length, 'Providers in results'],
+    [providers.filter(p => monitoredIds.has(p.id)).length, 'Monitoring'],
+    [new Set(providers.map(p => p.category)).size, 'Categories in results'],
+  ]) {
+    const stat = el('div')
+    stat.append(el('strong', String(value)), el('span', label))
+    stats.append(stat)
+  }
+  section.insertBefore(stats, filters)
+  const statusUpdates = []
+  const statusTools = el('div', undefined, { class: 'provider-status-tools' })
+  statusTools.append(el('p', 'Polling starts on the next scheduled check.'),
+    action('Refresh status', async () => {
+      try {
+        snapshot = await api('/api/v1/overview', 'GET', undefined, { 'X-StatusRook-Background': '1' })
+        announce('Provider status refreshed.')
+      } catch {
+        snapshot = null
+        announce('Status unavailable. Your monitoring settings have been kept.')
+      }
+      statusUpdates.forEach(update => update())
+    }))
+  section.append(statusTools)
+  const freshnessTimer = setInterval(() => {
+    if (!section.isConnected) return clearInterval(freshnessTimer)
+    statusUpdates.forEach(update => update())
+  }, 15000)
+  window.addEventListener('pagehide', () => clearInterval(freshnessTimer), { once: true })
   announce(providers.length + ' provider' + (providers.length === 1 ? '' : 's') + ' found')
   if (!providers.length)
     section.append(
@@ -387,6 +453,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
       ),
     )
   function edit(p, monitor) {
+    const opener = document.activeElement
     const dialog = el('dialog', undefined, { 'aria-labelledby': 'editor-heading' })
     const form = el('form')
     const error = el('p', '', { role: 'alert' })
@@ -503,33 +570,142 @@ export async function dashboard({ api, element: el, action, session, view, notic
     })
     update()
     dialog.append(form)
-    dialog.addEventListener('close', () => dialog.remove(), { once: true })
+    dialog.addEventListener('close', () => { dialog.remove(); if (!section.querySelector('dialog[open]')) opener?.focus() }, { once: true })
     section.append(dialog)
     dialog.showModal()
     name.focus()
   }
+  const monitorBody = (m, enabled) => ({
+    name: m.name, providerId: m.providerId, enabled, components: m.components, regions: m.regions,
+    includeUnspecified: m.includeUnspecified, ...(m.intervalSeconds ? { intervalSeconds: m.intervalSeconds } : {}),
+  })
+  const grid = el('div', undefined, { class: 'provider-grid' })
+  section.append(grid)
   for (const p of providers) {
-    const item = el('article')
-    const title = el('h2', p.name)
-    const official = el('a', 'Official status page', { href: p.homepage, rel: 'noreferrer', target: '_blank' })
-    item.append(
-      title,
-      el('p', p.category + ' · ' + (p.retired ? 'Unavailable' : 'Default cadence ' + p.intervalSeconds + ' s')),
-      el('p', p.capabilities.join(' · ') || 'Provider-wide status'),
-      official,
-    )
-    for (const text of p.limitations) item.append(el('p', text))
-    for (const m of monitors.filter((m) => m.providerId === p.id)) {
+    const matches = monitors.filter(m => m.providerId === p.id)
+    const active = matches.filter(m => m.enabled)
+    const item = el('article', undefined, { class: 'provider-card', 'aria-labelledby': 'provider-' + p.id })
+    const header = el('div', undefined, { class: 'provider-card-heading' })
+    const initials = p.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
+    const name = el('div')
+    name.append(el('h2', p.name, { id: 'provider-' + p.id }),
+      el('span', categoryNames[p.category] ?? p.category, { class: 'provider-category' }))
+    header.append(el('span', initials, { class: 'provider-avatar', 'aria-hidden': 'true' }), name)
+    item.append(header)
+    const status = el('p', '', { class: 'provider-poll-status' })
+    const timing = el('p', '', { class: 'provider-timing' })
+    function updateStatus() {
+      const rows = (snapshot?.items ?? []).filter(row => active.some(m => m.id === row.monitorId))
+      const expired = row => row.validUntil && Date.parse(row.validUntil) <= Date.now()
+      let label = 'Not monitoring', tone = 'muted'
+      if (p.retired) label = 'Provider unavailable'
+      else if (active.length) {
+        if (!snapshot) label = 'Status unavailable'
+        else if (rows.some(row => row.freshness === 'unavailable')) label = 'Polling unavailable'
+        else if (rows.length < active.length || rows.some(row => row.freshness === 'pending' || !row.lastValidAt))
+          label = 'Waiting for first poll'
+        else if (rows.some(row => row.freshness !== 'fresh' || expired(row))) label = 'Stale data'
+        else if (rows.some(row => ['major', 'partial', 'degraded'].includes(row.impact))) {
+          label = 'Service disruption'; tone = 'attention'
+        } else if (rows.some(row => row.activeMaintenance)) label = 'Maintenance'
+        else if (rows.every(row => row.impact === 'operational' && row.coverage === 'complete')) {
+          label = active.some(m => m.components.length || m.regions.length) ? 'Monitored scope operational' : 'Operational'
+          tone = 'good'
+        } else label = 'Availability unknown'
+      }
+      status.textContent = label
+      status.dataset.tone = tone
+      const last = rows.map(row => row.lastValidAt).filter(Boolean).sort()[0]
+      const next = rows.map(row => row.nextAt).filter(Boolean).sort()[0]
+      timing.textContent = active.length
+        ? 'Last valid check ' + date(last) + (next ? ' · Next ' + date(next) : '')
+        : 'Checks begin when monitoring is on.'
+    }
+    statusUpdates.push(updateStatus)
+    updateStatus()
+    item.append(status, timing)
+    const cadence = p.intervalSeconds >= 60 && p.intervalSeconds % 60 === 0
+      ? p.intervalSeconds / 60 + ' min' : p.intervalSeconds + ' s'
+    item.append(el('p', 'Default check interval · ' + cadence, { class: 'provider-cadence' }),
+      el('p', p.capabilities.map(value => capabilityNames[value] ?? value).join(' · ') || 'Provider-wide status', { class: 'provider-capabilities' }))
+    if (p.homepage?.startsWith('https://'))
+      item.append(el('a', 'Official status page', { href: p.homepage, rel: 'noreferrer', target: '_blank' }))
+    if (p.limitations.length) {
+      const details = el('details', undefined, { class: 'provider-limitations' })
+      details.append(el('summary', 'Coverage notes'))
+      for (const text of p.limitations) details.append(el('p', text))
+      item.append(details)
+    }
+    const error = el('p', '', { role: 'alert', class: 'provider-error' })
+    item.append(error)
+    if (operate) {
+      const creationKey = crypto.randomUUID()
+      const toggle = el('button', undefined, {
+        type: 'button', role: 'switch', 'aria-checked': String(active.length > 0),
+        'aria-label': 'Monitor ' + p.name, class: 'provider-toggle',
+      })
+      toggle.append(el('span', undefined, { class: 'switch-track', 'aria-hidden': 'true' }),
+        el('span', active.length ? 'Monitoring on' : 'Monitoring off'))
+      toggle.disabled = p.retired && !active.length
+      toggle.addEventListener('click', async () => {
+        toggle.disabled = true
+        toggle.setAttribute('aria-busy', 'true')
+        error.textContent = ''
+        try {
+          if (active.length) {
+            for (const monitor of active) {
+              const body = monitorBody(monitor, false)
+              await api('/api/v1/monitors/' + monitor.id, 'PUT', body, { 'If-Match': '"' + monitor.version + '"' })
+            }
+          } else if (matches.length) {
+            const monitor = matches[0]
+            const body = monitorBody(monitor, true)
+            await api('/api/v1/monitors/' + monitor.id, 'PUT', body, { 'If-Match': '"' + monitor.version + '"' })
+          } else {
+            await api('/api/v1/monitors', 'POST', { name: p.name, providerId: p.id, enabled: true,
+              components: [], regions: [], includeUnspecified: true }, { 'Idempotency-Key': creationKey })
+          }
+          if (session.setup?.step === 'provider') location.assign('/?view=overview')
+          else {
+            try { sessionStorage.setItem('statusrook-provider-focus', p.id) } catch {}
+            location.reload()
+          }
+        } catch (e) {
+          error.textContent = e.message + ' Reload to confirm current monitoring settings before trying again.'
+          // A multi-monitor operation can partly succeed. Do not retry stale versions.
+          toggle.disabled = true
+          const reload = action('Reload monitoring settings', () => location.reload())
+          toggle.after(reload)
+          reload.focus()
+        } finally {
+          toggle.removeAttribute('aria-busy')
+        }
+      })
+      item.append(toggle)
+      requestAnimationFrame(() => {
+        try {
+          if (sessionStorage.getItem('statusrook-provider-focus') === p.id) {
+            sessionStorage.removeItem('statusrook-provider-focus')
+            toggle.focus()
+          }
+        } catch {}
+      })
+      if (matches.length > 1) item.append(el('p',
+        'Turning off pauses all monitors. Turning on resumes your most recent monitor.',
+        { class: 'provider-timing' }))
+    } else item.append(el('p', active.length ? 'Monitoring on' : 'Monitoring off', { class: 'provider-readonly' }))
+    for (const m of matches) {
       const row = el('div', undefined, { class: 'monitor' })
       row.append(el('span', m.name + ' · ' + (m.enabled ? 'Enabled' : 'Disabled')))
-      if (operate) row.append(action('Edit ' + m.name, () => edit(p, m)))
+      if (operate) row.append(action('Edit ' + m.name, () => requestAnimationFrame(() => edit(p, m))))
       item.append(row)
     }
     if (operate) {
-      const button = action('Add monitor', () => edit(p))
+      const button = action('Add monitor', () => requestAnimationFrame(() => edit(p)))
       button.disabled = p.retired
+      button.classList.add('provider-add')
       item.append(button)
     }
-    section.append(item)
+    grid.append(item)
   }
 }
