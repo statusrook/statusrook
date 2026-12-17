@@ -26,6 +26,6 @@
     "termsUrl": "https://www.twilio.com/en-us/legal/tos",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public feed use and distributed reader scope"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public feed use and distributed reader scope Live verified 2026-12-17T14:41:57.768Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

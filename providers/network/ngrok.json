@@ -26,6 +26,6 @@
     "termsUrl": "https://status.ngrok.com/api",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm ngrok polling, distribution, attribution and forwarding"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm ngrok polling, distribution, attribution and forwarding Live verified 2026-12-17T14:42:05.997Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

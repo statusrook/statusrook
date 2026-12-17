@@ -26,6 +26,6 @@
     "termsUrl": "https://www.mongodb.com/legal/terms-and-conditions/cloud",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check MongoDB Cloud coverage on the new host."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check MongoDB Cloud coverage on the new host. Live verified 2026-12-17T14:41:58.517Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

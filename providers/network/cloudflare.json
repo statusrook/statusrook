@@ -26,6 +26,6 @@
     "termsUrl": "https://www.cloudflare.com/policies/terms/",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: API polling documented; confirm retention and alert forwarding"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: API polling documented; confirm retention and alert forwarding Live verified 2026-12-17T14:42:05.557Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

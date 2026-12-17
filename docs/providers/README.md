@@ -6,6 +6,8 @@ See the [December 17 polling plan](polling-plan.md) for current endpoint discove
 
 See [adding and testing a provider](adding-providers.md) for the JSON template, file validation command and live build checks.
 
+See the [100 working verified providers](verified-providers.md) and the dated verification record, including complete tested JSON configurations. Fastly responded but failed parser validation and is excluded from that list.
+
 ## First ten in priority order
 
 The [dated pilot review](pilot-review.md) records the observed endpoints, use decisions, proposed rates, retention limits and substitute leads.

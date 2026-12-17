@@ -26,6 +26,6 @@
     "termsUrl": "https://crates.io/policies",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate registry publishing and downloads from unrelated Rust infrastructure. Confirm which registry policies cover the status host."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate registry publishing and downloads from unrelated Rust infrastructure. Confirm which registry policies cover the status host. Live verified 2026-12-17T14:42:00.339Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://legal.hubspot.com/website-terms-of-use",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api. Live verified 2026-12-17T14:42:12.158Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

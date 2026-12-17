@@ -26,6 +26,6 @@
     "termsUrl": "https://cloudinary.com/tos",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check upload and transformation services separately from cached media delivery. Confirm redistribution rights."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check upload and transformation services separately from cached media delivery. Confirm redistribution rights. Live verified 2026-12-17T14:42:11.824Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

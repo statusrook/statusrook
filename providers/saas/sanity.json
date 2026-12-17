@@ -26,6 +26,6 @@
     "termsUrl": "https://www.sanity.io/legal/tos",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify hosted API and content delivery coverage separately from customer-managed Studio deployments."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify hosted API and content delivery coverage separately from customer-managed Studio deployments. Live verified 2026-12-17T14:42:12.973Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

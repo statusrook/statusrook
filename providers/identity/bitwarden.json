@@ -23,6 +23,6 @@
     "termsUrl": "https://bitwarden.com/terms/",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable event IDs and self-hosted versus hosted scope."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable event IDs and self-hosted versus hosted scope. Live verified 2026-12-17T14:42:02.068Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://bitbucket.status.atlassian.com/api",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Bitbucket polling, distribution, attribution and forwarding"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Bitbucket polling, distribution, attribution and forwarding Live verified 2026-12-17T14:41:59.762Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

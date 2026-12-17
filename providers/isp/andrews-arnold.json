@@ -23,6 +23,6 @@
     "termsUrl": "https://www.aa.net.uk/legal/terms/",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Atom dialect and network versus maintenance scope."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Atom dialect and network versus maintenance scope. Live verified 2026-12-17T14:42:03.767Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

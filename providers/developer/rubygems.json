@@ -26,6 +26,6 @@
     "termsUrl": "https://rubygems.org/policies/terms-of-service",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api. Live verified 2026-12-17T14:42:01.692Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -23,6 +23,6 @@
     "termsUrl": "https://www.zen.co.uk/website-terms-of-use/",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Broadband faults only. Keep the maintenance subscription separate."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Broadband faults only. Keep the maintenance subscription separate. Live verified 2026-12-17T14:42:04.539Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

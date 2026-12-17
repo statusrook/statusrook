@@ -26,6 +26,6 @@
     "termsUrl": "https://www.zoom.com/en/trust/terms/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify ownership of the destination host and distinguish meetings from phone service. Use the final host directly."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify ownership of the destination host and distinguish meetings from phone service. Use the final host directly. Live verified 2026-12-17T14:41:56.901Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

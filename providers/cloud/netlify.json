@@ -26,6 +26,6 @@
     "termsUrl": "https://www.netlifystatus.com/api",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Netlify polling, distribution, attribution and forwarding"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Netlify polling, distribution, attribution and forwarding Live verified 2026-12-17T14:41:53.280Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

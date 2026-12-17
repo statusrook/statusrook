@@ -26,6 +26,6 @@
     "termsUrl": "https://expo.dev/terms",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check build queues and update delivery separately. Resolve automation restrictions before running a reader."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check build queues and update delivery separately. Resolve automation restrictions before running a reader. Live verified 2026-12-17T14:42:00.759Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://launchdarkly.com/policies/terms-of-service/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish flag delivery from the management API. Confirm status data rights separately from subscription terms."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish flag delivery from the management API. Confirm status data rights separately from subscription terms. Live verified 2026-12-17T14:42:01.243Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://discord.com/terms",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm permitted API polling under Discord terms"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm permitted API polling under Discord terms Live verified 2026-12-17T14:41:57.000Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

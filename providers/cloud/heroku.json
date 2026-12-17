@@ -24,6 +24,6 @@
     "termsUrl": "https://status.heroku.com",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map platform and data services separately."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map platform and data services separately. Live verified 2026-12-17T14:41:51.866Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

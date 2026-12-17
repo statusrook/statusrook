@@ -23,6 +23,6 @@
     "termsUrl": "https://about.gitlab.com/terms/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: GitLab.com only. Recheck the page ID and GUID behavior. Exclude self-managed installations."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: GitLab.com only. Recheck the page ID and GUID behavior. Exclude self-managed installations. Live verified 2026-12-17T14:42:00.992Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

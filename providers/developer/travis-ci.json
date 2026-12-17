@@ -26,6 +26,6 @@
     "termsUrl": "https://docs.travis-ci.com/legal/terms-of-service/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check hosted build queues separately from repository integrations and confirm API request limits."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check hosted build queues separately from repository integrations and confirm API request limits. Live verified 2026-12-17T14:42:01.809Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

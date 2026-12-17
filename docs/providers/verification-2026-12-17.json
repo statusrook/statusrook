@@ -1,0 +1,4941 @@
+{
+  "startedAt": "2026-12-17T14:41:50.793Z",
+  "completedAt": "2026-12-17T14:42:13.182Z",
+  "catalogDigest": "0ca52e1370bf409ea49cc3c2760a27de586cc4908b05dd8f1c644be5b43f5896",
+  "providers": 101,
+  "http200": 101,
+  "nonemptyResponses": 101,
+  "valid": 100,
+  "failed": 1,
+  "scope": "Reachability and production parser verification from one live request per provider. No incident lifecycle or hardware acceptance claim.",
+  "results": [
+    {
+      "name": "Microsoft Azure",
+      "provider": "azure",
+      "source": "public",
+      "adapter": "azure",
+      "utc": "2026-12-17T14:41:50.794Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 0,
+      "endpoint": "https://azure.status.microsoft/status/feed/",
+      "mediaType": "text/xml; charset=utf-8",
+      "decodedBytes": 577,
+      "responseMs": 114,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/azure.json",
+      "testedDefinitionSha256": "654c77bcf787e1d443c386f134a126b1fc55c7c9b1d2d4ca028192e49176c2be",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "azure",
+        "name": "Microsoft Azure",
+        "category": "cloud",
+        "homepage": "https://azure.status.microsoft/en-us/status",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "azure",
+            "endpoint": "https://azure.status.microsoft/status/feed/",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://learn.microsoft.com/en-us/azure/service-health/azure-status-overview",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Microsoft Azure polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "DigitalOcean",
+      "provider": "digitalocean",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:50.912Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 297,
+      "endpoint": "https://status.digitalocean.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 97109,
+      "responseMs": 177,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/digitalocean.json",
+      "testedDefinitionSha256": "ef0d6ce3a4df028e509c0d2aa44e6faa10db2a761f87fe825ff77468a1da03bc",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "digitalocean",
+        "name": "DigitalOcean",
+        "category": "cloud",
+        "homepage": "https://status.digitalocean.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.digitalocean.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.digitalocean.com/legal/acceptable-use-policy",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm status-specific use and cadence"
+        }
+      }
+    },
+    {
+      "name": "Fly.io",
+      "provider": "fly-io",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:51.093Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 55,
+      "endpoint": "https://status.flyio.net/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 55888,
+      "responseMs": 406,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/fly-io.json",
+      "testedDefinitionSha256": "60ed66f6811a05b30e99b4dc1dc1eece1849a4dd9534ec87d452cb049e1cb7fd",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "fly-io",
+        "name": "Fly.io",
+        "category": "cloud",
+        "homepage": "https://status.flyio.net",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.flyio.net/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://fly.io/legal/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs and regional scope. Feed silence cannot establish application availability."
+        }
+      }
+    },
+    {
+      "name": "Google Cloud",
+      "provider": "google-cloud",
+      "source": "public",
+      "adapter": "gcp",
+      "utc": "2026-12-17T14:41:51.512Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 1115,
+      "endpoint": "https://status.cloud.google.com/incidents.json",
+      "mediaType": "application/json",
+      "decodedBytes": 292106,
+      "responseMs": 349,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/google-cloud.json",
+      "testedDefinitionSha256": "3eab15349c1b000b25cfc7d339f25f21eaf1d46aa0cc544fb26912bc697f3fc9",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "google-cloud",
+        "name": "Google Cloud",
+        "category": "cloud",
+        "homepage": "https://status.cloud.google.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "gcp",
+            "endpoint": "https://status.cloud.google.com/incidents.json",
+            "coverage": "events",
+            "capabilities": [
+              "components",
+              "regions",
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://cloud.google.com/terms",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public JSON feed use and volume"
+        }
+      }
+    },
+    {
+      "name": "Heroku",
+      "provider": "heroku",
+      "source": "public",
+      "adapter": "heroku",
+      "utc": "2026-12-17T14:41:51.866Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 3,
+      "endpoint": "https://status.heroku.com/api/v4/current-status",
+      "mediaType": "application/json",
+      "decodedBytes": 148,
+      "responseMs": 63,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/heroku.json",
+      "testedDefinitionSha256": "e950bd8d0f66a75a54092d6b0aef293d45b3fef1ed07ef41c7d20104f121fe69",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "heroku",
+        "name": "Heroku",
+        "category": "cloud",
+        "homepage": "https://status.heroku.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "heroku",
+            "endpoint": "https://status.heroku.com/api/v4/current-status",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "impact"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.heroku.com",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map platform and data services separately."
+        }
+      }
+    },
+    {
+      "name": "Hetzner",
+      "provider": "hetzner",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:51.930Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 8,
+      "endpoint": "https://status.hetzner.com/en.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 11289,
+      "responseMs": 572,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/hetzner.json",
+      "testedDefinitionSha256": "d1a33bf5b39837af78046476f71ffc8f2140c7a5a0bcaea0308cece32e99ccf5",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "hetzner",
+        "name": "Hetzner",
+        "category": "cloud",
+        "homepage": "https://status.hetzner.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.hetzner.com/en.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.hetzner.com/legal/terms-and-conditions/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit to the English feed. Confirm identifier stability and whether planned work and outages can be distinguished."
+        }
+      }
+    },
+    {
+      "name": "IBM Cloud",
+      "provider": "ibm-cloud",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:41:52.505Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 736,
+      "endpoint": "https://cloud.ibm.com/status/api/notifications/feed.rss",
+      "mediaType": "text/xml; charset=utf-8",
+      "decodedBytes": 1126035,
+      "responseMs": 573,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/ibm-cloud.json",
+      "testedDefinitionSha256": "b1e2e766eacb264a1b921464765d5621915054baf7948ba7f4b7c22b843247fe",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "ibm-cloud",
+        "name": "IBM Cloud",
+        "category": "cloud",
+        "homepage": "https://cloud.ibm.com/status",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://cloud.ibm.com/status/api/notifications/feed.rss",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.ibm.com/legal/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate service changes from outages."
+        }
+      }
+    },
+    {
+      "name": "Akamai Cloud Computing",
+      "provider": "linode",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:53.131Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 272,
+      "endpoint": "https://status.linode.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 97682,
+      "responseMs": 146,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/linode.json",
+      "testedDefinitionSha256": "9e831672814d18d5a9bb7b59022f5b0f11f97fb3cb1feed966a6a6de56ad8947",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "linode",
+        "name": "Akamai Cloud Computing",
+        "category": "cloud",
+        "homepage": "https://status.linode.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.linode.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.akamai.com/legal",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm independence from Akamai CDN, regional boundaries and any shared quotas before counting separately."
+        }
+      }
+    },
+    {
+      "name": "Netlify",
+      "provider": "netlify",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:53.280Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 43,
+      "endpoint": "https://www.netlifystatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 15787,
+      "responseMs": 107,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/netlify.json",
+      "testedDefinitionSha256": "c8030b25659346796fcf0c6094c27e07030f58302f71e3b16332fd869b1445b0",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "netlify",
+        "name": "Netlify",
+        "category": "cloud",
+        "homepage": "https://www.netlifystatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.netlifystatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.netlifystatus.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Netlify polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Oracle Cloud Infrastructure",
+      "provider": "oracle-cloud",
+      "source": "public",
+      "adapter": "oci",
+      "utc": "2026-12-17T14:41:53.389Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 92,
+      "endpoint": "https://ocistatus.oraclecloud.com/api/v2/components.json",
+      "mediaType": "application/json",
+      "decodedBytes": 1769390,
+      "responseMs": 110,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/oracle-cloud.json",
+      "testedDefinitionSha256": "9327b6cd1a60e6d48b1bb719489646d25877fffe6d6760df8fd980c4ab5e6db3",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "oracle-cloud",
+        "name": "Oracle Cloud Infrastructure",
+        "category": "cloud",
+        "homepage": "https://ocistatus.oraclecloud.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "oci",
+            "endpoint": "https://ocistatus.oraclecloud.com/api/v2/components.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "impact"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://ocistatus.oraclecloud.com",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map regional component states only. This is not a full summary."
+        }
+      }
+    },
+    {
+      "name": "OVHcloud",
+      "provider": "ovhcloud",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:53.516Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 1629,
+      "endpoint": "https://public-cloud.status-ovhcloud.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 396403,
+      "responseMs": 183,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/ovhcloud.json",
+      "testedDefinitionSha256": "ce45bbc28aac509f75949b77d80a4790dfaca0640af3da37330023a8f0e5d4b2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "ovhcloud",
+        "name": "OVHcloud",
+        "category": "cloud",
+        "homepage": "https://www.status-ovhcloud.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://public-cloud.status-ovhcloud.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.ovhcloud.com/en/terms-and-conditions/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Public Cloud only. Verify ownership of the product subdomain. Do not imply coverage of all OVHcloud services."
+        }
+      }
+    },
+    {
+      "name": "Render",
+      "provider": "render",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:53.707Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 62,
+      "endpoint": "https://status.render.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 21784,
+      "responseMs": 109,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/render.json",
+      "testedDefinitionSha256": "ddefb4d0ef1403a31c666c16a0bdbb679f8471ff8e0346e3f077cb9aa3ef5103",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "render",
+        "name": "Render",
+        "category": "cloud",
+        "homepage": "https://status.render.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.render.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.render.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Render polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Scaleway",
+      "provider": "scaleway",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:53.817Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 151,
+      "endpoint": "https://status.scaleway.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 52776,
+      "responseMs": 309,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/scaleway.json",
+      "testedDefinitionSha256": "3acd317e306119fad0e3969c61826e9c922befabdd4617ff446013bc4068af3b",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "scaleway",
+        "name": "Scaleway",
+        "category": "cloud",
+        "homepage": "https://status.scaleway.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.scaleway.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.scaleway.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Scaleway polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Vercel",
+      "provider": "vercel",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:54.129Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 67,
+      "endpoint": "https://www.vercel-status.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 21787,
+      "responseMs": 364,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/vercel.json",
+      "testedDefinitionSha256": "5613e1a22f82af3fb3b7c43ece8c87d30504a2fba02ea01e51bd62fffc1cc6ef",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "vercel",
+        "name": "Vercel",
+        "category": "cloud",
+        "homepage": "https://www.vercel-status.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.vercel-status.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.vercel-status.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Vercel polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Vultr",
+      "provider": "vultr",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:41:54.494Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 17,
+      "endpoint": "https://status.vultr.com/alerts.rss",
+      "mediaType": "application/rss+xml; charset=utf-8",
+      "decodedBytes": 16205,
+      "responseMs": 217,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/cloud/vultr.json",
+      "testedDefinitionSha256": "5106b1855fcbedc360d056e369a97aead5a2c1c5986e9adbf9d40242066b2747",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "vultr",
+        "name": "Vultr",
+        "category": "cloud",
+        "homepage": "https://status.vultr.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://status.vultr.com/alerts.rss",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.vultr.com/legal/tos/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm RSS GUID stability and timestamps. Resolve the access restriction and obtain a publisher-approved budget first."
+        }
+      }
+    },
+    {
+      "name": "Airtable",
+      "provider": "airtable",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:54.715Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 1,
+      "endpoint": "https://status.airtable.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 585,
+      "responseMs": 95,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/airtable.json",
+      "testedDefinitionSha256": "22d859348252ca76395ac749ada639d071e0a7c19881dff6c728b8e2c5f55e96",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "airtable",
+        "name": "Airtable",
+        "category": "collaboration",
+        "homepage": "https://status.airtable.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.airtable.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.airtable.com/company/tos",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check base access, automation and API boundaries. Confirm storage duration for derived observations."
+        }
+      }
+    },
+    {
+      "name": "Asana",
+      "provider": "asana",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:54.811Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 40,
+      "endpoint": "https://status.asana.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 13854,
+      "responseMs": 113,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/asana.json",
+      "testedDefinitionSha256": "89b4855df2d47954d056c7c8ffa0eda4b9a5f0433b7128c96e9a70f0bb3f6850",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "asana",
+        "name": "Asana",
+        "category": "collaboration",
+        "homepage": "https://status.asana.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.asana.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://asana.com/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm project access and API component coverage and commercial self-hosting terms."
+        }
+      }
+    },
+    {
+      "name": "Jira Software",
+      "provider": "atlassian-jira",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:54.924Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 12,
+      "endpoint": "https://jira-software.status.atlassian.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 4393,
+      "responseMs": 147,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/atlassian-jira.json",
+      "testedDefinitionSha256": "bf41200c4770bc2ac766ddff9b90eea71226e3013317758d117c738337714f1d",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "atlassian-jira",
+        "name": "Jira Software",
+        "category": "collaboration",
+        "homepage": "https://jira-software.status.atlassian.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://jira-software.status.atlassian.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://support.atlassian.com/statuspage/docs/what-are-the-different-apis-under-statuspage/",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Jira publisher use and product scope"
+        }
+      }
+    },
+    {
+      "name": "Box",
+      "provider": "box",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:55.072Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 92,
+      "endpoint": "https://status.box.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 32404,
+      "responseMs": 184,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/box.json",
+      "testedDefinitionSha256": "d6aa351fe296794843b79f50170e9408ebf3bdfb43ee36654ed633b40928642b",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "box",
+        "name": "Box",
+        "category": "collaboration",
+        "homepage": "https://status.box.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.box.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.box.com/legal/termsofservice",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "ClickUp",
+      "provider": "clickup",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:55.256Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 0,
+      "endpoint": "https://status.clickup.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 524,
+      "responseMs": 164,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/clickup.json",
+      "testedDefinitionSha256": "2a75a6c4ae4b1188c45be569988a7d4c38f8869d6ae111f9f2cfcdbfac1e6127",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "clickup",
+        "name": "ClickUp",
+        "category": "collaboration",
+        "homepage": "https://status.clickup.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.clickup.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://clickup.com/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Confluence",
+      "provider": "confluence",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:55.422Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 16,
+      "endpoint": "https://confluence.status.atlassian.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 5490,
+      "responseMs": 100,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/confluence.json",
+      "testedDefinitionSha256": "a4898ed65ba591fb6f0392f1e36363f5851abf8259c3b3e816b943d33b3aa6fc",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "confluence",
+        "name": "Confluence",
+        "category": "collaboration",
+        "homepage": "https://confluence.status.atlassian.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://confluence.status.atlassian.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.atlassian.com/legal/atlassian-customer-agreement",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate Confluence Cloud incidents from Jira and other shared Atlassian infrastructure. Verify shared polling quotas."
+        }
+      }
+    },
+    {
+      "name": "Dropbox",
+      "provider": "dropbox",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:55.523Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 11,
+      "endpoint": "https://status.dropbox.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 3664,
+      "responseMs": 244,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/dropbox.json",
+      "testedDefinitionSha256": "51c21311a19a6d431e65194a98faa67628318f4153f32ee78fade47c412d5847",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "dropbox",
+        "name": "Dropbox",
+        "category": "collaboration",
+        "homepage": "https://status.dropbox.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.dropbox.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.dropbox.com/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate sync, web and developer API effects. Confirm permission to relay incident facts."
+        }
+      }
+    },
+    {
+      "name": "Figma",
+      "provider": "figma",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:55.768Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 17,
+      "endpoint": "https://status.figma.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 6930,
+      "responseMs": 181,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/figma.json",
+      "testedDefinitionSha256": "86417ee24a080b77d7fe8533571a0f9a6127a06301662790cf71a627880084a2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "figma",
+        "name": "Figma",
+        "category": "collaboration",
+        "homepage": "https://status.figma.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.figma.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.figma.com/legal/tos/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "Google Workspace",
+      "provider": "google-workspace",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:55.949Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 1,
+      "endpoint": "https://www.google.com/appsstatus/dashboard/en/feed.atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 8231,
+      "responseMs": 57,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/google-workspace.json",
+      "testedDefinitionSha256": "3634e9a64d3cb37aa0c9eed375f868833a29b1b167985b982f56d84616ddc55e",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "google-workspace",
+        "name": "Google Workspace",
+        "category": "collaboration",
+        "homepage": "https://www.google.com/appsstatus/dashboard/",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.google.com/appsstatus/dashboard/en/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.google.com/intl/en/policies/terms/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Linear",
+      "provider": "linear",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:56.010Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 9,
+      "endpoint": "https://linearstatus.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 11326,
+      "responseMs": 169,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/linear.json",
+      "testedDefinitionSha256": "e46b3994552f1e97cffa954d94aa11680d545e8ae5133be81ddc8ce5571017d1",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "linear",
+        "name": "Linear",
+        "category": "collaboration",
+        "homepage": "https://linearstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://linearstatus.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://linear.app/legal",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "monday.com",
+      "provider": "monday",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:56.185Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 74,
+      "endpoint": "https://status.monday.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 24491,
+      "responseMs": 181,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/monday.json",
+      "testedDefinitionSha256": "25be66b39db41c560068caa88d538a1b36fd4e8420af97656b5fc3a57000436d",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "monday",
+        "name": "monday.com",
+        "category": "collaboration",
+        "homepage": "https://status.monday.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.monday.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://monday.com/l/legal/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check regional versus product components and determine which service terms cover automated readers."
+        }
+      }
+    },
+    {
+      "name": "Notion",
+      "provider": "notion",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:56.367Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 28,
+      "endpoint": "https://www.notion-status.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 25796,
+      "responseMs": 160,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/notion.json",
+      "testedDefinitionSha256": "47808e034cb76e072e88c79715f17a7243cce553b8cc8dc7cd4b791089bc0d93",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "notion",
+        "name": "Notion",
+        "category": "collaboration",
+        "homepage": "https://www.notion-status.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.notion-status.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.notion.com/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Slack",
+      "provider": "slack",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:56.533Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 15,
+      "endpoint": "https://slack-status.com/feed/atom",
+      "mediaType": "text/xml; charset=utf-8",
+      "decodedBytes": 52868,
+      "responseMs": 189,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/slack.json",
+      "testedDefinitionSha256": "2990b2342710d673851dd057dc29cb4dc49b70bb11633633a4bc57bfd471cba2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "slack",
+        "name": "Slack",
+        "category": "collaboration",
+        "homepage": "https://slack-status.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://slack-status.com/feed/atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://slack.com/terms-of-service/user",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Trello",
+      "provider": "trello",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:56.728Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 5,
+      "endpoint": "https://trello.status.atlassian.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 2293,
+      "responseMs": 173,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/trello.json",
+      "testedDefinitionSha256": "9ba68a48b615195764d5a6f02bd7642e114a39ac8a8b4c25be2e687965097245",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "trello",
+        "name": "Trello",
+        "category": "collaboration",
+        "homepage": "https://trello.status.atlassian.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://trello.status.atlassian.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.atlassian.com/legal/acceptable-use-policy",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check board access and automation independently of Confluence and Jira. Confirm downstream alert rights."
+        }
+      }
+    },
+    {
+      "name": "Zoom",
+      "provider": "zoom",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:56.901Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 442,
+      "endpoint": "https://www.zoomstatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 151854,
+      "responseMs": 94,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/collaboration/zoom.json",
+      "testedDefinitionSha256": "0dff20a741f1275649935d6d498d79c4b668236dd162b02d644039447229c911",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "zoom",
+        "name": "Zoom",
+        "category": "collaboration",
+        "homepage": "https://www.zoomstatus.com/",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.zoomstatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.zoom.com/en/trust/terms/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify ownership of the destination host and distinguish meetings from phone service. Use the final host directly."
+        }
+      }
+    },
+    {
+      "name": "Discord",
+      "provider": "discord",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:57.000Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 35,
+      "endpoint": "https://discordstatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 12536,
+      "responseMs": 108,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/discord.json",
+      "testedDefinitionSha256": "ee6f172d9e4f6581a29b3a43d150e4bbafb1070e81df6d07186fd7159247e0e7",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "discord",
+        "name": "Discord",
+        "category": "communications",
+        "homepage": "https://discordstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://discordstatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://discord.com/terms",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm permitted API polling under Discord terms"
+        }
+      }
+    },
+    {
+      "name": "Mailgun",
+      "provider": "mailgun",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:57.109Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 25,
+      "endpoint": "https://status.mailgun.com/history.atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 41859,
+      "responseMs": 229,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/mailgun.json",
+      "testedDefinitionSha256": "1f7da05ee2ce3a96555ca4d1274077c02d20854094928b9db57f681142274dcb",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "mailgun",
+        "name": "Mailgun",
+        "category": "communications",
+        "homepage": "https://status.mailgun.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.mailgun.com/history.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.mailgun.com/legal/aup/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Postmark",
+      "provider": "postmark",
+      "source": "public",
+      "adapter": "postmark",
+      "utc": "2026-12-17T14:41:57.345Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 1,
+      "endpoint": "https://status.postmarkapp.com/api/v1/status",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 351,
+      "responseMs": 134,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/postmark.json",
+      "testedDefinitionSha256": "4a66db6a3338b1f7d3ade7d6d127a3c42197176340a264f2eede9e4448f3bd34",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "postmark",
+        "name": "Postmark",
+        "category": "communications",
+        "homepage": "https://status.postmarkapp.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "postmark",
+            "endpoint": "https://status.postmarkapp.com/api/v1/status",
+            "coverage": "snapshot",
+            "capabilities": [
+              "impact"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.postmarkapp.com",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map Postmark status fields in a dedicated parser."
+        }
+      }
+    },
+    {
+      "name": "Resend",
+      "provider": "resend",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:57.479Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 6,
+      "endpoint": "https://resend-status.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 6448,
+      "responseMs": 287,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/resend.json",
+      "testedDefinitionSha256": "df0de6a0e2c35c491ebf1585e1aef36c5c31c28b18fe829679b068ed929f60b0",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "resend",
+        "name": "Resend",
+        "category": "communications",
+        "homepage": "https://resend-status.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://resend-status.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://resend.com/legal/terms-of-service",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Twilio",
+      "provider": "twilio",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:57.768Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 474,
+      "endpoint": "https://status.twilio.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 159872,
+      "responseMs": 68,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/twilio.json",
+      "testedDefinitionSha256": "d655f66d3d56e68b21ade8c27808e377b438aae1b6d7d44e24af7d6aa61e2386",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "twilio",
+        "name": "Twilio",
+        "category": "communications",
+        "homepage": "https://status.twilio.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.twilio.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.twilio.com/en-us/legal/tos",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public feed use and distributed reader scope"
+        }
+      }
+    },
+    {
+      "name": "Zendesk",
+      "provider": "zendesk",
+      "source": "public",
+      "adapter": "zendesk",
+      "utc": "2026-12-17T14:41:57.842Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 0,
+      "endpoint": "https://status.zendesk.com/api/incidents/active",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 25,
+      "responseMs": 170,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/communications/zendesk.json",
+      "testedDefinitionSha256": "0c216e775eca5f3ff47b8876ab8a0d06a768cea4efb585b006ccf7ddea0606a9",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "zendesk",
+        "name": "Zendesk",
+        "category": "communications",
+        "homepage": "https://status.zendesk.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "zendesk",
+            "endpoint": "https://status.zendesk.com/api/incidents/active",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.zendesk.com",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check subdomain scope and explicit resolutions."
+        }
+      }
+    },
+    {
+      "name": "CockroachDB Cloud",
+      "provider": "cockroachdb",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:58.012Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 19,
+      "endpoint": "https://status.cockroachlabs.cloud/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 6666,
+      "responseMs": 121,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/cockroachdb.json",
+      "testedDefinitionSha256": "0dc5822f3ec7b9a5f8f966fb76566c486d6770289f20d838d534249accbf6407",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "cockroachdb",
+        "name": "CockroachDB Cloud",
+        "category": "data",
+        "homepage": "https://status.cockroachlabs.cloud",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.cockroachlabs.cloud/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.cockroachlabs.com/cloud-terms-and-conditions/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check managed cluster scope and separate self-hosted deployments. Confirm terms for downstream operators."
+        }
+      }
+    },
+    {
+      "name": "Confluent Cloud",
+      "provider": "confluent",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:58.134Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 1,
+      "endpoint": "https://status.confluent.cloud/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 673,
+      "responseMs": 104,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/confluent.json",
+      "testedDefinitionSha256": "c9809ff2f90e82cdad9d6c2ed41217b4c9b260f749e48f1b590f6193a105f1e7",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "confluent",
+        "name": "Confluent Cloud",
+        "category": "data",
+        "homepage": "https://status.confluent.cloud",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.confluent.cloud/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.confluent.io/contracts/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit scope to cloud streaming and region-specific services. Identify applicable cloud contract and forwarding rights."
+        }
+      }
+    },
+    {
+      "name": "Databricks",
+      "provider": "databricks",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:41:58.239Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 10,
+      "endpoint": "https://status.databricks.com/pages/5cf02dde58a00904bda41926/rss",
+      "mediaType": "application/rss+xml; charset=utf-8",
+      "decodedBytes": 29082,
+      "responseMs": 153,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/databricks.json",
+      "testedDefinitionSha256": "b57091024c221a9b8241fd79cb3e5a85bf313755f26a9f91540a4b695da50828",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "databricks",
+        "name": "Databricks",
+        "category": "data",
+        "homepage": "https://status.databricks.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://status.databricks.com/pages/5cf02dde58a00904bda41926/rss",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.databricks.com/legal/terms-of-use",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm cloud and region coverage for this Status.io page."
+        }
+      }
+    },
+    {
+      "name": "Elastic Cloud",
+      "provider": "elastic-cloud",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:58.395Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 789,
+      "endpoint": "https://status.elastic.co/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 277996,
+      "responseMs": 115,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/elastic-cloud.json",
+      "testedDefinitionSha256": "c1956eec9e2fb62f71ef13d28921fa0e89f3b5e7373eb56de22017e712e68dd1",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "elastic-cloud",
+        "name": "Elastic Cloud",
+        "category": "data",
+        "homepage": "https://status.elastic.co",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.elastic.co/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.elastic.co/legal",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "MongoDB Cloud",
+      "provider": "mongodb",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:58.517Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 16,
+      "endpoint": "https://status.mongodb.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 6069,
+      "responseMs": 106,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/mongodb.json",
+      "testedDefinitionSha256": "c5d479b532dcbc65ac7961a2d2f85940b5df29c6407ab3e45a09d0c4df7d0012",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "mongodb",
+        "name": "MongoDB Cloud",
+        "category": "data",
+        "homepage": "https://status.cloud.mongodb.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.mongodb.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.mongodb.com/legal/terms-and-conditions/cloud",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check MongoDB Cloud coverage on the new host."
+        }
+      }
+    },
+    {
+      "name": "Neon",
+      "provider": "neon",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:41:58.623Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 10,
+      "endpoint": "https://neonstatus.com/pages/6878fc85709daa75be6c7e3c/rss",
+      "mediaType": "application/rss+xml; charset=utf-8",
+      "decodedBytes": 15813,
+      "responseMs": 74,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/neon.json",
+      "testedDefinitionSha256": "016dae16a310b8e80daa5b5d04e28f7928032710ea9304ee6570f4b59746f8ae",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "neon",
+        "name": "Neon",
+        "category": "data",
+        "homepage": "https://neonstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://neonstatus.com/pages/6878fc85709daa75be6c7e3c/rss",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://neon.com/platform-terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm page identity and incident GUIDs."
+        }
+      }
+    },
+    {
+      "name": "PlanetScale",
+      "provider": "planetscale",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:58.700Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 6,
+      "endpoint": "https://www.planetscalestatus.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 7483,
+      "responseMs": 161,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/planetscale.json",
+      "testedDefinitionSha256": "c1f5db112a6b74aa1b0402902f6adab686a399c3cf4067d2174d541129f42654",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "planetscale",
+        "name": "PlanetScale",
+        "category": "data",
+        "homepage": "https://www.planetscalestatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.planetscalestatus.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://planetscale.com/legal/agreement",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Redis Cloud",
+      "provider": "redis-cloud",
+      "source": "public",
+      "adapter": "redis-rss",
+      "utc": "2026-12-17T14:41:58.861Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 965,
+      "endpoint": "https://status.redis.io/data/rss.xml",
+      "mediaType": "application/rss+xml",
+      "decodedBytes": 1212255,
+      "responseMs": 332,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/redis-cloud.json",
+      "testedDefinitionSha256": "ebb8d06b5e3ccb64bbf58cae1e1d97054f8f469db0ec8be4eb9d7ebecb6df58e",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "redis-cloud",
+        "name": "Redis Cloud",
+        "category": "data",
+        "homepage": "https://status.redis.io",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "redis-rss",
+            "endpoint": "https://status.redis.io/data/rss.xml",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://redis.io/legal/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Redis Cloud scope and region identity."
+        }
+      }
+    },
+    {
+      "name": "Snowflake",
+      "provider": "snowflake",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:59.289Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 742,
+      "endpoint": "https://status.snowflake.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 253142,
+      "responseMs": 86,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/snowflake.json",
+      "testedDefinitionSha256": "e0541be530bd8fd33ce85e11851dac4513a39da0d3aff535594c27441814e740",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "snowflake",
+        "name": "Snowflake",
+        "category": "data",
+        "homepage": "https://status.snowflake.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.snowflake.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.snowflake.com/en/legal/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify region and cloud boundaries. Do not infer account availability from a global status."
+        }
+      }
+    },
+    {
+      "name": "Supabase",
+      "provider": "supabase",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:41:59.377Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 55,
+      "endpoint": "https://status.supabase.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 71040,
+      "responseMs": 156,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/supabase.json",
+      "testedDefinitionSha256": "b07272d417a6488c5375f5920a3d70f4f8d1b7ae48a8bf4a1b52b34c893245e2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "supabase",
+        "name": "Supabase",
+        "category": "data",
+        "homepage": "https://status.supabase.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.supabase.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://supabase.com/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Upstash",
+      "provider": "upstash",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:59.539Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 36,
+      "endpoint": "https://status.upstash.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 12359,
+      "responseMs": 221,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/data/upstash.json",
+      "testedDefinitionSha256": "1a1b3090ba68933aa7382ad4770d97f4b6829a4be6b5399e1cea06ede0522eb2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "upstash",
+        "name": "Upstash",
+        "category": "data",
+        "homepage": "https://status.upstash.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.upstash.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://upstash.com/trust/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate database and messaging products. Confirm the proposed budget avoids undue automated load under the terms."
+        }
+      }
+    },
+    {
+      "name": "Bitbucket",
+      "provider": "bitbucket",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:59.762Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 13,
+      "endpoint": "https://bitbucket.status.atlassian.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 4463,
+      "responseMs": 96,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/bitbucket.json",
+      "testedDefinitionSha256": "1e381ce6ab8656be0a431b4f02033101031ef9cfbd27bb7a821045d3079dcdb7",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "bitbucket",
+        "name": "Bitbucket",
+        "category": "developer",
+        "homepage": "https://bitbucket.status.atlassian.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://bitbucket.status.atlassian.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://bitbucket.status.atlassian.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Bitbucket polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Buildkite",
+      "provider": "buildkite",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:41:59.858Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 39,
+      "endpoint": "https://www.buildkitestatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 13253,
+      "responseMs": 173,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/buildkite.json",
+      "testedDefinitionSha256": "4e0cf00bd16a2611201fd4201f10b6dcc2c1c0bd8ba9e18015ab24466a513bb2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "buildkite",
+        "name": "Buildkite",
+        "category": "developer",
+        "homepage": "https://www.buildkitestatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.buildkitestatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://buildkite.com/about/legal/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish hosted pipelines from customer agents. Confirm reuse of pipeline availability facts."
+        }
+      }
+    },
+    {
+      "name": "CircleCI",
+      "provider": "circleci",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:00.032Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 42,
+      "endpoint": "https://status.circleci.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 15632,
+      "responseMs": 113,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/circleci.json",
+      "testedDefinitionSha256": "0cbd5e1882981e21b155fad043822cf3558fe13954b78cd17367f797cb231cda",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "circleci",
+        "name": "CircleCI",
+        "category": "developer",
+        "homepage": "https://status.circleci.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.circleci.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://circleci.com/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish hosted execution from customer-managed runners. Confirm commercial alert forwarding."
+        }
+      }
+    },
+    {
+      "name": "Codecov",
+      "provider": "codecov",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:00.146Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 21,
+      "endpoint": "https://status.codecov.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 7300,
+      "responseMs": 192,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/codecov.json",
+      "testedDefinitionSha256": "44340fcf21e5bc1fa95ef9651d81a41851bd6db23242aca1a41bb32e2291330f",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "codecov",
+        "name": "Codecov",
+        "category": "developer",
+        "homepage": "https://status.codecov.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.codecov.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://about.codecov.io/terms-of-service-v1/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify current publisher terms for coverage uploads and report processing before relying on the older terms page."
+        }
+      }
+    },
+    {
+      "name": "crates.io",
+      "provider": "crates-io",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:00.339Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 2,
+      "endpoint": "https://status.crates.io/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 880,
+      "responseMs": 119,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/crates-io.json",
+      "testedDefinitionSha256": "a9c7610270151bbeee6f392b4ba1e452e94aeab0a9189427c5a7b01a412c116c",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "crates-io",
+        "name": "crates.io",
+        "category": "developer",
+        "homepage": "https://status.crates.io",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.crates.io/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://crates.io/policies",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate registry publishing and downloads from unrelated Rust infrastructure. Confirm which registry policies cover the status host."
+        }
+      }
+    },
+    {
+      "name": "Docker",
+      "provider": "docker",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:00.458Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 7,
+      "endpoint": "https://www.dockerstatus.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 7919,
+      "responseMs": 300,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/docker.json",
+      "testedDefinitionSha256": "ab0b549af840f288772d3e4ed953cb0cd6bd70e22c1d9339d163ddc856db1961",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "docker",
+        "name": "Docker",
+        "category": "developer",
+        "homepage": "https://www.dockerstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.dockerstatus.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.docker.com/legal/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Hub versus build service coverage and event identity. Do not infer registry availability from silence."
+        }
+      }
+    },
+    {
+      "name": "Expo",
+      "provider": "expo",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:00.759Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 37,
+      "endpoint": "https://status.expo.dev/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 14021,
+      "responseMs": 179,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/expo.json",
+      "testedDefinitionSha256": "9ce6062fc35668482d967862c0b4a42fb2490bf9c6dca031f23c2d29e58170d0",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "expo",
+        "name": "Expo",
+        "category": "developer",
+        "homepage": "https://status.expo.dev",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.expo.dev/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://expo.dev/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check build queues and update delivery separately. Resolve automation restrictions before running a reader."
+        }
+      }
+    },
+    {
+      "name": "GitHub",
+      "provider": "github",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:00.939Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 12,
+      "endpoint": "https://www.githubstatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 4310,
+      "responseMs": 52,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/github.json",
+      "testedDefinitionSha256": "14a00739ba5c53f3c1fdd4998e921d5e3725d1fdb5e9853bd6eff9285ec3250a",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "github",
+        "name": "GitHub",
+        "category": "developer",
+        "homepage": "https://www.githubstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.githubstatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm status-host terms and distributed use"
+        }
+      }
+    },
+    {
+      "name": "GitLab.com",
+      "provider": "gitlab",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:42:00.992Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 10,
+      "endpoint": "https://status.gitlab.com/pages/5b36dc6502d06804c08349f7/rss",
+      "mediaType": "application/rss+xml; charset=utf-8",
+      "decodedBytes": 15462,
+      "responseMs": 69,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/gitlab.json",
+      "testedDefinitionSha256": "fc855f6c2a0f7b76220f2d3f5a516e8e867c4317e6f361d5ede9ad45f003f5c8",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "gitlab",
+        "name": "GitLab.com",
+        "category": "developer",
+        "homepage": "https://status.gitlab.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://status.gitlab.com/pages/5b36dc6502d06804c08349f7/rss",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://about.gitlab.com/terms/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: GitLab.com only. Recheck the page ID and GUID behavior. Exclude self-managed installations."
+        }
+      }
+    },
+    {
+      "name": "HashiCorp",
+      "provider": "hashicorp",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:01.063Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 26,
+      "endpoint": "https://status.hashicorp.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 49165,
+      "responseMs": 175,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/hashicorp.json",
+      "testedDefinitionSha256": "d4ab0ea6baa63c87c3f9fa6202323a098840ef24d4daf2e686bd32b3554d0f47",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "hashicorp",
+        "name": "HashiCorp",
+        "category": "developer",
+        "homepage": "https://status.hashicorp.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.hashicorp.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.hashicorp.com/en/legal",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "LaunchDarkly",
+      "provider": "launchdarkly",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.243Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 65,
+      "endpoint": "https://status.launchdarkly.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 25746,
+      "responseMs": 102,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/launchdarkly.json",
+      "testedDefinitionSha256": "5858b62900a64bdba92f48fa803dcbe113bf9d81c3a76847d88317ee2994c661",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "launchdarkly",
+        "name": "LaunchDarkly",
+        "category": "developer",
+        "homepage": "https://status.launchdarkly.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.launchdarkly.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://launchdarkly.com/policies/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish flag delivery from the management API. Confirm status data rights separately from subscription terms."
+        }
+      }
+    },
+    {
+      "name": "npm",
+      "provider": "npm",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.347Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 6,
+      "endpoint": "https://status.npmjs.org/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 2379,
+      "responseMs": 122,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/npm.json",
+      "testedDefinitionSha256": "64f0c370622888df49fa6b7182517a0b18268d3950beedd08e086c74ecf88412",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "npm",
+        "name": "npm",
+        "category": "developer",
+        "homepage": "https://status.npmjs.org",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.npmjs.org/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://docs.npmjs.com/policies/terms/",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm status-host terms and cadence"
+        }
+      }
+    },
+    {
+      "name": "Postman",
+      "provider": "postman",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.469Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 35,
+      "endpoint": "https://status.postman.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 15137,
+      "responseMs": 108,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/postman.json",
+      "testedDefinitionSha256": "e646fd52c2216a5efb2c18f2f6f9757a8f6d2fc095fbb5180ae54ee7d41f99b6",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "postman",
+        "name": "Postman",
+        "category": "developer",
+        "homepage": "https://status.postman.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.postman.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.postman.com/legal/terms/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate public API and synchronization failures from workspace-specific issues. Verify reuse outside the account."
+        }
+      }
+    },
+    {
+      "name": "PyPI",
+      "provider": "pypi",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.578Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 129,
+      "endpoint": "https://status.python.org/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 43911,
+      "responseMs": 112,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/pypi.json",
+      "testedDefinitionSha256": "d493e00f22d4972126239db0f0c98f6af16913ff3f44b8b6977cc2b118a3f2e0",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "pypi",
+        "name": "PyPI",
+        "category": "developer",
+        "homepage": "https://status.python.org",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.python.org/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.python.org/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm PyPI polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "RubyGems",
+      "provider": "rubygems",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.692Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 87,
+      "endpoint": "https://status.rubygems.org/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 29291,
+      "responseMs": 116,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/rubygems.json",
+      "testedDefinitionSha256": "e47617bd4b27d0776583865fc780a3e5b17a6f84eb1884a972c0eb950c552afa",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "rubygems",
+        "name": "RubyGems",
+        "category": "developer",
+        "homepage": "https://status.rubygems.org",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.rubygems.org/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://rubygems.org/policies/terms-of-service",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "Travis CI",
+      "provider": "travis-ci",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:01.809Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 25,
+      "endpoint": "https://www.traviscistatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 8766,
+      "responseMs": 259,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/developer/travis-ci.json",
+      "testedDefinitionSha256": "12847aba18a9310c95b8dce731c478b37d85bbf7fb660b4c732e4755e2e28c22",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "travis-ci",
+        "name": "Travis CI",
+        "category": "developer",
+        "homepage": "https://www.traviscistatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.traviscistatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://docs.travis-ci.com/legal/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check hosted build queues separately from repository integrations and confirm API request limits."
+        }
+      }
+    },
+    {
+      "name": "Bitwarden",
+      "provider": "bitwarden",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:02.068Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 5,
+      "endpoint": "https://status.bitwarden.com/state_feed/feed",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 4011,
+      "responseMs": 490,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/bitwarden.json",
+      "testedDefinitionSha256": "6eeb6ac9444a54a58fa8e380c78f989458202404510b92a02372adc83f8a9792",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "bitwarden",
+        "name": "Bitwarden",
+        "category": "identity",
+        "homepage": "https://status.bitwarden.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.bitwarden.com/state_feed/feed",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://bitwarden.com/terms/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable event IDs and self-hosted versus hosted scope."
+        }
+      }
+    },
+    {
+      "name": "Clerk",
+      "provider": "clerk",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:02.559Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 8,
+      "endpoint": "https://status.clerk.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 11311,
+      "responseMs": 308,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/clerk.json",
+      "testedDefinitionSha256": "7ceb9c0d28dd7b040b7afd83cefb8dee6a1fcafddd1bb80ba7a79ba33bfb49b6",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "clerk",
+        "name": "Clerk",
+        "category": "identity",
+        "homepage": "https://status.clerk.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.clerk.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://clerk.com/legal/standard-terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Cisco Duo",
+      "provider": "duo",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:02.870Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 847,
+      "endpoint": "https://status.duo.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 330621,
+      "responseMs": 181,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/duo.json",
+      "testedDefinitionSha256": "ab3eeee25d084dbc8b0b0caf0a9a688eae88f5c23d9630427eaec9a6d8c18e40",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "duo",
+        "name": "Cisco Duo",
+        "category": "identity",
+        "homepage": "https://status.duo.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.duo.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://duo.com/legal/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate authentication and enrollment services. Do not collect tenant or user identifiers."
+        }
+      }
+    },
+    {
+      "name": "JumpCloud",
+      "provider": "jumpcloud",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:03.056Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 165,
+      "endpoint": "https://status.jumpcloud.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 58528,
+      "responseMs": 182,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/jumpcloud.json",
+      "testedDefinitionSha256": "ba8c63d23c0435b416a6e2cb6b9d93b00b60dc9931241cf4b0e34c5f5dffee21",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "jumpcloud",
+        "name": "JumpCloud",
+        "category": "identity",
+        "homepage": "https://status.jumpcloud.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.jumpcloud.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://jumpcloud.com/legal",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check directory and device service boundaries. Exclude organization identifiers and verify forwarding terms."
+        }
+      }
+    },
+    {
+      "name": "1Password",
+      "provider": "onepassword",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:03.240Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 88,
+      "endpoint": "https://status.1password.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 30947,
+      "responseMs": 114,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/onepassword.json",
+      "testedDefinitionSha256": "8acb9d05c0b82eb9e216d0e2c90bd1035eed4c33f8f8d7f053569bcaa50a8e29",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "onepassword",
+        "name": "1Password",
+        "category": "identity",
+        "homepage": "https://status.1password.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.1password.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://1password.com/legal/terms-of-service/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm regional account domains and distinguish sign-in from synchronization. Never request vault or account data."
+        }
+      }
+    },
+    {
+      "name": "WorkOS",
+      "provider": "workos",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:03.355Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 23,
+      "endpoint": "https://status.workos.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 7901,
+      "responseMs": 181,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/identity/workos.json",
+      "testedDefinitionSha256": "0e3a606d516559043338eb43c2c72364f151ae4a1a75b55a3dc8747730df3d19",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "workos",
+        "name": "WorkOS",
+        "category": "identity",
+        "homepage": "https://status.workos.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.workos.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://workos.com/legal/terms-of-service",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Resolve the automated download restriction with the publisher before any polling. Separate SSO and directory sync."
+        }
+      }
+    },
+    {
+      "name": "AARNet",
+      "provider": "aarnet",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:03.537Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 17,
+      "endpoint": "https://status.aarnet.edu.au/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 6423,
+      "responseMs": 229,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/isp/aarnet.json",
+      "testedDefinitionSha256": "d400bffec904eb1790a443ef5aa4f0786b04ac5aa46c34f26e7c541e9563dc85",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "aarnet",
+        "name": "AARNet",
+        "category": "isp",
+        "homepage": "https://status.aarnet.edu.au",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.aarnet.edu.au/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.aarnet.edu.au/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm AARNet polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Andrews & Arnold",
+      "provider": "andrews-arnold",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:03.767Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 9,
+      "endpoint": "https://aastatus.net/atom.cgi",
+      "mediaType": "application/xml",
+      "decodedBytes": 13237,
+      "responseMs": 494,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/isp/andrews-arnold.json",
+      "testedDefinitionSha256": "1b1713716c37384282486a89612b99a43af0cc4fd51e41ebb1d564f49db028f6",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "andrews-arnold",
+        "name": "Andrews & Arnold",
+        "category": "isp",
+        "homepage": "https://aastatus.net",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://aastatus.net/atom.cgi",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.aa.net.uk/legal/terms/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Atom dialect and network versus maintenance scope."
+        }
+      }
+    },
+    {
+      "name": "Sonic",
+      "provider": "sonic",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:42:04.265Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 10,
+      "endpoint": "https://sonicstatus.com/feed/",
+      "mediaType": "application/rss+xml; charset=UTF-8",
+      "decodedBytes": 20576,
+      "responseMs": 271,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/isp/sonic.json",
+      "testedDefinitionSha256": "e701cfcf0cb13259229790e63c8474b22c43a18e536379209f534eb181b78f21",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "sonic",
+        "name": "Sonic",
+        "category": "isp",
+        "homepage": "https://sonicstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://sonicstatus.com/feed/",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://help.sonic.com/hc/en-us/articles/235963988-Sonic-net-Policies",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify posts identify network events separately from general notices."
+        }
+      }
+    },
+    {
+      "name": "Zen Internet",
+      "provider": "zen-internet",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:42:04.539Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 0,
+      "endpoint": "https://status.zen.co.uk/rss/broadband-faults-rss.ashx",
+      "mediaType": "application/rss+xml; charset=utf-8",
+      "decodedBytes": 625,
+      "responseMs": 797,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/isp/zen-internet.json",
+      "testedDefinitionSha256": "3155a7007087afac844c04fb0bca7d50adf300dfcda5da8f2241dd38fc8ec407",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "zen-internet",
+        "name": "Zen Internet",
+        "category": "isp",
+        "homepage": "https://status.zen.co.uk/broadband/",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://status.zen.co.uk/rss/broadband-faults-rss.ashx",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.zen.co.uk/website-terms-of-use/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Broadband faults only. Keep the maintenance subscription separate."
+        }
+      }
+    },
+    {
+      "name": "Akamai CDN",
+      "provider": "akamai",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:05.337Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 94,
+      "endpoint": "https://www.akamaistatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 36151,
+      "responseMs": 108,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/akamai.json",
+      "testedDefinitionSha256": "ba77cb824c5a2e4d79188e5919e9ef405732f1133a506ec29ce6f487b93924fe",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "akamai",
+        "name": "Akamai CDN",
+        "category": "network",
+        "homepage": "https://www.akamaistatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.akamaistatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.akamaistatus.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Akamai CDN polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "bunny.net",
+      "provider": "bunny",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:05.447Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 31,
+      "endpoint": "https://status.bunny.net/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 10638,
+      "responseMs": 108,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/bunny.json",
+      "testedDefinitionSha256": "d3c0d79cffccb77393838f1795e451f1cdfec85a56c4635a23b34a41bb1687db",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "bunny",
+        "name": "bunny.net",
+        "category": "network",
+        "homepage": "https://status.bunny.net",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.bunny.net/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.bunny.net/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm bunny.net polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Cloudflare",
+      "provider": "cloudflare",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:05.557Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 558,
+      "endpoint": "https://www.cloudflarestatus.com/api/v2/summary.json",
+      "mediaType": "application/json",
+      "decodedBytes": 207070,
+      "responseMs": 113,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/cloudflare.json",
+      "testedDefinitionSha256": "435fa66806251e7533b31e2613856af6c4c8237f42e5de45b3d376ce1c80899e",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "cloudflare",
+        "name": "Cloudflare",
+        "category": "network",
+        "homepage": "https://www.cloudflarestatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.cloudflarestatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.cloudflare.com/policies/terms/",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: API polling documented; confirm retention and alert forwarding"
+        }
+      }
+    },
+    {
+      "name": "Fastly",
+      "provider": "fastly",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:42:05.676Z",
+      "httpStatus": 200,
+      "result": "invalid-payload",
+      "endpoint": "https://www.fastlystatus.com/rss/",
+      "mediaType": "application/xml",
+      "decodedBytes": 94756,
+      "responseMs": 309,
+      "futureEventCount": 1,
+      "latestFutureTimestamp": "2026-12-22T04:00:00.000Z",
+      "status": "response-only",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/fastly.json",
+      "testedDefinitionSha256": "236af4672a618c897dca857dd08478975bd83b96c2587cdb6d9e12957be354cf",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "fastly",
+        "name": "Fastly",
+        "category": "network",
+        "homepage": "https://www.fastlystatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://www.fastlystatus.com/rss/",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.fastlystatus.com",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Stop after homepage 403. Obtain access confirmation first."
+        }
+      }
+    },
+    {
+      "name": "ngrok",
+      "provider": "ngrok",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:05.997Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 24,
+      "endpoint": "https://status.ngrok.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 8808,
+      "responseMs": 262,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/ngrok.json",
+      "testedDefinitionSha256": "482eafa313c3a20b93d20f8c63d98ae870c98750a183e40c5d98d7c9d48391cc",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "ngrok",
+        "name": "ngrok",
+        "category": "network",
+        "homepage": "https://status.ngrok.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.ngrok.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://status.ngrok.com/api",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm ngrok polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Tailscale",
+      "provider": "tailscale",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:06.260Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 13,
+      "endpoint": "https://status.tailscale.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 11564,
+      "responseMs": 169,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/network/tailscale.json",
+      "testedDefinitionSha256": "40dff7895707536d577d08a769f00415e33de8f6988facbf1cf53a8b45407fbb",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "tailscale",
+        "name": "Tailscale",
+        "category": "network",
+        "homepage": "https://status.tailscale.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.tailscale.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://tailscale.com/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish control plane notices from customer network reachability. Keep tailnet data out of fixtures."
+        }
+      }
+    },
+    {
+      "name": "Better Stack",
+      "provider": "better-stack",
+      "source": "public",
+      "adapter": "better-stack",
+      "utc": "2026-12-17T14:42:06.430Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 7,
+      "endpoint": "https://status.betterstack.com/index.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 64317,
+      "responseMs": 495,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/better-stack.json",
+      "testedDefinitionSha256": "7eb2d278cc36b774f1753465d99870de3bbf0154452d15c4f7d1ef2cab708abb",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "better-stack",
+        "name": "Better Stack",
+        "category": "observability",
+        "homepage": "https://status.betterstack.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "better-stack",
+            "endpoint": "https://status.betterstack.com/index.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://betterstack.com/docs/uptime/status-pages/subscribing-to-status-updates/subscribing-to-api/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Better Stack polling, distribution, attribution and forwarding"
+        }
+      }
+    },
+    {
+      "name": "Datadog US1",
+      "provider": "datadog",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:06.928Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 20,
+      "endpoint": "https://status.datadoghq.com/history.atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 29881,
+      "responseMs": 132,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/datadog.json",
+      "testedDefinitionSha256": "8d955e3ac2ae8032e0a73c09932d34cf77bc189123bfbe69e87d6f5edb40dde4",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "datadog",
+        "name": "Datadog US1",
+        "category": "observability",
+        "homepage": "https://status.datadoghq.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.datadoghq.com/history.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.datadoghq.com/legal/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: US1 only. Do not extrapolate to other sites."
+        }
+      }
+    },
+    {
+      "name": "Grafana Cloud",
+      "provider": "grafana-cloud",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:07.061Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 608,
+      "endpoint": "https://status.grafana.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 220215,
+      "responseMs": 89,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/grafana-cloud.json",
+      "testedDefinitionSha256": "bff7e6178e34ec8b2521f3beeeb4fdf5f327aaea7b8800f642f633ec675a2fe8",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "grafana-cloud",
+        "name": "Grafana Cloud",
+        "category": "observability",
+        "homepage": "https://status.grafana.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.grafana.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://grafana.com/legal/terms/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish metrics and logs across cloud stacks. Exclude self-managed servers and confirm retention rights."
+        }
+      }
+    },
+    {
+      "name": "Honeycomb",
+      "provider": "honeycomb",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:07.155Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 15,
+      "endpoint": "https://status.honeycomb.io/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 5702,
+      "responseMs": 1615,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/honeycomb.json",
+      "testedDefinitionSha256": "bbb1669ba90977d529d6f3d591dffdd867dc0c9213c11d4752331e51e07d5623",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "honeycomb",
+        "name": "Honeycomb",
+        "category": "observability",
+        "homepage": "https://status.honeycomb.io",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.honeycomb.io/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.honeycomb.io/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify regional ingestion versus query coverage. Confirm storage and attribution rules."
+        }
+      }
+    },
+    {
+      "name": "incident.io",
+      "provider": "incident-io",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:08.771Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 7,
+      "endpoint": "https://status.incident.io/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 7880,
+      "responseMs": 353,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/incident-io.json",
+      "testedDefinitionSha256": "6c703123ce6ac5b415099892503f49a3b2bee149ea0424becba5c08d4d829b96",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "incident-io",
+        "name": "incident.io",
+        "category": "observability",
+        "homepage": "https://status.incident.io",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.incident.io/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://incident.io/legal/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Instatus",
+      "provider": "instatus",
+      "source": "public",
+      "adapter": "instatus",
+      "utc": "2026-12-17T14:42:09.128Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 0,
+      "endpoint": "https://instat.us/summary.json",
+      "mediaType": "application/json",
+      "decodedBytes": 68,
+      "responseMs": 159,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/instatus.json",
+      "testedDefinitionSha256": "90d4d80593addfeeff10d6df526a8bbe6dfe4c3257a26a19732374138f85fabb",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "instatus",
+        "name": "Instatus",
+        "category": "observability",
+        "homepage": "https://instat.us",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "instatus",
+            "endpoint": "https://instat.us/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://instatus.com/help/api/public-data",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: public summary documented; confirm publisher reuse terms"
+        }
+      }
+    },
+    {
+      "name": "New Relic",
+      "provider": "new-relic",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:09.288Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 115,
+      "endpoint": "https://status.newrelic.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 38481,
+      "responseMs": 158,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/new-relic.json",
+      "testedDefinitionSha256": "3b9d817d4f22c5badec24d60326314ca3411b416f2a7c171b23b1f5e6f66a5ed",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "new-relic",
+        "name": "New Relic",
+        "category": "observability",
+        "homepage": "https://status.newrelic.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.newrelic.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://newrelic.com/termsandconditions/website-terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "Sentry",
+      "provider": "sentry",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:09.448Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 47,
+      "endpoint": "https://status.sentry.io/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 16139,
+      "responseMs": 100,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/sentry.json",
+      "testedDefinitionSha256": "081d44292f9a99a91d8416eca9e7260729d4a5ed5dd728f1657110a2231885da",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "sentry",
+        "name": "Sentry",
+        "category": "observability",
+        "homepage": "https://status.sentry.io",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.sentry.io/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://sentry.io/terms/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish event ingestion and dashboard availability. Exclude project identifiers and customer event data."
+        }
+      }
+    },
+    {
+      "name": "Atlassian Statuspage",
+      "provider": "statuspage",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:09.549Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 52,
+      "endpoint": "https://metastatuspage.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 17627,
+      "responseMs": 844,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/observability/statuspage.json",
+      "testedDefinitionSha256": "0cd8561bf0fafa17e745054f6f34e77e9843d785c1c1231a7bd503f0568c5726",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "statuspage",
+        "name": "Atlassian Statuspage",
+        "category": "observability",
+        "homepage": "https://metastatuspage.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://metastatuspage.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.atlassian.com/legal",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "GoCardless",
+      "provider": "gocardless",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:10.393Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 8,
+      "endpoint": "https://www.gocardless-status.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 10865,
+      "responseMs": 285,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/payments/gocardless.json",
+      "testedDefinitionSha256": "6bf8b6b28116aa6c9a742dd8ea3eda4d3053270fdb2f38f1106b22f3507e7336",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "gocardless",
+        "name": "GoCardless",
+        "category": "payments",
+        "homepage": "https://www.gocardless-status.com/",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.gocardless-status.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://gocardless.com/legal",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Paddle",
+      "provider": "paddle",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:10.686Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 4,
+      "endpoint": "https://paddlestatus.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 7533,
+      "responseMs": 322,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/payments/paddle.json",
+      "testedDefinitionSha256": "6cc1bb622db62d1aa4ff32a3dbe9b224d26fcbc8e0cf3da7914628460bcebe79",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "paddle",
+        "name": "Paddle",
+        "category": "payments",
+        "homepage": "https://paddlestatus.com/",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://paddlestatus.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.paddle.com/legal/terms",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "PayPal",
+      "provider": "paypal",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:11.010Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 7,
+      "endpoint": "https://www.paypal-status.com/feed/atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 6915,
+      "responseMs": 279,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/payments/paypal.json",
+      "testedDefinitionSha256": "7d1d5cabb7623692103909402a6f23a80ae74b8d722f8f0a60b7ed4e139f91f1",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "paypal",
+        "name": "PayPal",
+        "category": "payments",
+        "homepage": "https://www.paypal-status.com/product/production",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.paypal-status.com/feed/atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.paypal.com/us/legalhub/paypal/home",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm production coverage and separate sandbox events."
+        }
+      }
+    },
+    {
+      "name": "Plaid",
+      "provider": "plaid",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:11.290Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 20,
+      "endpoint": "https://status.plaid.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 17991,
+      "responseMs": 348,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/payments/plaid.json",
+      "testedDefinitionSha256": "4179730ced42a692c115eebf678b73da52a61591ed793295a83f1fca842151e8",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "plaid",
+        "name": "Plaid",
+        "category": "payments",
+        "homepage": "https://status.plaid.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.plaid.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://plaid.com/legal/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Stripe",
+      "provider": "stripe",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:11.643Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 25,
+      "endpoint": "https://www.stripestatus.com/history.atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 31763,
+      "responseMs": 108,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/payments/stripe.json",
+      "testedDefinitionSha256": "8ae6cb8ed98e43ba1716697fcd7d74ec56aa51b9fc5c8fdc8b6e79b616ac4ca5",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "stripe",
+        "name": "Stripe",
+        "category": "payments",
+        "homepage": "https://status.stripe.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://www.stripestatus.com/history.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://stripe.com/legal/ssa",
+          "reviewedOn": "2026-12-15",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: documented reader feed; confirm distribution rights"
+        }
+      }
+    },
+    {
+      "name": "Anthropic",
+      "provider": "anthropic",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:11.761Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 10,
+      "endpoint": "https://status.claude.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 3787,
+      "responseMs": 63,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/anthropic.json",
+      "testedDefinitionSha256": "4e95e94aef00c875fec9a39acbe177fbd78bbb0fce1ac568c4c0e49cb952c82d",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "anthropic",
+        "name": "Anthropic",
+        "category": "saas",
+        "homepage": "https://status.claude.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.claude.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.anthropic.com/legal/commercial-terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate Claude applications from API incidents. Verify publisher scope and forwarding permissions."
+        }
+      }
+    },
+    {
+      "name": "Cloudinary",
+      "provider": "cloudinary",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:11.824Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 47,
+      "endpoint": "https://status.cloudinary.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 16890,
+      "responseMs": 169,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/cloudinary.json",
+      "testedDefinitionSha256": "58cb35941d7eba2bfa38ad648d39f7e2b6a3b6c12ab37115c29e3de5310fe6c1",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "cloudinary",
+        "name": "Cloudinary",
+        "category": "saas",
+        "homepage": "https://status.cloudinary.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.cloudinary.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://cloudinary.com/tos",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check upload and transformation services separately from cached media delivery. Confirm redistribution rights."
+        }
+      }
+    },
+    {
+      "name": "Contentful",
+      "provider": "contentful",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:11.994Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 37,
+      "endpoint": "https://www.contentfulstatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 13129,
+      "responseMs": 163,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/contentful.json",
+      "testedDefinitionSha256": "e74fc4b1e89bc7e5bb4244e8bc4f292cc2b44f734dfb0d2a18c596db66035b8a",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "contentful",
+        "name": "Contentful",
+        "category": "saas",
+        "homepage": "https://www.contentfulstatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.contentfulstatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.contentful.com/legal/",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish content delivery, management and preview components. Check attribution requirements."
+        }
+      }
+    },
+    {
+      "name": "HubSpot",
+      "provider": "hubspot",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:12.158Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 11,
+      "endpoint": "https://status.hubspot.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 4357,
+      "responseMs": 132,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/hubspot.json",
+      "testedDefinitionSha256": "5e4efc813de4ece391f64f4e59f00168962061f9b2d55babe627910d6c7bf9b2",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "hubspot",
+        "name": "HubSpot",
+        "category": "saas",
+        "homepage": "https://status.hubspot.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://status.hubspot.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://legal.hubspot.com/website-terms-of-use",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+        }
+      }
+    },
+    {
+      "name": "Hugging Face",
+      "provider": "hugging-face",
+      "source": "public",
+      "adapter": "rss",
+      "utc": "2026-12-17T14:42:12.290Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 25,
+      "endpoint": "https://status.huggingface.co/feed.atom",
+      "mediaType": "application/atom+xml; charset=utf-8",
+      "decodedBytes": 17568,
+      "responseMs": 487,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/hugging-face.json",
+      "testedDefinitionSha256": "fa4181c19a5bed0f166f260d658f4edeaefd726911776545c8ba000ad861c742",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "hugging-face",
+        "name": "Hugging Face",
+        "category": "saas",
+        "homepage": "https://status.huggingface.co",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "rss",
+            "endpoint": "https://status.huggingface.co/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://huggingface.co/terms-of-service",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Reserve for hosted application workloads. Verify Spaces coverage and automated reuse rights before considering substitution."
+        }
+      }
+    },
+    {
+      "name": "OpenAI",
+      "provider": "openai",
+      "source": "public",
+      "adapter": "atom",
+      "utc": "2026-12-17T14:42:12.780Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "events",
+      "count": 98,
+      "endpoint": "https://status.openai.com/feed.atom",
+      "mediaType": "application/atom+xml",
+      "decodedBytes": 98665,
+      "responseMs": 179,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/openai.json",
+      "testedDefinitionSha256": "4311db31cd468fffa55e39ff40f9438e168d770836bf8cf6217e0de60c2af513",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "openai",
+        "name": "OpenAI",
+        "category": "saas",
+        "homepage": "https://status.openai.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "atom",
+            "endpoint": "https://status.openai.com/feed.atom",
+            "coverage": "events",
+            "capabilities": [
+              "incidents"
+            ],
+            "intervalSeconds": 900,
+            "minimumSeconds": 900,
+            "requestsPerHour": 4,
+            "staleAfterSeconds": 2700
+          }
+        ],
+        "review": {
+          "termsUrl": "https://openai.com/policies/terms-of-use/",
+          "reviewedOn": "2026-12-17",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+        }
+      }
+    },
+    {
+      "name": "Sanity",
+      "provider": "sanity",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:12.973Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 33,
+      "endpoint": "https://www.sanity-status.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 15757,
+      "responseMs": 107,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/sanity.json",
+      "testedDefinitionSha256": "22aef8d7a00cf00fc5fc5dc07669acab807167a6ff5ea9f4e9c8fc3c58666274",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "sanity",
+        "name": "Sanity",
+        "category": "saas",
+        "homepage": "https://www.sanity-status.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.sanity-status.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.sanity.io/legal/tos",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify hosted API and content delivery coverage separately from customer-managed Studio deployments."
+        }
+      }
+    },
+    {
+      "name": "Shopify",
+      "provider": "shopify",
+      "source": "public",
+      "adapter": "statuspage",
+      "utc": "2026-12-17T14:42:13.081Z",
+      "httpStatus": 200,
+      "result": "valid",
+      "coverage": "snapshot",
+      "count": 9,
+      "endpoint": "https://www.shopifystatus.com/api/v2/summary.json",
+      "mediaType": "application/json; charset=utf-8",
+      "decodedBytes": 3078,
+      "responseMs": 101,
+      "status": "verified",
+      "schemaPath": "providers/schema.json",
+      "definitionPath": "providers/saas/shopify.json",
+      "testedDefinitionSha256": "9ce26d3236ecccb820bf75f3ed5ebbc17531740d5c1285a42ddfb8f6fad29942",
+      "definition": {
+        "schemaVersion": 1,
+        "id": "shopify",
+        "name": "Shopify",
+        "category": "saas",
+        "homepage": "https://www.shopifystatus.com",
+        "sources": [
+          {
+            "key": "public",
+            "adapter": "statuspage",
+            "endpoint": "https://www.shopifystatus.com/api/v2/summary.json",
+            "coverage": "snapshot",
+            "capabilities": [
+              "components",
+              "incidents",
+              "maintenance",
+              "impact"
+            ],
+            "intervalSeconds": 300,
+            "minimumSeconds": 300,
+            "requestsPerHour": 12,
+            "staleAfterSeconds": 900
+          }
+        ],
+        "review": {
+          "termsUrl": "https://www.shopify.com/legal/terms",
+          "reviewedOn": "2026-12-16",
+          "textPolicy": "facts-only",
+          "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Resolve automated collection restrictions before any feed access. Public status only, no store-specific accounts."
+        }
+      }
+    }
+  ]
+}

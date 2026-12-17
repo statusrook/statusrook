@@ -25,6 +25,6 @@
     "termsUrl": "https://cloud.google.com/terms",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public JSON feed use and volume"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm public JSON feed use and volume Live verified 2026-12-17T14:41:51.512Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

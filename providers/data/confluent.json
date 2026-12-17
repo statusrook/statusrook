@@ -26,6 +26,6 @@
     "termsUrl": "https://www.confluent.io/contracts/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit scope to cloud streaming and region-specific services. Identify applicable cloud contract and forwarding rights."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit scope to cloud streaming and region-specific services. Identify applicable cloud contract and forwarding rights. Live verified 2026-12-17T14:41:58.134Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

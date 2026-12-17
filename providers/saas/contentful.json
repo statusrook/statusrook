@@ -26,6 +26,6 @@
     "termsUrl": "https://www.contentful.com/legal/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish content delivery, management and preview components. Check attribution requirements."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish content delivery, management and preview components. Check attribution requirements. Live verified 2026-12-17T14:42:11.994Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

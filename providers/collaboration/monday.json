@@ -26,6 +26,6 @@
     "termsUrl": "https://monday.com/l/legal/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check regional versus product components and determine which service terms cover automated readers."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check regional versus product components and determine which service terms cover automated readers. Live verified 2026-12-17T14:41:56.185Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

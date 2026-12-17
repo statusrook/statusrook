@@ -26,6 +26,6 @@
     "termsUrl": "https://www.dropbox.com/terms",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate sync, web and developer API effects. Confirm permission to relay incident facts."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate sync, web and developer API effects. Confirm permission to relay incident facts. Live verified 2026-12-17T14:41:55.523Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

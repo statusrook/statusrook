@@ -23,6 +23,6 @@
     "termsUrl": "https://www.datadoghq.com/legal/",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: US1 only. Do not extrapolate to other sites."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: US1 only. Do not extrapolate to other sites. Live verified 2026-12-17T14:42:06.928Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

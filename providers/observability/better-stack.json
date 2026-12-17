@@ -24,6 +24,6 @@
     "termsUrl": "https://betterstack.com/docs/uptime/status-pages/subscribing-to-status-updates/subscribing-to-api/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Better Stack polling, distribution, attribution and forwarding"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Better Stack polling, distribution, attribution and forwarding Live verified 2026-12-17T14:42:06.430Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

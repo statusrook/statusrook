@@ -23,6 +23,6 @@
     "termsUrl": "https://status.postmarkapp.com",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map Postmark status fields in a dedicated parser."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map Postmark status fields in a dedicated parser. Live verified 2026-12-17T14:41:57.345Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

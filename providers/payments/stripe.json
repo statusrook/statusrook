@@ -23,6 +23,6 @@
     "termsUrl": "https://stripe.com/legal/ssa",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: documented reader feed; confirm distribution rights"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: documented reader feed; confirm distribution rights Live verified 2026-12-17T14:42:11.643Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://www.box.com/legal/termsofservice",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api. Live verified 2026-12-17T14:41:55.072Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

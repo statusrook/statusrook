@@ -24,6 +24,6 @@
     "termsUrl": "https://ocistatus.oraclecloud.com",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map regional component states only. This is not a full summary."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Map regional component states only. This is not a full summary. Live verified 2026-12-17T14:41:53.389Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

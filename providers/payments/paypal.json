@@ -23,6 +23,6 @@
     "termsUrl": "https://www.paypal.com/us/legalhub/paypal/home",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm production coverage and separate sandbox events."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm production coverage and separate sandbox events. Live verified 2026-12-17T14:42:11.010Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

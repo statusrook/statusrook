@@ -26,6 +26,6 @@
     "termsUrl": "https://www.snowflake.com/en/legal/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify region and cloud boundaries. Do not infer account availability from a global status."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify region and cloud boundaries. Do not infer account availability from a global status. Live verified 2026-12-17T14:41:59.289Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

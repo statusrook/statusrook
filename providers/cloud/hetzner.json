@@ -23,6 +23,6 @@
     "termsUrl": "https://www.hetzner.com/legal/terms-and-conditions/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit to the English feed. Confirm identifier stability and whether planned work and outages can be distinguished."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Limit to the English feed. Confirm identifier stability and whether planned work and outages can be distinguished. Live verified 2026-12-17T14:41:51.930Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

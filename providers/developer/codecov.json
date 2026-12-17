@@ -26,6 +26,6 @@
     "termsUrl": "https://about.codecov.io/terms-of-service-v1/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify current publisher terms for coverage uploads and report processing before relying on the older terms page."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify current publisher terms for coverage uploads and report processing before relying on the older terms page. Live verified 2026-12-17T14:42:00.146Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

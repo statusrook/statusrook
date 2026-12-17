@@ -26,6 +26,6 @@
     "termsUrl": "https://circleci.com/terms-of-service/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish hosted execution from customer-managed runners. Confirm commercial alert forwarding."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish hosted execution from customer-managed runners. Confirm commercial alert forwarding. Live verified 2026-12-17T14:42:00.032Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

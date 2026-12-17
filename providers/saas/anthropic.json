@@ -26,6 +26,6 @@
     "termsUrl": "https://www.anthropic.com/legal/commercial-terms",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate Claude applications from API incidents. Verify publisher scope and forwarding permissions."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate Claude applications from API incidents. Verify publisher scope and forwarding permissions. Live verified 2026-12-17T14:42:11.761Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -26,6 +26,6 @@
     "termsUrl": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm status-host terms and distributed use"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm status-host terms and distributed use Live verified 2026-12-17T14:42:00.939Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

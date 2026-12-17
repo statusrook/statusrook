@@ -26,6 +26,6 @@
     "termsUrl": "https://support.atlassian.com/statuspage/docs/what-are-the-different-apis-under-statuspage/",
     "reviewedOn": "2026-12-15",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Jira publisher use and product scope"
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Jira publisher use and product scope Live verified 2026-12-17T14:41:54.924Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

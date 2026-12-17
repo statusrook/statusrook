@@ -23,6 +23,6 @@
     "termsUrl": "https://tailscale.com/terms",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish control plane notices from customer network reachability. Keep tailnet data out of fixtures."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish control plane notices from customer network reachability. Keep tailnet data out of fixtures. Live verified 2026-12-17T14:42:06.260Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

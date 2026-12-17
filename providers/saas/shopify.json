@@ -26,6 +26,6 @@
     "termsUrl": "https://www.shopify.com/legal/terms",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Resolve automated collection restrictions before any feed access. Public status only, no store-specific accounts."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Resolve automated collection restrictions before any feed access. Public status only, no store-specific accounts. Live verified 2026-12-17T14:42:13.081Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

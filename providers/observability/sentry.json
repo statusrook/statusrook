@@ -26,6 +26,6 @@
     "termsUrl": "https://sentry.io/terms/",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish event ingestion and dashboard availability. Exclude project identifiers and customer event data."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish event ingestion and dashboard availability. Exclude project identifiers and customer event data. Live verified 2026-12-17T14:42:09.448Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -23,6 +23,6 @@
     "termsUrl": "https://www.fastlystatus.com",
     "reviewedOn": "2026-12-16",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Stop after homepage 403. Obtain access confirmation first."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Stop after homepage 403. Obtain access confirmation first. Response verified 2026-12-17T14:42:05.676Z: HTTP 200 with nonempty body. Adapter validation failed due to a future-dated RSS event; not a working verified provider."
   }
 }

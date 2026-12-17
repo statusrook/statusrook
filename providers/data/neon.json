@@ -23,6 +23,6 @@
     "termsUrl": "https://neon.com/platform-terms",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm page identity and incident GUIDs."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm page identity and incident GUIDs. Live verified 2026-12-17T14:41:58.623Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -23,6 +23,6 @@
     "termsUrl": "https://redis.io/legal/",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Redis Cloud scope and region identity."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Redis Cloud scope and region identity. Live verified 2026-12-17T14:41:58.861Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

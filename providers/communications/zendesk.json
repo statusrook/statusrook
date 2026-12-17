@@ -23,6 +23,6 @@
     "termsUrl": "https://status.zendesk.com",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check subdomain scope and explicit resolutions."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check subdomain scope and explicit resolutions. Live verified 2026-12-17T14:41:57.842Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }

@@ -23,6 +23,6 @@
     "termsUrl": "https://gocardless.com/legal",
     "reviewedOn": "2026-12-17",
     "textPolicy": "facts-only",
-    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed. Live verified 2026-12-17T14:42:10.393Z: HTTP 200, nonempty response, production adapter validation passed."
   }
 }
