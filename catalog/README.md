@@ -25,6 +25,6 @@ Redis publishes over 3,000 entries without GUIDs. Its parser uses stable item li
 
 All 101 endpoints were checked through the production request and parser code. After correcting the three format differences above, 100 had a valid response. The sanitized [results](live-checks.jsonl) include the initial pass and targeted diagnostics.
 
-Fastly remains rejected by the common future-timestamp check. Its RSS contains an item dated December 22 while the check ran on December 17. The XML parses, but treating that timestamp as an already-reported event would be incorrect. Its implementation and synthetic tests are present. Feed-specific maintenance semantics require further mapping before live acceptance.
+The initial Fastly check rejected an RSS item dated December 22 during the December 17 run. RSS permits future publication dates. The corrected parser defers such items until publication and fetches unconditionally while any are deferred. It does not invent a maintenance schedule or report future items as current incidents. The initial verification results are retained as historical evidence.
 
 Single-response validation does not establish full incident lifecycle coverage or long-term availability.

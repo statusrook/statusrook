@@ -128,3 +128,49 @@ test('Instatus compact operational summary provides only a page signal', () => {
   for (const status of ['HASISSUES', 'UNDERMAINTENANCE'])
     assert.throws(() => parse(instatusSummary, { page: { ...page, status } }))
 })
+
+test('RSS defers future publications and publishes them once due without permitting premature conditional hits', async () => {
+  const { evaluate } = await import('../src/poll/result.mjs')
+  const now = new Date('2026-12-17T12:00:00Z')
+  const future = 'Tue, 22 Dec 2026 04:00:00 +0000'
+  const past = 'Wed, 16 Dec 2026 04:00:00 +0000'
+  const item = (key, date) => '<item><guid>' + key + '</guid><pubDate>' + date + '</pubDate></item>'
+  const body = Buffer.from('<rss><channel>' + item('past', past) + item('future', future) + '</channel></rss>')
+  const source = { adapter: 'rss', coverage: 'events', staleAfterSeconds: 2700 }
+  const response = { status: 200, headers: { 'content-type': 'application/rss+xml', etag: '"same"',
+    'last-modified': 'Wed, 16 Dec 2026 04:00:00 GMT' }, body }
+  const job = { source, horizon: 2700 }
+  const before = evaluate(job, response, now, feed('rss'))
+  assert.equal(before.error, undefined)
+  assert.equal(before.result.count, 1)
+  assert.equal(before.result.deferredCount, 1)
+  assert.equal(before.result.deferredUntil, '2026-12-22T04:00:00.000Z')
+  assert.equal(before.etag, null)
+  assert.equal(before.modified, null)
+  const due = evaluate(job, response, new Date('2026-12-22T04:00:00Z'), feed('rss'))
+  assert.equal(due.result.count, 2)
+  assert.equal(due.result.deferredCount, undefined)
+  assert.equal(due.etag, '"same"')
+  assert.equal(due.result.incidents[1].phase, 'open')
+  assert.equal(before.result.incidents[0].key, due.result.incidents[0].key)
+  assert.equal(evaluate(job, { ...response, body: Buffer.from('<rss><channel>' + item('bad','invalid') + '</channel></rss>') },
+    now, feed('rss')).error, 'invalid-payload')
+})
+
+test('RSS future-only feeds remain event evidence and input limits include deferred entries', async () => {
+  const { evaluate } = await import('../src/poll/result.mjs')
+  const now = new Date('2026-12-17T12:00:00Z')
+  const item = '<item><guid>future</guid><pubDate>Tue, 22 Dec 2026 04:00:00 +0000</pubDate></item>'
+  const response = { status: 200, headers: { 'content-type': 'application/rss+xml' },
+    body: Buffer.from('<rss><channel>' + item + '</channel></rss>') }
+  const job = { source: { adapter: 'rss', coverage: 'events' }, horizon: 2700 }
+  const result = evaluate(job, response, now, feed('rss'))
+  assert.deepEqual(result.result.incidents, [])
+  assert.equal(result.result.coverage, 'events')
+  assert.equal(result.result.impact, undefined)
+  assert.equal(evaluate(job, { ...response, body: Buffer.from('<rss><channel>' + item.repeat(2001) + '</channel></rss>') },
+    now, feed('rss')).error, 'invalid-payload')
+  const atom = { ...response, headers: { 'content-type': 'application/atom+xml' },
+    body: Buffer.from('<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>future</id><updated>2026-12-22T04:00:00Z</updated></entry></feed>') }
+  assert.equal(evaluate(job, atom, now, feed('atom')).error, 'invalid-payload')
+})

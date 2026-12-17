@@ -49,6 +49,7 @@ export async function probeProvider(provider, { transport = request, now = () =>
       if (evaluated.result) {
         result.coverage = evaluated.result.coverage
         result.count = evaluated.result.count
+        if (evaluated.result.deferredCount) result.deferredItems = evaluated.result.deferredCount
       }
       if (evaluated.retryAt) result.retryAfter = evaluated.retryAt.toISOString()
     } catch (error) {

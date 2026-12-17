@@ -40,6 +40,6 @@ The root pnpm build command runs live checks after compilation. Application CI a
 
 HTTP errors, transport failures, schema drift, invalid timestamps, stale response metadata and parser errors fail the live suite and block the build. The test name identifies the provider and the failure includes source-level diagnostic metadata. An upstream outage can therefore turn a build red even if the application code has not changed. Re-run only after respecting the source's backoff and request limits.
 
-At implementation time, 100 of 101 endpoints validated. Fastly's RSS had an item dated December 22 during the December 17 run. Its live test fails under the collector's future-timestamp rule. There is no exception that converts this failure to a pass.
+The initial run validated 100 of 101 endpoints. Fastly exposed a parser bug because RSS permits future publication dates. The corrected RSS parser defers future items until their publication time, without reporting them as current incidents. Conditional caching is disabled while items are deferred. Live tests remain blocking for actual transport, format and parsing failures.
 
 A live poll proves current reachability and payload compatibility. Unit and integration fixtures cover lifecycle behavior that a quiet feed cannot demonstrate.

@@ -38,7 +38,7 @@ export function evaluate(job, response, now, parser) {
   }
   try {
     if (!body?.length || modified > now) throw new Error()
-    const result = parser(body, headers, job.source)
+    const result = parser(body, headers, job.source, now)
     if (
       result.coverage !== job.source.coverage ||
       result.incidents?.some((item) => Date.parse(item.reportedAt) > +now) ||
@@ -51,7 +51,8 @@ export function evaluate(job, response, now, parser) {
           +now - result.timestamp >= job.horizon * 1000))
     )
       throw new Error()
-    return { ...cache, digest: createHash('sha256').update(body).digest(), etag, modified, result }
+    return { ...cache, digest: createHash('sha256').update(body).digest(), etag: result.deferredUntil ? null : etag,
+      modified: result.deferredUntil ? null : modified, result }
   } catch {
     return { error: 'invalid-payload', retryAt }
   }

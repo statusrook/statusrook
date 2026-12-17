@@ -155,3 +155,6 @@ The collector rejects writable directories and files, links, files over 32 KiB, 
 ### XML event feed validation
 
 RSS items must be direct children of the channel. Atom entries must be direct children of the Atom feed. Reject a misplaced item or entry even when other events are valid. Otherwise a change in document structure could be mistaken for a successful empty observation. Namespaced Atom links remain valid metadata. A changed title updates the event fingerprint without revealing the text or implying resolution.
+
+
+RSS pubDate values may be in the future under the [RSS specification](https://www.rssboard.org/rss-specification#ltpubdategtSubelementOfLtitemgt). The RSS adapter defers those items until their publication time and reports the deferred count. It still validates identity, XML and timestamps and counts deferred entries against input limits. Deferred items cannot open or resolve incidents early. Conditional validators are cleared while deferred items exist so a 304 cannot prevent their later publication. Atom and cloud formats retain their existing future-timestamp rejection.
