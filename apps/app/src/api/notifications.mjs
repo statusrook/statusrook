@@ -1,3 +1,4 @@
+import { chatKinds } from '../notifications/chat.mjs'
 import { createHmac, randomUUID } from 'node:crypto'
 import { transaction } from '@statusrook/db'
 import { resolve } from '@statusrook/shared/network'
@@ -140,7 +141,7 @@ async function saveChannel(db, key, prior, b, remove, config) {
   }
   shape(b, ['kind', 'label', 'enabled', 'secretConfig'])
   check(
-    typeof b.enabled === 'boolean' && ['smtp', 'webhook'].includes(b.kind) && (!prior || b.kind === prior.kind),
+    typeof b.enabled === 'boolean' && ['smtp', 'webhook', ...chatKinds].includes(b.kind) && (!prior || b.kind === prior.kind),
   )
   if (!config.ring) throw new Problem(503, 'Destination keyring unavailable')
   const label = nameInput(b.label)

@@ -63,3 +63,9 @@ Run `bash tests/integration/run.sh` for the PostgreSQL check in `poll.test.mjs`.
 - Run `bash tests/integration/run.sh` for #57–59. The synthetic issuer suite exercises administrator binding, duplicate and stale edits, replacement, session revocation, removal, audit entries and local reset during an outage. The restore drill verifies the updated migration history.
 - Run `node --test tests/integration/reports.test.mjs` for the 60-minute reference case, disabled intervals, scope changes, event deduplication, maintenance overlap, range limits and spreadsheet formula escaping. The PostgreSQL web suite compares streamed CSV and JSON for the same UTC window.
 - Run `pnpm exec playwright test tests/e2e/catalog.spec.mjs` for the admin controls and the mobile report flow. The latter checks that the downloaded CSV preserves the displayed totals without repeating the request.
+
+### Chat, token and cleanup checks
+
+Run `node --test apps/app/test/transports.test.mjs` with Node 24 and OpenSSL. The local TLS receiver exercises Slack escaping and rejection, Discord wait confirmation and throttling, and Teams signed query preservation and card structure. No vendor credentials are required. For Teams also follow the [authorized workflow verification](../docs/architecture/notifications.md#chat-destinations) before closing #62.
+
+Run `bash tests/integration/run.sh` with Docker. The alerts suite checks independent channel cooldowns and retention of pending attempts. The web suite checks token ownership, scope boundaries, expiry, replay without redisclosing a secret, revocation, pagination and rollback followed by a successful cleanup retry.

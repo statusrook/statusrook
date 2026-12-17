@@ -70,3 +70,9 @@ Filter by providerId, monitorId, componentId and regionId. Each monitor contribu
 Each row reports monitored, known, unknown, impacted and maintenance seconds. Coverage is known time divided by monitored time. Overlapping impacts count once per monitor. Maintenance can overlap impact. Missing or expired evidence remains unknown. Event counts use distinct incident IDs, the recorded scope and first observation through observed closure. New incidents were first seen within the selected monitored time. Maintenance events are counted separately. These measures describe observations and cannot establish an SLA.
 
 Use `Accept: text/csv` for a streamed export. Both formats include UTC bounds, observation provenance, filter IDs and the same per-monitor totals. The UI displays durations in minutes and downloads its existing snapshot to avoid changes between requests. The server allows two concurrent calculations per user per process. A 422 indicates that the selection exceeds processing limits. Narrow the time window or filter by monitor.
+
+### Personal read tokens
+
+Use a recently authenticated HTTPS session, same Origin, CSRF header and fresh Idempotency-Key to POST to `/api/v1/tokens`. Supply a nonempty array of distinct scopes in `scopes` and an explicit RFC 3339 `expiresAt` within 90 days. Prefer 30 days. Store the returned `secret` immediately. Repeating the same key and body within 24 hours returns only the ID. Revoke and replace a lost secret.
+
+Use the Authorization header with the Bearer scheme on GET requests. The overview uses `status:read`, providers use `catalog:read`, incidents and revisions use `history:read` and reports use `reports:read`. A session cookie cannot expand token access. List your own tokens with GET on the collection. Read an individual token by ID and use its ETag in If-Match to DELETE it with session credentials, recent authentication and CSRF protection. Revocation takes effect on the next request.

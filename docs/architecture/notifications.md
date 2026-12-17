@@ -57,3 +57,13 @@ function verify(headers, raw, secret) {
 ```
 
 Handle invalid JSON as a rejected delivery. Store each verified ID and the downstream action in one transaction. Keep the IDs for at least 24 hours and acknowledge repeats without repeating the action. Automatic retries retain the same body and ID and compute a fresh signature. Manual replays intentionally use a new ID.
+
+### Chat destinations
+
+Administrators choose Slack, Discord or Teams Workflow and enter the full secret URL in the connection editor. Store this value only in the encrypted configuration. Rotate it at the provider and replace the connection if exposed. Do not put webhook URLs in tickets, logs or screenshots. The sender pins validated public addresses, refuses redirects and discards response content after checking confirmation. Test in a dedicated authorized channel before attaching rules.
+
+* Slack accepts an incoming webhook on hooks.slack.com. The receiver must return HTTP 200 with `ok`. A 404 or 410 is terminal. Replace a revoked hook before replaying. A 429 pauses that destination according to Retry-After.
+* Discord accepts discord.com webhook URLs without query parameters. The sender adds `wait=true` and checks the returned message ID. Configure one destination per webhook so rules share its cooldown. An exhausted bucket delays further sends even after successful delivery.
+* Teams requires a signed Power Platform URL for the **When a Teams webhook request is received** trigger with **Anyone** selected. Use only where tenant policy permits this setting. Tenant and named-user triggers require an identity token this sender cannot provide. Keep those restrictions in place when required. The flow must post the received Adaptive Card to the chosen Teams channel. HTTP acceptance confirms trigger receipt only. Verify the run history and actual card separately.
+
+Assign a second owner with channel access before activation. If the original owner leaves, have the co-owner reconnect the Teams action using an authorized account, confirm the channel, enable the flow, update the encrypted URL if regenerated and verify delivery with a test. If no owner remains, ask the Power Platform administrator to reassign the flow and repair its connections. Record a sanitized run ID and receipt time for the authorized test.

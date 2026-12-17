@@ -1,3 +1,4 @@
+import { chatKinds, chatUrl, chatMessage, confirmation } from './chat.mjs'
 import tls from 'node:tls'
 import { createHmac } from 'node:crypto'
 import { Agent, request } from 'node:https'
@@ -14,6 +15,10 @@ function clean(text) {
 }
 export function validateDestination(kind, c) {
   check(c && typeof c === 'object' && !Array.isArray(c))
+  if (chatKinds.includes(kind)) {
+    check(Object.keys(c).length === 1 && clean(c.url))
+    return chatUrl(kind, c.url).hostname
+  }
   if (kind === 'webhook') {
     check(Object.keys(c).every((k) => ['url', 'signingSecret'].includes(k)))
     check(clean(c.signingSecret) && Buffer.byteLength(c.signingSecret) >= 32 && clean(c.url))
@@ -27,7 +32,8 @@ export function validateDestination(kind, c) {
   check((c.port === 465 && c.tls === 'implicit') || (c.port === 587 && c.tls === 'starttls'))
   check((c.username === undefined && c.password === undefined) || (clean(c.username) && clean(c.password)))
   check(Array.isArray(c.to) && c.to.length > 0 && c.to.length <= 20)
-  for (const address of [c.from, ...c.to]) check(clean(address) && address.length <= 254 && email.test(address))
+  for (const address of [c.from, ...c.to])
+    check(clean(address) && address.length <= 254 && email.test(address))
   check(new Set(c.to.map((s) => s.toLowerCase())).size === c.to.length)
   return publicUrl('https://' + c.host).hostname
 }
@@ -76,14 +82,34 @@ export function signedRequest(c, payload, timestamp) {
   }
 }
 
-function post(url, agent, signal, { body, headers }) {
+function post(url, agent, signal, { body, headers }, kind) {
   return new Promise((accept, reject) => {
     const req = request(url, { method: 'POST', signal, agent, headers, maxHeaderSize: 16384 }, (res) => {
       const status = res.statusCode
       const retry = res.headers['retry-after']
-      const retryAfterSeconds =
+      let retryAfterSeconds =
         retry && /^\d+$/.test(retry) ? Number(retry) : (Date.parse(retry) - Date.now()) / 1000
-      // No receiver response content is needed or retained.
+      if (kind === 'discord' && res.headers['x-ratelimit-remaining'] === '0') {
+        const reset = Number(res.headers['x-ratelimit-reset-after'])
+        if (Number.isFinite(reset)) retryAfterSeconds = Math.max(retryAfterSeconds || 0, reset)
+      }
+      if (kind === 'slack' || kind === 'discord') {
+        const chunks = []
+        let size = 0
+        res.on('error', reject)
+        res.on('aborted', () => reject(new Error('network')))
+        res.on('data', (chunk) => {
+          size += chunk.length
+          if (size > 65536) {
+            accept(status >= 300 ? { status, retryAfterSeconds } : { error: 'unconfirmed' })
+            res.destroy()
+          } else chunks.push(chunk)
+        })
+        res.on('end', () =>
+          accept(confirmation(kind, status, Buffer.concat(chunks).toString(), retryAfterSeconds)),
+        )
+        return
+      }
       res.destroy()
       accept({ status, retryAfterSeconds })
     })
@@ -93,21 +119,33 @@ function post(url, agent, signal, { body, headers }) {
 }
 
 export function transports({ lookup = resolve, httpsDial = dial, smtpConnect = connect, ca } = {}) {
-  return {
-    async webhook(c, payload, signal) {
-      const agent = new Agent({ keepAlive: false })
-      try {
-        const host = validateDestination('webhook', c)
-        const address = await lookup(host, signal)
-        signal.throwIfAborted()
-        agent.createConnection = (_, done) => httpsDial(host, address, signal, done)
-        return await post(new URL(c.url), agent, signal, signedRequest(c, payload, Math.floor(Date.now() / 1000)))
-      } catch (error) {
-        return failure(error)
-      } finally {
-        agent.destroy()
+  const send = (kind) => async (c, payload, signal) => {
+    const agent = new Agent({ keepAlive: false })
+    try {
+      const host = validateDestination(kind, c)
+      const address = await lookup(host, signal)
+      signal.throwIfAborted()
+      agent.createConnection = (_, done) => httpsDial(host, address, signal, done)
+      if (kind !== 'webhook') {
+        const body = Buffer.from(JSON.stringify(chatMessage(kind, payload)))
+        const headers = { 'Content-Type': 'application/json', 'Content-Length': body.length }
+        return await post(chatUrl(kind, c.url), agent, signal, { body, headers }, kind)
       }
-    },
+      return await post(
+        new URL(c.url),
+        agent,
+        signal,
+        signedRequest(c, payload, Math.floor(Date.now() / 1000)),
+      )
+    } catch (error) {
+      return failure(error)
+    } finally {
+      agent.destroy()
+    }
+  }
+  return {
+    webhook: send('webhook'),
+    ...Object.fromEntries(chatKinds.map((kind) => [kind, send(kind)])),
     async smtp(c, payload, signal, previous = {}, checkpoint = async () => {}) {
       const slots = { ...previous }
       try {
@@ -153,7 +191,11 @@ export function transports({ lookup = resolve, httpsDial = dial, smtpConnect = c
                   signal,
                   (error, socket) => done(error, { connection: socket, secured: true }),
                   (opts) =>
-                    tls.connect({ ...opts, ca, socket: smtpConnect({ host: address, port: c.port, signal }) }),
+                    tls.connect({
+                      ...opts,
+                      ca,
+                      socket: smtpConnect({ host: address, port: c.port, signal }),
+                    }),
                 )
               }
               const socket = smtpConnect({ host: address, port: c.port, signal })

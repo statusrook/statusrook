@@ -116,6 +116,45 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.deepEqual((await req('GET','/api/v1/setup')).json(),{claimed:true})
   })
 
+  await t.test('scoped token, secret-free replay, conditional revocation and transactional expiry',async()=>{
+    const path='/api/v1/tokens'
+    const body={scopes:['status:read'],expiresAt:new Date(Date.now()+3600000).toISOString()}
+    const headers={'idempotency-key':randomUUID()}
+    const issue=()=>req('POST',path,{session:admin,headers,body})
+    const created=await issue()
+    assert.equal(created.statusCode,201)
+    const {id,secret}=created.json()
+    assert.ok(secret)
+    assert.deepEqual((await issue()).json(),{id})
+    const read=(route,token=secret)=>req('GET',route,{session:admin,headers:{authorization:'Bearer '+token}})
+    assert.equal((await read('/api/v1/overview')).statusCode,200)
+    assert.equal((await read('/api/v1/providers')).statusCode,403)
+    assert.equal((await read('/api/v1/users')).statusCode,403)
+    assert.equal((await read(path)).statusCode,403)
+    const url=path+'/'+id
+    const item=await req('GET',url,{session:admin})
+    assert.equal(item.statusCode,200)
+    assert.ok(!item.body.includes(secret))
+    const revoke=tag=>req('DELETE',url,{session:admin,headers:{'if-match':tag}})
+    assert.equal((await revoke('wrong')).statusCode,412)
+    assert.equal((await revoke(item.headers.etag)).statusCode,204)
+    assert.equal((await read('/api/v1/overview')).statusCode,401)
+    headers['idempotency-key']=randomUUID()
+    const expired=(await issue()).json()
+    await owner.query('UPDATE app.api_token SET expires_at=now() WHERE id=$1',[expired.id])
+    assert.equal((await read('/api/v1/overview',expired.secret)).statusCode,401)
+    await assert.rejects(transaction(pool,async db=>{
+      await db.query('SELECT app.prune_expired()')
+      assert.equal((await db.query('SELECT FROM app.api_token WHERE id=$1',[expired.id])).rowCount,0)
+      throw new Error('interrupted')
+    }),/interrupted/)
+    assert.equal((await pool.query('SELECT FROM app.api_token WHERE id=$1',[expired.id])).rowCount,1)
+    await pool.query('SELECT app.prune_expired()')
+    assert.equal((await pool.query('SELECT FROM app.api_token WHERE id=$1',[expired.id])).rowCount,0)
+    assert.equal((await pool.query('SELECT FROM app.api_token WHERE id=$1',[id])).rowCount,1)
+    assert.ok(!(await req('GET','/api/v1/audit',{session:admin})).body.includes(secret))
+  })
+
   await t.test('catalog filters, bounded scopes, monitor history and independent health episodes',async()=>{
     const component=randomUUID(),region=randomUUID(),other=randomUUID()
     await owner.query(`INSERT INTO catalog.provider(id,name,aliases,category,homepage,definition_hash,capabilities)
@@ -291,6 +330,25 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
     assert.equal((await req('GET','/api/v1/health',{session:people.viewer})).statusCode,403)
     assert.equal((await req('GET','/api/v1/health',{session:people.operator})).statusCode,200)
     assert.equal((await req('GET','/api/v1/health',{session:admin})).statusCode,200)
+    await t.test('viewer read scopes, owner isolation and bound pagination',async()=>{
+      const path='/api/v1/tokens'
+      const session=people.viewer
+      const body={scopes:['catalog:read','history:read','reports:read'],expiresAt:new Date(Date.now()+3600000).toISOString()}
+      const issue=async()=>req('POST',path,{session,headers:{'idempotency-key':randomUUID()},body})
+      const {id,secret}=(await issue()).json()
+      assert.equal((await issue()).statusCode,201)
+      const read=route=>req('GET','/api/v1/'+route,{headers:{authorization:'Bearer '+secret}})
+      for(const route of ['providers','incidents','reports?preset=24h']) assert.equal((await read(route)).statusCode,200,route)
+      assert.equal((await read('overview')).statusCode,403)
+      assert.equal((await req('GET',path+'/'+id,{session:admin})).statusCode,404)
+      const page=(await req('GET',path+'?limit=1',{session})).json()
+      assert.ok(page.nextCursor)
+      const next=path+'?limit=1&cursor='+page.nextCursor
+      assert.equal((await req('GET',next,{session:admin})).statusCode,400)
+      const last=(await req('GET',next,{session})).json()
+      assert.equal(last.nextCursor,null)
+      assert.notEqual(last.items[0].id,page.items[0].id)
+    })
     await t.test('notification editor, preview, rotation, test isolation, history and audited replay',async()=>{
       const operator=people.operator
       const path='/api/v1/'
@@ -302,6 +360,20 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
         return response.json()
       }
       const secret=randomBytes(32).toString('hex')
+      for (const [kind,url] of Object.entries({
+        slack:'https://hooks.slack.com/services/T/B/'+secret,
+        discord:'https://discord.com/api/webhooks/123/'+secret,
+        teams:'https://example.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/abc/triggers/manual/paths/invoke?sp=%2Ftriggers&sig='+secret
+      })) {
+        const input={kind,label:kind,enabled:false,secretConfig:{url}}
+        assert.equal((await post('channels',input)).statusCode,403)
+        const result=await post('channels',input,admin)
+        assert.equal(result.statusCode,201)
+        assert.ok(!result.body.includes(secret))
+        const resource='channels/'+result.json().id
+        assert.ok(!JSON.stringify(await get(resource)).includes(secret))
+        assert.equal((await call('DELETE',resource,admin,undefined,{'if-match':'"1"'})).statusCode,204)
+      }
       const body={kind:'webhook',enabled:true,label:'Alerts',secretConfig:{url:'https://notify.example.org/private',signingSecret:secret}}
       assert.equal((await post('channels',body)).statusCode,403)
       assert.equal((await post('channels',{...body,secretConfig:{...body.secretConfig,url:'https://127.0.0.1/'}},admin)).statusCode,422)
