@@ -198,9 +198,17 @@ def check_candidate_signature(channel):
             raise ValueError("Signature accepted substituted candidate")
 
 
+def push_channel():
+    channels = {"refs/heads/stg": "stg", "refs/heads/main": "beta"}
+    ref = os.environ["GITHUB_REF"]
+    require(os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REPOSITORY"] == REPO
+            and ref in channels, "Expected upstream stg or main push")
+    return channels[ref]
+
+
 def publish():
-    ref = os.environ["GITHUB_REF_NAME"]
-    channel = {"stg": "stg", "main": "beta"}[ref]
+    channel = push_channel()
+    ref = os.environ["GITHUB_REF"].removeprefix("refs/heads/")
     sha = os.environ["GITHUB_SHA"]
     data = public_export.build(sha)
     inputs = {s + suffix for s in SERVICES for suffix in
@@ -298,8 +306,9 @@ def stable(promote):
     sha, ver = os.environ["BETA_SHA"], os.environ["VERSION"]
     require(re.fullmatch(GIT_SHA, sha), "Expected full beta SHA")
     target = version(ver)
-    require(os.environ["GITHUB_REF"] == "refs/heads/main" and os.environ["GITHUB_REPOSITORY"] == REPO,
-            "Releases require the upstream main workflow")
+    require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and
+            os.environ["GITHUB_REF"] == "refs/heads/main" and os.environ["GITHUB_REPOSITORY"] == REPO,
+            "Stable requires manual dispatch on upstream main")
     run("git", "merge-base", "--is-ancestor", sha, "HEAD")
     tag = "v" + ver
     for previous in output("git", "tag", "--list", "v*").splitlines():
@@ -323,6 +332,8 @@ def stable(promote):
         run("gh", "run", "download", str(rid), "--repo", REPO, "-n", f"beta-{sha}-{attempt}", "-D", DIR)
     record = validate_evidence(sha, rid, attempt)
     images = record["images"]
+    data = json.loads((DIR / "catalog.json").read_text())
+    require(data["sha"] == sha and len(data["providers"]) >= 100, "Stable catalog must contain 100+ providers")
     if not promote:
         for service, index in images.items():
             require(scan(service, index, False) == json.loads((DIR / (service+".platforms.json")).read_text()),
@@ -330,8 +341,6 @@ def stable(promote):
         return
 
     require(api("commits/main")["sha"] == os.environ["GITHUB_SHA"], "Re-dispatch from latest main")
-    data = json.loads((DIR / "catalog.json").read_text())
-    require(data["sha"] == sha and len(data["providers"]) >= 100, "Stable catalog must contain 100+ providers")
     check_immutable(images, tag)
     write("website.json", {**data, "version": tag})
     require((DIR / "website.json").stat().st_size <= 8*1024*1024, "Export exceeds import size limit")

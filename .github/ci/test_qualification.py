@@ -74,6 +74,48 @@ class LogTests(unittest.TestCase):
 
 
 class PromotionTests(unittest.TestCase):
+    def test_push_and_manual_release_are_disjoint(self):
+        for event, ref, repo, expected in [
+            ("push", "refs/heads/main", release.REPO, "beta"),
+            ("push", "refs/heads/stg", release.REPO, "stg"),
+            ("push", "refs/tags/v1.2.3", release.REPO, None),
+            ("pull_request", "refs/heads/main", release.REPO, None),
+            ("workflow_dispatch", "refs/heads/stg", release.REPO, None),
+            ("push", "refs/heads/main", "fork/statusrook", None),
+        ]:
+            with self.subTest(event=event, ref=ref, repo=repo), patch.dict(
+                os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_REPOSITORY=repo,
+                BETA_SHA="a"*40, VERSION="1.2.3"
+            ), patch.object(release, "run") as run:
+                if expected:
+                    self.assertEqual(release.push_channel(), expected)
+                else:
+                    with self.assertRaises(ValueError):
+                        release.publish()
+                with self.assertRaisesRegex(ValueError, "manual dispatch"):
+                    release.stable(True)
+                run.assert_not_called()
+
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/main", GITHUB_REPOSITORY=release.REPO):
+            with self.assertRaisesRegex(ValueError, "push"):
+                release.publish()
+
+    def test_workflow_publication_boundaries(self):
+        import yaml
+        def workflow(name):
+            return yaml.load(Path(f".github/workflows/{name}.yml").read_text(), Loader=yaml.BaseLoader)
+        app = workflow("ci")
+        stable = workflow("stable")
+        self.assertEqual(set(stable["on"]), {"workflow_dispatch"})
+        self.assertEqual(stable["env"]["BETA_SHA"], "${{ inputs.beta_sha || github.sha }}")
+        self.assertEqual(stable["jobs"]["promote"]["needs"], "verify")
+        self.assertEqual(stable["jobs"]["promote"]["environment"], "docker-stable")
+        self.assertNotIn("docker/build-push-action", str(stable))
+        self.assertEqual(app["on"]["push"]["branches"], ["stg", "main"])
+        self.assertIn("github.event_name == 'push'", app["jobs"]["candidates"]["if"])
+        self.assertEqual(app["jobs"]["publish"]["needs"], "acceptance")
+
     def test_public_metadata_and_checksums(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIR", Path(tmp)), \
                 patch.object(release, "urlopen") as get:
@@ -117,7 +159,7 @@ class PromotionTests(unittest.TestCase):
 
     def test_stable_signing_and_draft_recovery(self):
         sha = "a"*40
-        env = dict(BETA_SHA=sha, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", BETA_SHA=sha, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
                    GITHUB_REPOSITORY=release.REPO, GITHUB_SHA=sha)
         source = dict(head_sha=sha, head_repository={"full_name": release.REPO}, path=".github/workflows/ci.yml",
                       id=12, run_attempt=1, event="push", conclusion="success", head_branch="main")
@@ -157,7 +199,7 @@ class PromotionTests(unittest.TestCase):
                 self.assertEqual([c.args[2] for c in run.call_args_list if c.args[0] == "gh"], ["upload", "edit"])
 
     def test_wrong_push_never_reaches_registry(self):
-        env = dict(BETA_SHA="a"*40, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", BETA_SHA="a"*40, VERSION="1.2.3", GITHUB_REF="refs/heads/main",
                    GITHUB_REPOSITORY=release.REPO)
         with patch.dict(os.environ, env), patch.object(release, "run") as run, \
                 patch.object(release, "output", return_value=""), \

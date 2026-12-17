@@ -72,7 +72,7 @@ jobs:
       - name: Container and integration gate
         id: runtime
         env:
-          PUBLISH_IMAGES: ${{ (github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') || (github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true') }}
+          PUBLISH_RUNTIME: ${{ (github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') || (github.ref == 'refs/heads/main' && vars.PAUSE_BETA != 'true') }}
         run: bash .github/ci/runtime.sh
   candidates:
     name: Build and scan ${{ matrix.service }}
@@ -81,7 +81,7 @@ jobs:
       github.event_name == 'push' && github.repository == 'statusrook/statusrook' &&
       needs.checks.outputs.runtime == 'true' &&
       ((github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') ||
-       (github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true'))
+       (github.ref == 'refs/heads/main' && vars.PAUSE_BETA != 'true'))
     strategy:
       fail-fast: false
       matrix:
@@ -208,3 +208,9 @@ jobs:
           path: evidence/
           if-no-files-found: error
           retention-days: 30
+      - name: Record published channel and revision
+        run: |
+          echo "Published both services as \`$CHANNEL\` and \`$CHANNEL-$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$CHANNEL" == beta ]]; then
+            echo "Tested beta SHA for manual stable promotion: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
