@@ -28,6 +28,11 @@ export async function fixture(page, { viewer = false, retired = false } = {}) {
     if (path === '/api/v1/setup') return route.fulfill({ json: { claimed: true } })
     if (path === '/api/v1/session')
       return route.fulfill({ json: { permissions: viewer ? ['read'] : ['read','operate'], csrfToken: 'fixture' } })
+    if (path.startsWith('/api/v1/providers/')) {
+      const provider = catalog.find(p => p.id === path.split('/').at(-1))
+      return route.fulfill({ json: { ...provider, retired: retired && provider.id === 'cloudflare',
+        dimensions: state.discovered ?? provider.dimensions } })
+    }
     if (path === '/api/v1/providers') {
       if (state.failCatalog) return route.fulfill({ status: 503, json: { title: 'Catalog unavailable' } })
       const rows = catalog.filter(p => (!url.searchParams.get('q') ||

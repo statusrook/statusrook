@@ -460,8 +460,14 @@ export async function dashboard({ api, element: el, action, session, view, notic
         query.size ? 'No matches. Clear filters to see all providers.' : 'No approved providers are installed.',
       ),
     )
-  function edit(p, monitor) {
-    const opener = document.activeElement
+  async function openEditor(p, monitor, opener) {
+    const latest = await api('/api/v1/providers/' + encodeURIComponent(p.id), 'GET', undefined, {
+      'X-StatusRook-Background': '1',
+    })
+    if (latest.retired && !monitor) throw new Error('This provider is unavailable for new monitoring.')
+    requestAnimationFrame(() => { if (section.isConnected) edit(latest, monitor, opener) })
+  }
+  function edit(p, monitor, opener = document.activeElement) {
     const dialog = el('dialog', undefined, { 'aria-labelledby': 'editor-heading' })
     const form = el('form')
     const error = el('p', '', { role: 'alert' })
@@ -703,11 +709,14 @@ export async function dashboard({ api, element: el, action, session, view, notic
     for (const m of matches) {
       const row = el('div', undefined, { class: 'monitor' })
       row.append(el('span', m.name + ' · ' + (m.enabled ? 'Enabled' : 'Disabled')))
-      if (operate) row.append(action('Edit ' + m.name, () => requestAnimationFrame(() => edit(p, m))))
+      if (operate) {
+        const editButton = action('Edit ' + m.name, () => openEditor(p, m, editButton))
+        row.append(editButton)
+      }
       item.append(row)
     }
     if (operate) {
-      const button = action('Add monitor', () => requestAnimationFrame(() => edit(p)))
+      const button = action('Add monitor', () => openEditor(p, undefined, button))
       button.disabled = p.retired
       button.classList.add('provider-add')
       item.append(button)

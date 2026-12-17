@@ -22,8 +22,10 @@ for (const width of [320, 1200]) test('provider catalog, quick monitoring and sc
   state.ready = true
   await page.getByRole('button', { name: 'Refresh status' }).click()
   await expect(card.getByText('Operational', { exact: true })).toBeVisible()
+  state.discovered = [{ kind: 'component', id: '00000000-0000-4000-8000-000000000002', name: 'Newly discovered API', retired: false }]
   await card.getByRole('button', { name: 'Edit Cloudflare' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByLabel('Newly discovered API')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(card.getByRole('button', { name: 'Edit Cloudflare' })).toBeFocused()
   await card.getByRole('switch').click()

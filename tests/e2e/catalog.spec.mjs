@@ -79,6 +79,8 @@ for (const width of [320, 360, 1200])
         return route.fulfill({
           json: { role: 'operator', permissions: ['read', 'operate'], csrfToken: 'fixture' },
         })
+      if (url.pathname.startsWith('/api/v1/providers/'))
+        return route.fulfill({ json: path === 'held' ? { ...provider, id: 'held', name: 'Retired', retired: true } : provider })
       if (path === 'providers')
         return route.fulfill({
           json: {
@@ -186,6 +188,7 @@ test('resume setup and distinguish stale, disconnected and current snapshots wit
       step = 'provider'
       return route.fulfill({ status: 204 })
     }
+    if (path === '/api/v1/providers/demo') return route.fulfill({ json: provider })
     if (path === '/api/v1/providers') return route.fulfill({ json: { items: [provider], nextCursor: null } })
     if (path === '/api/v1/monitors') {
       if (request.method() === 'POST') step = 'complete'
