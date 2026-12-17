@@ -5,10 +5,10 @@ import { definition } from '../../apps/collector/src/catalog/build.mjs'
 import { parsers } from '../../apps/collector/src/adapters/registry.mjs'
 import { request } from '../../apps/collector/src/poll/http.mjs'
 import { evaluate } from '../../apps/collector/src/poll/result.mjs'
-const root = new URL('../../catalog/candidates/', import.meta.url)
+const root = new URL('../../providers/', import.meta.url)
 const items = []
-for (const category of await readdir(root))
-  for (const file of await readdir(new URL(category + '/', root)))
+for (const category of (await readdir(root, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name))
+  for (const file of (await readdir(new URL(category + '/', root))).filter(f => f.endsWith('.json')))
     items.push(definition(await readFile(new URL(category + '/' + file, root)), category + '/' + file))
 const args = process.argv.slice(2)
 if (!args.length) console.log(items.map(i => i.id).sort().join('\n'))

@@ -1,8 +1,8 @@
 # Provider adapter specification
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+The collector uses the definitions described here at runtime.
 
-One definition per immutable lowercase slug in `providers/<category>/<id>.yaml`. One trusted implementation per adapter family. CI and collector startup both validate. Contributors choose data, never code. [Candidate register](candidates.csv) tracks research separately from the shipped catalog.
+One definition per immutable lowercase slug in `providers/<category>/<id>.json`. One trusted implementation per adapter family. CI and collector startup both validate. JSON is preferred for bundled definitions. YAML remains supported for compatibility. Contributors choose data, never code. [Candidate register](candidates.csv) tracks research separately from the shipped catalog.
 
 ## Definition contract
 

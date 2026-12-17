@@ -26,7 +26,7 @@ docker compose --env-file .env ps -a
 ```
 
 3. Confirm that migrate exited with code 0 and the three other services are healthy. PostgreSQL uses the internal data network and the named `pgdata` volume at `/var/lib/postgresql/data`. The app and collector also have outbound access. Restrict outbound destinations with the [host egress policy](../security/README.md#outbound-policy).
-4. From a trusted terminal run `docker compose exec app node apps/app/src/cli/host.mjs setup-token`. Use the one-use token at the configured HTTPS origin. Sign in, confirm the zone, skip SMTP and choose a provider. An empty approved catalog leaves provider selection pending. The app can still serve settings and health checks.
+4. From a trusted terminal run `docker compose exec app node apps/app/src/cli/host.mjs setup-token`. Use the one-use token at the configured HTTPS origin. Sign in, confirm the zone, skip SMTP and choose a provider. The beta catalog contains 101 providers. Selecting one creates monitoring work using its bundled JSON configuration.
 
 The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
 

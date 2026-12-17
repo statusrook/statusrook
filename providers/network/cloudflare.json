@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "cloudflare",
+  "name": "Cloudflare",
+  "category": "network",
+  "homepage": "https://www.cloudflarestatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://www.cloudflarestatus.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.cloudflare.com/policies/terms/",
+    "reviewedOn": "2026-12-15",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: API polling documented; confirm retention and alert forwarding"
+  }
+}

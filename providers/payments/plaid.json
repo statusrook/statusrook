@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "plaid",
+  "name": "Plaid",
+  "category": "payments",
+  "homepage": "https://status.plaid.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.plaid.com/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://plaid.com/legal/",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+  }
+}

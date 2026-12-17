@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "instatus",
+  "name": "Instatus",
+  "category": "observability",
+  "homepage": "https://instat.us",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "instatus",
+      "endpoint": "https://instat.us/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://instatus.com/help/api/public-data",
+    "reviewedOn": "2026-12-15",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: public summary documented; confirm publisher reuse terms"
+  }
+}

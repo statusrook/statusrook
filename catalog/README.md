@@ -1,10 +1,12 @@
 # Candidate provider implementations
 
-The 101 definitions in [candidates](candidates) correspond to every identified endpoint in the [provider register](../docs/providers/candidates.csv). They use the production adapter registry and can be built with the normal catalog compiler. Definitions are JSON, a YAML subset.
+The 101 base configurations live in [providers](../providers), one JSON file per provider under its category. For example, [cloudflare.json](../providers/network/cloudflare.json) declares the Cloudflare endpoint, adapter, coverage and polling limits.
 
-These files are candidate implementations. Release approvals are recorded separately in providers/approved.json. The default release catalog excludes candidates until their review is recorded. Tests compile all 101 together using temporary in-memory approvals. To promote a provider, copy its definition to the matching category under providers and record the accepted definition digest through the existing approval process.
+At collector startup the catalog loader validates these files against providers/schema.json and verifies their hashes against providers/approved.json. The collector synchronizes provider metadata into PostgreSQL. When a user enables monitoring for cloudflare, the scheduler selects the public source from that JSON definition. Only enabled monitors create polling work. The user's interval can increase spacing but cannot bypass source minimums or hourly budgets.
 
-Generate definitions with python3 tests/providers/write-definitions.py. Use --check to detect register drift without writing files. Run node --test apps/collector/test/provider-catalog.test.mjs for schema, catalog and parser checks.
+The maintainer accepted all 101 implementations for hardware beta testing in #120. They are included in the default runtime catalog and Docker builds. The register records this as beta acceptance, independently of stable qualification and outstanding source reviews. File hashes protect configuration integrity. The manifest command refreshes those hashes after intentional definition changes.
+
+Edit the provider JSON file directly. Run node tests/providers/provider-manifest.mjs --write to refresh the reviewed hashes. Use --check to validate without writing files. Run node --test apps/collector/test/provider-catalog.test.mjs for schema, catalog and parser checks.
 
 For a manual live check run node tests/providers/check-candidates.mjs --once followed by a provider ID or all. The command rejects CI execution and records only provider ID, endpoint hash, UTC time and outcome. It has no timers or retries. Observe the proposed host budgets between invocations. No credentials are required by these public endpoints.
 

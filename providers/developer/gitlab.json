@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "gitlab",
+  "name": "GitLab.com",
+  "category": "developer",
+  "homepage": "https://status.gitlab.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://status.gitlab.com/pages/5b36dc6502d06804c08349f7/rss",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://about.gitlab.com/terms/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: GitLab.com only. Recheck the page ID and GUID behavior. Exclude self-managed installations."
+  }
+}

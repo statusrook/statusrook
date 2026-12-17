@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "launchdarkly",
+  "name": "LaunchDarkly",
+  "category": "developer",
+  "homepage": "https://status.launchdarkly.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.launchdarkly.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://launchdarkly.com/policies/terms-of-service/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Distinguish flag delivery from the management API. Confirm status data rights separately from subscription terms."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "clickup",
+  "name": "ClickUp",
+  "category": "collaboration",
+  "homepage": "https://status.clickup.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.clickup.com/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://clickup.com/terms",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs, updates and explicit resolution in the advertised feed."
+  }
+}

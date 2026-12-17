@@ -7,7 +7,7 @@ SPDX-FileCopyrightText = "2026 StatusRook contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"
 
 [[annotations]]
-path = ["providers/**/*.yaml", "providers/**/*.yml", "providers/schema.json", "providers/examples/**", "catalog/candidates/**/*.yaml", "catalog/live-checks.jsonl"]
+path = ["providers/**/*.yaml", "providers/**/*.yml", "providers/schema.json", "providers/examples/**", "providers/**/*.json", "catalog/live-checks.jsonl"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 StatusRook contributors"
 SPDX-License-Identifier = "Apache-2.0"

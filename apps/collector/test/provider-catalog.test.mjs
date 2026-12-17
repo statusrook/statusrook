@@ -6,10 +6,10 @@ import { parsers } from '../src/adapters/registry.mjs'
 import { evaluate } from '../src/poll/result.mjs'
 import { fixture } from './provider-fixtures.mjs'
 
-const root = new URL('../../../catalog/candidates/', import.meta.url)
+const root = new URL('../../../providers/', import.meta.url)
 const items = []
-for (const category of await readdir(root))
-  for (const file of await readdir(new URL(category + '/', root)))
+for (const category of (await readdir(root, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name))
+  for (const file of (await readdir(new URL(category + '/', root))).filter(f => f.endsWith('.json')))
     items.push(definition(await readFile(new URL(category + '/' + file, root)), category + '/' + file))
 const headers = { 'content-type': 'application/json' }
 const now = new Date('2026-06-01T12:00:00Z')
@@ -34,7 +34,7 @@ test('101 candidate definitions build together with explicit approvals', async (
   const catalog = await build(root.pathname, Object.fromEntries(items.map(i => [i.id, hash(i)])))
   assert.equal(catalog.providers.length, 101)
   await assert.rejects(build(root.pathname, {}), /unapproved definition/)
-  assert.equal((await build()).providers.length, 0)
+  assert.equal((await build()).providers.length, 101)
 })
 
 for (const item of items) test(item.id + ' uses a registered production parser', () => {

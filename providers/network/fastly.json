@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fastly",
+  "name": "Fastly",
+  "category": "network",
+  "homepage": "https://www.fastlystatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://www.fastlystatus.com/rss/",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.fastlystatus.com",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Stop after homepage 403. Obtain access confirmation first."
+  }
+}

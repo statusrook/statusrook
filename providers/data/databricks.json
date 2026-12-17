@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "databricks",
+  "name": "Databricks",
+  "category": "data",
+  "homepage": "https://status.databricks.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://status.databricks.com/pages/5cf02dde58a00904bda41926/rss",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.databricks.com/legal/terms-of-use",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm cloud and region coverage for this Status.io page."
+  }
+}

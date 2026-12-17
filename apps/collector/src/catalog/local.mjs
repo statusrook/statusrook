@@ -55,7 +55,7 @@ export async function localCatalog(stock, directory, allowlist, warn = console.w
       for await (const entry of await opendir(dir)) {
         if (++files > 64) throw Error()
         try {
-          if (!entry.isFile() || !entry.name.endsWith('.yaml')) throw Error()
+          if (!entry.isFile() || !/\.(json|ya?ml)$/.test(entry.name)) throw Error()
           const item = await load(join(dir, entry.name), category.name + '/' + entry.name, hosts)
           const keys = names(item)
           const endpoints = item.sources.map(s => s.endpoint)

@@ -20,7 +20,10 @@ const remaining = drafts('--b12-b22')
 const allReviews = [...leads, ...batches, ...nextBatches, ...mixed, ...remaining]
 const enabledFixtures = mixed.filter((row) => row.draft)
 const reviewed = batches.filter((row) => row.draft)
-const shipped = (await build()).providers
+const runtime = (await build()).providers
+// These legacy batch fixtures track stable qualification. Beta availability is
+// covered against every JSON definition in provider-catalog.test.mjs.
+const shipped = runtime.filter(p => !p.review.evidence.startsWith('Maintainer accepted for hardware beta'))
 const parsers = {
   azure: feed('azure'),
   'better-stack': betterStack,

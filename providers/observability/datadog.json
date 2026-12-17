@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "datadog",
+  "name": "Datadog US1",
+  "category": "observability",
+  "homepage": "https://status.datadoghq.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.datadoghq.com/history.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.datadoghq.com/legal/",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: US1 only. Do not extrapolate to other sites."
+  }
+}

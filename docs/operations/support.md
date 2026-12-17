@@ -5,7 +5,7 @@ Start with the [first alert walkthrough](../../README.md#send-your-first-test-al
 |Symptom|Next check|
 |---|---|
 |Setup token fails|Confirm the configured HTTPS origin. On an unclaimed instance, generate a fresh token from the trusted host as described in [installation](../installation/README.md).|
-|Provider list is empty|The approved catalog may be empty on this revision. A candidate listed for review is unavailable for monitoring. Use a synthetic destination test.|
+|Provider list is empty|This beta includes 101 provider configurations. Check the collector heartbeat and migration status, then inspect catalog validation errors. Confirm that both images are from the intended revision.|
 |Notifications is missing|Sign in as an operator or administrator. Adding a destination requires an administrator.|
 |Test stays queued|Check **Health** for queue age and **Settings** for paused delivery. The host can enforce a pause. Confirm the intended destination before resuming.|
 |Delivery fails|Check the history reason code, destination status, allowed outbound DNS and TLS connectivity. Check that the webhook is still valid. Avoid resending an uncertain delivery until you check the receiving channel.|

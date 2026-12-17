@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fly-io",
+  "name": "Fly.io",
+  "category": "cloud",
+  "homepage": "https://status.flyio.net",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://status.flyio.net/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://fly.io/legal/terms-of-service/",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Check stable entry IDs and regional scope. Feed silence cannot establish application availability."
+  }
+}

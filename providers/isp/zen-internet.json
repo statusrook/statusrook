@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "zen-internet",
+  "name": "Zen Internet",
+  "category": "isp",
+  "homepage": "https://status.zen.co.uk/broadband/",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://status.zen.co.uk/rss/broadband-faults-rss.ashx",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.zen.co.uk/website-terms-of-use/",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Broadband faults only. Keep the maintenance subscription separate."
+  }
+}

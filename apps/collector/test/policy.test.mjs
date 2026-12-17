@@ -185,3 +185,12 @@ test('real TLS handshake sends the reviewed name and rejects a different certifi
   socket.destroy()
   await assert.rejects(handshake('other.example.org'), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' })
 })
+
+test('JSON provider files use the runtime schema and reject invalid JSON or mismatched filenames', async () => {
+  const item = (await build()).providers.find(p => p.id === 'cloudflare')
+  const bytes = await readFile(new URL('../../../providers/network/cloudflare.json', import.meta.url))
+  assert.equal(definition(bytes, 'network/cloudflare.json').sources[0].endpoint, item.sources[0].endpoint)
+  assert.throws(() => definition(bytes, 'network/github.json'))
+  assert.throws(() => definition(Buffer.from(bytes.toString().replace('"schemaVersion": 1', '"schemaVersion": 1,')), 'network/cloudflare.json'))
+  assert.throws(() => definition(Buffer.from(bytes.toString().replace('"id": "cloudflare"', '"id": "cloudflare", "id": "cloudflare"')), 'network/cloudflare.json'))
+})
