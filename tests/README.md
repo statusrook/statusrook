@@ -83,3 +83,7 @@ Follow the [offline review procedure](../docs/providers/b04-b07.md#reproduce-the
 ### B08–B11 provider qualification
 
 Follow the [mixed-feed checks](../docs/providers/b08-b11.md#reproduce-the-checks) for the 19 primary drafts and the B19 reserve. Railway is represented by a blocked record. The observation tests exercise both five-minute and fifteen-minute budgets using synthetic timestamps. Never run the live feeds in PR checks.
+
+### API and retention (#63 and #64)
+
+Run `bash tests/integration/run.sh` with Docker and Python 3. The web and configured OIDC suites require successful coverage of every OpenAPI operation. They validate JSON input and output examples, error envelopes, required headers, role denials, secret-free retry, scoped cursors and conditional writes. The storage suite checks an interrupted sweep, replay reset, bounded backlog draining, restricted execution, history protection and migration from an earlier schema. Tests use disposable databases and synthetic credentials only.

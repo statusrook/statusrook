@@ -126,12 +126,12 @@ async function adminView() {
       row.append(element('p', user.email + ' · ' + user.role + (user.enabled ? '' : ' · disabled')))
       row.append(form([{ ...role, value: user.role }, { name: 'enabled', label: 'Enabled', type: 'checkbox', value: user.enabled }],
         'Update access', async (data) => {
-          await api('/api/v1/users/' + user.id, 'PUT', data)
+          await api('/api/v1/users/' + user.id, 'PUT', data, { 'If-Match': '"' + user.version + '"' })
           await renderUsers()
           notice.textContent = 'Access updated.'
         }))
       if (user.enabled) row.append(action('Issue reset token', async () => {
-        const result = await api('/api/v1/users/' + user.id + '/reset', 'POST', {})
+        const result = await api('/api/v1/users/' + user.id + '/reset', 'POST', {}, { 'Idempotency-Key': crypto.randomUUID() })
         showToken(result.token)
       }))
       if (oidc) {
@@ -173,7 +173,7 @@ async function adminView() {
     settings.version = updated.version
     notice.textContent = 'Settings saved.'
   }), element('h2', 'Users'), form([name, email, role], 'Create user', async (data) => {
-    const created = await api('/api/v1/users', 'POST', data)
+    const created = await api('/api/v1/users', 'POST', data, { 'Idempotency-Key': crypto.randomUUID() })
     showToken(created.token)
     await renderUsers()
   }), oneUse, users)

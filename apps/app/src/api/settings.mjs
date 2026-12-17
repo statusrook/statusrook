@@ -30,7 +30,7 @@ export async function updateSettings(pool, config, changes, actor, requestId, ex
   return transaction(pool, async (client) => {
     const { rows: [prior] } = await client.query(`SELECT ${fields} FROM app.settings FOR UPDATE`)
     if (expectedVersion !== undefined && prior.version !== expectedVersion) {
-      throw new Problem(409, 'Settings have changed')
+      throw new Problem(412, 'Settings have changed')
     }
     await client.query(`UPDATE app.settings SET name=$1,zone=$2,retention_days=$3,
        interval_floor_s=$4,delivery_paused=$5,version=version+1,updated_at=now() WHERE singleton`,
