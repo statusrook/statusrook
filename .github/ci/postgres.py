@@ -36,6 +36,8 @@ def classify(report, go):
         aliases = advisories[finding["osv"]].get("aliases", [])
         target = present if any(f.get("function") for f in finding["trace"]) else absent
         target.update(aliases)
+    parsed_packages = any(frame.get("package") for row in go if "finding" in row
+                          for frame in row["finding"]["trace"])
     assessed = set()
     for result in report.get("Results", []):
         for vuln in result.get("Vulnerabilities", []):
@@ -44,6 +46,8 @@ def classify(report, go):
                     or vuln.get("PkgName") != "stdlib" or identity not in absent or identity in present):
                 raise ValueError("Unresolved database vulnerability: " + identity)
             assessed.add(identity)
+    if assessed and not parsed_packages:
+        raise ValueError("Module-only fallback cannot establish absent symbols")
     return sorted(assessed)
 
 

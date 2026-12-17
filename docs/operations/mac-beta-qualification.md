@@ -4,7 +4,7 @@ Reviewed source revision `77db4e2d589918e6acad65dc59ea9ec56db5a374` for #86, #89
 
 |Issue|Result|
 |---|---|
-|#86 resource and reliability|One-hour test started at 22:46 UTC with 250 simulated sources and ten readers. Final result pending. The maintainer waived the 24-hour test.|
+|#86 resource and reliability|One-hour baseline passed, 3600 seconds with 250 simulated sources and ten readers. API/UI/first-attempt p95 64.3/2873.2/4735.7 ms. The maintainer waived the 24-hour test.|
 |#89 security review|Negative tests, canary checks, runtime isolation and private reporting route review passed. Database dependency findings were resolved with an Alpine base and binary analysis. No security exceptions accepted.|
 |#92 public docs|Installation pins and current feature documentation corrected. Fresh automated install and installed browser walkthrough passed. Fresh human walkthrough and actual first-alert receipt pending.|
 
@@ -35,7 +35,7 @@ App and collector run as UID/GID 65532 with read-only root filesystems, all capa
 |Source secret scan|Trivy 0.77.0, zero findings|
 |Local image vulnerability scans|Trivy 0.77.0, zero HIGH/CRITICAL findings in app or collector, no ignored findings|
 |Deployed log scan|Ten generated password, URL and key values plus canary prefix checked, zero matches|
-|Contracts and release policy|4 contract tests, 4 database-scan negative tests, 8 release tests, 13 qualification tests and 3 observation tests passed. Provider manifest and REUSE checks passed|
+|Contracts and release policy|4 contract tests, 5 database-scan negative tests, 8 release tests, 13 qualification tests and 3 observation tests passed. Provider manifest and REUSE checks passed|
 |Patched database|PostgreSQL 17.12 on pinned Alpine, zero OS HIGH/CRITICAL findings on AMD64/ARM64. All 31 Go-version findings per platform were matched to current Go advisories with no affected symbols in gosu. No blanket ignores|
 |Patched-base regression|42 integration tests, restore, image/first-run, external TLS, upgrade/rollback, ARM64 feasibility and development watch/secret-isolation checks passed again|
 
@@ -89,7 +89,7 @@ pnpm audit --audit-level high
 
 The workflow's pinned Playwright container runs all three engines with no network. On a Mac with Chromium installed, run the opt-in [installed-instance check](../../tests/acceptance/installed.mjs) with STATUSROOK_TEST_CREDENTIALS pointing to an owner-only JSON file outside the checkout and STATUSROOK_TEST_CA pointing to the local root certificate when applicable. See [test instructions](../../tests/README.md#installed-instance-smoke-check-89-and-92). This may complete SMTP onboarding and leaves a new Cloudflare monitor enabled. It does not modify existing Cloudflare monitors or send an external message.
 
-For the load run, use `bash tests/performance/run.sh hour` on an awake host and retain its exit status and JSON lines. See [measurement definitions and thresholds](qualification.md#load-and-resource-measurements-86). The first-minute checkpoint is preliminary. Record the successful final checkpoint before closing #86. The simulated receiver does not measure upstream or vendor delivery latency.
+For the load run, use `bash tests/performance/run.sh hour` on an awake host and retain its exit status and JSON lines. See [measurement definitions and thresholds](qualification.md#load-and-resource-measurements-86). The [hour checkpoints](evidence/mac-hour-2026-12-17.jsonl) include the successful final record. Only that final record establishes the hour pass. The simulated receiver does not measure upstream or vendor delivery latency.
 
 ## Human and release sign-off
 

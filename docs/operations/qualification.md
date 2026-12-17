@@ -27,7 +27,23 @@ At 2026-12-17 03:41 UTC, revision `46e37cbda2d1bb6ffb33ddb2fc8b36c9c28d77a2`, ar
 |Queued before lease|6|54.6|54.6|54.6|
 |Oldest pending or leased delivery|57|0|58.5|58.5|
 
-Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. The day run was stopped early at maintainer request. This PR omits the 24-hour test. Neither duration has a passing result here. The maintainer waived the 24-hour test. Retention #64 is complete. A replacement one-hour run on `77db4e2` started at 2026-12-17 22:46 UTC and remains in progress until its final record and successful exit are recorded. Keep #86 open until that run passes. Catalog freeze #85 remains a separate stable-release gate.
+The preliminary run was stopped at maintainer request. Its short sample did not establish sustained sizing. The 24-hour test was waived. The replacement one-hour result follows.
+
+### Completed one-hour Mac baseline
+
+The run on source revision `77db4e2d589918e6acad65dc59ea9ec56db5a374` finished at **2026-12-17T23:46:27.675Z**, exited successfully and measured **3600 seconds**, with 250 simulated sources and ten readers. It used the original Debian PostgreSQL 17.12 image, capped at two CPUs and 1 GiB. The app/driver and Chromium ran natively on the shared Apple M1 Max host. [Host details and limits](mac-beta-qualification.md) and [raw checkpoints](evidence/mac-hour-2026-12-17.jsonl) accompany this record.
+
+|Measurement|Samples|p95 ms|p99 ms|Maximum ms|
+|---|---:|---:|---:|---:|
+|Dashboard API|33960|64.3|84.3|271.8|
+|Commit to UI|343|2873.2|3027.9|3055.8|
+|Commit to first attempt|343|4735.7|4992.9|5019.3|
+|Queued before lease|343|22.5|48.3|63.2|
+|Oldest pending or leased delivery|3396|0|0|52|
+
+Peak sampled Node RSS was **366 MiB**, including app and driver but excluding Chromium and PostgreSQL. Database size was **13,948,595 bytes**, growing by 1,589,248 bytes since the first-minute checkpoint. This establishes a measured Mac baseline, not validation of the proposed 2-vCPU/2-GiB reference host or production retention sizing. Simulated delivery excludes upstream and vendor latency.
+
+The maintainer waived the 24-hour test. Retention #64 passed separately. Catalog freeze #85 remains a separate stable gate. During this run the bundled database was patched to an Alpine base. Its independent [65-second regression](evidence/mac-alpine-smoke-2026-12-17.jsonl) passed the same latency targets. The hour result remains attributed to its original source/database baseline.
 
 ## Signed content and promotion (#87, #88)
 

@@ -10,7 +10,7 @@ class DatabaseScanTests(unittest.TestCase):
             "Vulnerabilities": [{"VulnerabilityID": "CVE-fixture", "PkgName": "stdlib"}]}]}
         self.go = [{"config": {"scan_level": "symbol", "scan_mode": "binary"}},
                    {"osv": {"id": "GO-fixture", "aliases": ["CVE-fixture"]}},
-                   {"finding": {"osv": "GO-fixture", "trace": [{"module": "stdlib"}]}}]
+                   {"finding": {"osv": "GO-fixture", "trace": [{"module": "stdlib", "package": "os"}]}}]
 
     def test_only_analyzed_absent_symbols_pass(self):
         self.assertEqual(classify(self.report, self.go), ["CVE-fixture"])
@@ -33,6 +33,11 @@ class DatabaseScanTests(unittest.TestCase):
             bad["Results"][0]["Vulnerabilities"][0][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 classify(bad, self.go)
+
+    def test_module_only_binary_fallback_blocks(self):
+        self.go[-1]["finding"]["trace"] = [{"module": "stdlib"}]
+        with self.assertRaises(ValueError):
+            classify(self.report, self.go)
 
     def test_missing_or_weaker_analysis_blocks(self):
         for config in ({}, {"scan_level": "package", "scan_mode": "binary"},
