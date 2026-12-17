@@ -27,14 +27,16 @@ export const samples = {
   included: [{ id: 'update', type: 'incident_update', attributes: { created_at: '2026-06-01T11:20:00Z' } }] },
 }
 
-test('101 candidate definitions build together with explicit approvals', async () => {
-  assert.equal(items.length, 101)
-  assert.equal(new Set(items.map(i => i.id)).size, 101)
-  assert.equal(new Set(items.flatMap(i => i.sources.map(s => s.endpoint))).size, 101)
+test('all provider definitions build together with explicit approvals', async () => {
+  const expectedIds = Object.keys(JSON.parse(await readFile(new URL('approved.json', root))))
+  assert.ok(items.length > 0)
+  assert.deepEqual(items.map(i => i.id).sort(), expectedIds.sort())
+  assert.equal(new Set(items.map(i => i.id)).size, items.length)
+  assert.equal(new Set(items.flatMap(i => i.sources.map(s => s.endpoint))).size, items.reduce((n, i) => n + i.sources.length, 0))
   const catalog = await build(root.pathname, Object.fromEntries(items.map(i => [i.id, hash(i)])))
-  assert.equal(catalog.providers.length, 101)
+  assert.equal(catalog.providers.length, items.length)
   await assert.rejects(build(root.pathname, {}), /unapproved definition/)
-  assert.equal((await build()).providers.length, 101)
+  assert.equal((await build()).providers.length, items.length)
 })
 
 for (const item of items) test(item.id + ' uses a registered production parser', () => {

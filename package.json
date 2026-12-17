@@ -10,7 +10,10 @@
     "test:external-db": "bash tests/images/external-db.sh",
     "test:smoke": "bash tests/images/smoke.sh",
     "test:integration": "bash tests/images/integration.sh",
-    "build": "pnpm -r --filter './apps/*' run build"
+    "build": "pnpm -r --filter './apps/*' run build && pnpm run test:providers:live",
+    "provider:verify": "node scripts/providers/verify.mjs",
+    "test:providers:live": "node --test --test-concurrency=1 tests/providers/live.test.mjs",
+    "test:providers": "node --test tests/providers/verify.test.mjs"
   },
   "engines": {
     "node": "24.24.0",

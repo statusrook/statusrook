@@ -82,4 +82,8 @@ Follow the [offline review procedure](../docs/providers/b04-b07.md#reproduce-the
 
 ### B08–B11 provider qualification
 
-Follow the [mixed-feed checks](../docs/providers/b08-b11.md#reproduce-the-checks) for the 19 primary drafts and the B19 reserve. Railway is represented by a blocked record. The observation tests exercise both five-minute and fifteen-minute budgets using synthetic timestamps. Never run the live feeds in PR checks.
+Follow the [mixed-feed checks](../docs/providers/b08-b11.md#reproduce-the-checks) for the 19 primary drafts and the B19 reserve. Railway is represented by a blocked record. The observation tests exercise both five-minute and fifteen-minute budgets using synthetic timestamps. Live provider checks now run in Application CI and on root builds, following the maintainer request. See the [provider testing guide](../docs/providers/adding-providers.md).
+
+### Provider validation and live build checks
+
+Run pnpm test:providers for deterministic verifier tests and pnpm test:providers:live to probe every runtime provider. Root builds and Application CI run the live suite. A provider failure makes the build fail. The [provider guide](../docs/providers/adding-providers.md) documents configuration, output and request limits.

@@ -54,6 +54,10 @@ jobs:
         run: |
           pnpm audit --audit-level high
           for task in lint typecheck test; do pnpm -r --if-present run "$task"; done
+      - name: Verify provider definitions and live endpoints
+        run: |
+          pnpm run test:providers
+          pnpm run test:providers:live
       - name: Check keyboard, contrast and mobile flows on three engines
         run: |
           pnpm exec playwright install --with-deps chromium firefox webkit

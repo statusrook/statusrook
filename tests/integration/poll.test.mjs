@@ -364,7 +364,7 @@ test('enabling Cloudflare monitoring schedules the base source from cloudflare.j
   await app.query('UPDATE watch.monitor SET enabled=false')
   const catalog = await runtimeCatalog({})
   const file = JSON.parse(await readFile('providers/network/cloudflare.json'))
-  assert.equal(catalog.providers.length, 101)
+  assert.ok(catalog.providers.some(p => p.id === 'cloudflare'))
   await synchronize(pool, catalog)
   const policy = plan(catalog)
   const opts = { time: () => new Date(Date.now() + 100000000), random: () => 0 }

@@ -4,6 +4,8 @@
 
 See the [December 17 polling plan](polling-plan.md) for current endpoint discovery, proposed methods, blocked sources and reproducible checks.
 
+See [adding and testing a provider](adding-providers.md) for the JSON template, file validation command and live build checks.
+
 ## First ten in priority order
 
 The [dated pilot review](pilot-review.md) records the observed endpoints, use decisions, proposed rates, retention limits and substitute leads.
