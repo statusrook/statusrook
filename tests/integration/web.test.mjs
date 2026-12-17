@@ -376,7 +376,11 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
         assert.equal(response.statusCode,200,response.body)
         return response.json()
       }
-      const secret=randomBytes(32).toString('hex')
+      const secret='STATUSROOK_CANARY_'+randomBytes(32).toString('hex')
+      const denied=await call('GET','users',operator,undefined,{authorization:'Bearer '+secret})
+      assert.equal(denied.statusCode,401)
+      assert.equal(denied.headers['cache-control'],'no-store')
+      assert.ok(!JSON.stringify([denied.headers,denied.body]).includes(secret))
       for (const [kind,url] of Object.entries({
         slack:'https://hooks.slack.com/services/T/B/'+secret,
         discord:'https://discord.com/api/webhooks/123/'+secret,
@@ -387,6 +391,9 @@ test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 
         const result=await post('channels',input,admin)
         assert.equal(result.statusCode,201)
         assert.ok(!result.body.includes(secret))
+        const {rows:[saved]}=await pool.query('SELECT encrypted_config,config_redacted FROM app.channel WHERE id=$1',[result.json().id])
+        assert.ok(!saved.encrypted_config.includes(Buffer.from(secret)))
+        assert.ok(!JSON.stringify(saved.config_redacted).includes(secret))
         const resource='channels/'+result.json().id
         assert.ok(!JSON.stringify(await get(resource)).includes(secret))
         assert.equal((await call('DELETE',resource,admin,undefined,{'if-match':'"1"'})).statusCode,204)

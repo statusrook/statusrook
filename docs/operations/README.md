@@ -1,5 +1,7 @@
 # GitHub Actions release design
 
+See the [qualification record](qualification.md) for load tests and the offline release rehearsal.
+
 > This is the target release design. See [current automation and activation requirements](../../.github/WORKFLOWS.md). Publishing stays disabled until the services and their release tests exist.
 
 ## Publication policy

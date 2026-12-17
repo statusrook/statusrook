@@ -106,3 +106,24 @@ Reports require a signed-in viewer. Restrict distribution of CSV files because t
 ### External deployment boundaries
 
 Use the external Compose file only with a trusted CA file and the fixed verify-full connection format in the [installation guide](../installation/README.md). The migrator, app and collector mount distinct URLs. Never copy a database superuser URL to these files. Protect the CA against modification. Keep the app bound to loopback, restrict access to the reverse proxy and preserve the browser Origin. The app ignores forwarding headers for client identity. Disable proxy buffering for the event stream and keep connection and request logs free of cookies and authorization data.
+
+## Qualification review (#89)
+
+Local review on 2026-12-17 UTC covered 71 workspace tests, 39 PostgreSQL integration tests, the restore drill and seven Chromium tests. Reproduce with the locked workspace and CI Python dependencies using the application checks in [ci.yml](../../.github/workflows/ci.yml). The following map identifies negative checks and remaining evidence for the release owner.
+
+|Threat|Negative checks exercised|Remaining evidence|
+|---|---|---|
+|Account takeover|Integration web and OIDC suites reject claim reuse, replay and identity collisions|Confirm owner recovery on candidate images|
+|Authorization and exports|Web scope, ownership and revision failures, reports CSV formula escaping|Complete route and role coverage (#63)|
+|Private network access|Collector policy denies mixed DNS, redirects, wrong peer and certificate, app transport rejects invalid endpoints|Deployment firewall and external integration checks|
+|Parser and browser injection|Collector policy rejects oversized and overinflated responses, adapter tests exercise malformed inputs|Check rendered corpus on candidate browsers|
+|Collector isolation|Storage grants and restore drill deny cross-role access|Verify mounts and grants on release images|
+|Secret disclosure|Web tests check rejected bearer responses, encrypted channel storage, redacted configuration and audit output, ciphertext tamper rejection|Scan proxy and deployed service logs with synthetic data, finish Teams verification (#62)|
+|Proxy and CSRF|Web tests cover forwarding headers, no-store responses and CSRF denial|Confirm external deployment settings (#65)|
+|Supply chain and runtime|Release suites reject changed evidence, bad platforms and conflicting tags. Dependency and filesystem scans covered the checkout|Signed dual-platform image checks and live rehearsal (#87, #88)|
+|Message replay and cost|Alert tests exercise duplicate suppression, expired leases, pause, expiry and burst limits|Review sustained queue age (#86)|
+|Restore integrity|Isolated restore drill rejects tampering and verifies role denials|Repeat with release backup and recorded recovery time|
+
+The integration runner filters combined Compose output during the test run. A synthetic credential marker causes failure and suppresses the matching line and subsequent output. The scanner test injects a marker to exercise this failure path. Keep raw logs private pending review. This filter cannot detect arbitrary secrets or inspect third-party logs.
+
+GitHub's private vulnerability reporting setting was enabled at review time. The [security policy](../../SECURITY.md) directs reporters to the [private reporting form](https://github.com/statusrook/statusrook/security/advisories/new). No report was submitted. Confirm receipt with a coordinated private exercise before sign-off. No exceptions were accepted. Resolve outstanding findings privately or record an accountable owner, scope, mitigation and expiry for each accepted exception.

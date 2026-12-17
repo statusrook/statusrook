@@ -1,4 +1,5 @@
 """Registry operations for GitHub-hosted runners. Never execute a release input."""
+import public_export
 import hashlib
 import json
 import os
@@ -16,6 +17,8 @@ ARCHES = ("amd64", "arm64")
 ISSUER = "https://token.actions.githubusercontent.com"
 IDENTITY = f"https://github.com/{REPO}/.github/workflows/ci.yml@refs/heads/main"
 TRUST = ["--certificate-identity", IDENTITY, "--certificate-oidc-issuer", ISSUER]
+STABLE_TRUST = ["--certificate-identity", IDENTITY.replace("/ci.yml@", "/stable.yml@"),
+                "--certificate-oidc-issuer", ISSUER]
 GIT_SHA = r"[a-f0-9]{40}"
 DIGEST = r"sha256:[a-f0-9]{64}"
 
@@ -38,7 +41,7 @@ def api(path):
 
 
 def write(name, obj):
-    (DIR / name).write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n")
+    (DIR / name).write_bytes(public_export.canonical(obj))
 
 
 def digest(file):
@@ -92,6 +95,12 @@ def sign(filename):
     run("cosign", "sign-blob", "--yes", "--bundle", DIR / (filename + ".sigstore.json"), DIR / filename)
 
 
+def sign_release_file(filename):
+    sign(filename)
+    run("cosign", "verify-blob", "--bundle", DIR / (filename + ".sigstore.json"),
+        *STABLE_TRUST, DIR / filename)
+
+
 def existing(ref):
     proc = subprocess.run(["docker", "buildx", "imagetools", "inspect", ref, "--format",
                            "{{.Manifest.Digest}}"], text=True, capture_output=True)
@@ -110,16 +119,24 @@ def retag(service, index, tag):
     require(inspect(target) == index, "Digest changed on promotion")
 
 
-def promote_pair(images, immutable, moving):
+def check_immutable(images, immutable):
+    missing = []
     for service in SERVICES:
         old = existing(f"{image(service)}:{immutable}")
         require(old in (None, images[service]), f"Conflicting tag {immutable}")
-    for service in SERVICES:
+        if old is None:
+            missing.append(service)
+    return missing
+
+
+def promote_pair(images, immutable, moving):
+    for service in check_immutable(images, immutable):
         retag(service, images[service], immutable)
     previous = {s: existing(f"{image(s)}:{moving}") for s in SERVICES}
     try:
         for service in SERVICES:
-            retag(service, images[service], moving)
+            if previous[service] != images[service]:
+                retag(service, images[service], moving)
         # Validate an anonymous client sees both tags.
         with tempfile.TemporaryDirectory() as config:
             for service in SERVICES:
@@ -128,7 +145,7 @@ def promote_pair(images, immutable, moving):
                     require(output("docker", "--config", config, "buildx", "imagetools", "inspect",
                                    ref, "--format", "{{.Manifest.Digest}}") == images[service],
                             f"Anonymous digest mismatch on {ref}")
-                    if moving in ("stg", "beta"):
+                    if moving in ("stg", "beta", "latest"):
                         client = ("docker", "--config", config)
                         children = platforms(ref, client)
                         for arch in ARCHES:
@@ -160,10 +177,14 @@ def beta_evidence(service, target):
 
 
 def publish():
-    from contracts import catalog
     ref = os.environ["GITHUB_REF_NAME"]
     channel = {"stg": "stg", "main": "beta"}[ref]
     sha = os.environ["GITHUB_SHA"]
+    data = public_export.build(sha)
+    inputs = {s + suffix for s in SERVICES for suffix in
+              (".platforms.json", ".digest", "-amd64.spdx.json", "-arm64.spdx.json")}
+    require(not DIR.is_symlink() and {p.name for p in DIR.iterdir()} == inputs and
+            all(p.is_file() and not p.is_symlink() for p in DIR.iterdir()), "Unexpected build evidence")
     images = {}
     for s in SERVICES:
         index = (DIR / (s + ".digest")).read_text().strip()
@@ -175,11 +196,12 @@ def publish():
             run("cosign", "verify", *TRUST, target)
             beta_evidence(s, target)
         images[s] = index
-    docs = {p.as_posix(): p.read_text() for p in sorted(Path("docs").rglob("*.md")) if not p.is_symlink()}
-    write("catalog.json", {"schemaVersion": 1, "sha": sha, "docs": docs, "providers": catalog()})
+    write("catalog.json", data)
     for name in ["docker-compose.yml", "docker-compose-external.yml", ".env.example", "init-roles.sql", "init-secrets.mjs", "NOTICE"]:
         target = "env.example" if name == ".env.example" else name
-        (DIR / target).write_bytes(Path(name).read_bytes())
+        require(public_export.git("ls-tree", sha, "--", name).startswith((b"100644 blob ", b"100755 blob ")),
+                "Unsafe deployment asset")
+        (DIR / target).write_bytes(public_export.git("show", sha + ":" + name))
     env = (DIR / "env.example").read_text()
     for service, index in images.items():
         key = service.upper() + "_IMAGE"
@@ -197,6 +219,8 @@ def publish():
 
 
 def validate_evidence(sha, run_id, attempt):
+    require(not DIR.is_symlink() and all(p.is_file() and not p.is_symlink() for p in DIR.iterdir()),
+            "Expected regular evidence files")
     run("cosign", "verify-blob", "--bundle", DIR / "candidate.json.sigstore.json",
         *TRUST, DIR / "candidate.json")
     record = json.loads((DIR / "candidate.json").read_text())
@@ -216,6 +240,9 @@ def validate_evidence(sha, run_id, attempt):
                 "Index mismatch")
         require(inspect(f"{image(s)}:beta-{sha}") == index, "Substituted beta tag")
         run("cosign", "verify", *TRUST, f"{image(s)}@{index}")
+    data = json.loads((DIR / "catalog.json").read_bytes())
+    public_export.verify(data, sha)
+    require(public_export.canonical(data) == (DIR / "catalog.json").read_bytes(), "Noncanonical export")
     return record
 
 
@@ -233,8 +260,9 @@ def stable(promote):
         elif re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", previous):
             require(version(previous[1:]) < target, "A newer version exists")
     runs = api(f"actions/workflows/ci.yml/runs?event=push&branch=main&head_sha={sha}&status=success")
-    source = next(r for r in runs["workflow_runs"] if r["head_sha"] == sha and
-                  r["head_repository"]["full_name"] == REPO and r["path"] == ".github/workflows/ci.yml")
+    source = next((r for r in runs["workflow_runs"] if r["head_sha"] == sha and
+                   r["head_repository"]["full_name"] == REPO and r["path"] == ".github/workflows/ci.yml"), None)
+    require(source is not None, "No matching beta push")
     rid, attempt = source["id"], source["run_attempt"]
     jobs = api(f"actions/runs/{rid}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     passed = {j["name"] for j in jobs if j["conclusion"] == "success"}
@@ -256,9 +284,10 @@ def stable(promote):
     require(api("commits/main")["sha"] == os.environ["GITHUB_SHA"], "Re-dispatch from latest main")
     data = json.loads((DIR / "catalog.json").read_text())
     require(data["sha"] == sha and len(data["providers"]) >= 100, "Stable catalog must contain 100+ providers")
+    check_immutable(images, tag)
     write("website.json", {**data, "version": tag})
     require((DIR / "website.json").stat().st_size <= 8*1024*1024, "Export exceeds import size limit")
-    sign("website.json")
+    sign_release_file("website.json")
     env = (DIR / "env.example").read_text()
     for service, index in images.items():
         key = service.upper() + "_IMAGE"
@@ -269,12 +298,21 @@ def stable(promote):
         "-o", DIR/"source.tar.gz", sha)
     write("release.json", {"version": tag, "sha": sha, "images": images,
                            "sha256": {f.name: digest(f) for f in DIR.iterdir()}})
-    sign("release.json")
+    sign_release_file("release.json")
+    manifest = json.loads((DIR / "release.json").read_bytes())
+    require(all(digest(DIR / name) == value for name, value in manifest["sha256"].items()),
+            "Release asset changed after signing")
     # A draft is safe to resume only for this exact candidate.
     drafts = [x for x in api("releases?per_page=100") if x["tag_name"] == tag]
     if drafts:
         require(len(drafts) == 1 and drafts[0]["draft"] and drafts[0]["target_commitish"] == sha,
                 "Version is already published or belongs to another candidate")
+        expected = {p.name for p in DIR.iterdir()}
+        for asset in drafts[0]["assets"]:
+            require(asset["name"] in expected, "Unexpected draft asset")
+            if asset["name"] == "candidate.json":
+                require(asset.get("digest") == "sha256:" + digest(DIR / "candidate.json"),
+                        "Draft belongs to a different beta attempt")
     else:
         run("gh", "release", "create", tag, "--draft", "--generate-notes", "--target", sha,
             "--title", f"StatusRook {tag}")
