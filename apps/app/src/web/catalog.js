@@ -26,7 +26,7 @@ export async function dashboard({ api, element: el, action, session, view, notic
   heading.textContent = current
   notice.textContent = ''
   view.replaceChildren(nav)
-  const section = el('section', undefined, { class: 'workspace' })
+  const section = el('section', undefined, { class: 'workspace', tabindex: '-1' })
   view.append(section)
   const announce = (message) => {
     notice.textContent = message

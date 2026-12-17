@@ -5,6 +5,13 @@ const notice = document.querySelector('#notice')
 const logout = document.querySelector('#logout')
 let session, oidc
 
+document.querySelector('.skip').addEventListener('click', (event) => {
+  event.preventDefault()
+  const target = view.querySelector('.workspace') ?? view
+  target.focus()
+  target.scrollIntoView({ block: 'start' })
+})
+
 function element(tag, text, attributes = {}) {
   const item = document.createElement(tag)
   if (text !== undefined) item.textContent = text

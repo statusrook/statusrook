@@ -4,6 +4,16 @@ StatusRook is a free, open-source, self-hosted project for monitoring the third-
 
 **Development status** — [public staging images and a Compose installation](docs/installation/README.md) are available for testing. The approved catalog is currently empty. The first target is a private pilot with ten reviewed providers. The first stable release targets 100–250.
 
+## Send your first test alert
+
+1. Follow the [Compose installation guide](docs/installation/README.md) to pin both images, initialize secrets and claim the instance. Sign in as administrator and choose **Skip SMTP and choose a provider**.
+2. Open **Notifications → Add destination**. Enter a label, select **Slack** and paste a webhook URL for a private test channel you control. Keep **Enabled** selected and save. Use a disposable integration approved for testing. Store the webhook URL like a password.
+3. Choose **Send test** and confirm. Refresh delivery history and find **Synthetic test**. Check for `accepted` and verify the message arrived in the intended channel. A queued test alone does not establish delivery.
+
+A synthetic test works with an empty provider catalog. To receive incident alerts once approved providers are available, use **Providers → Add monitor**, then **Notifications → Add rule** to select the monitor, events and destination. Review the preview before saving.
+
+See [troubleshooting, recovery and offline use](docs/operations/support.md) and the [release qualification record](docs/operations/qualification.md).
+
 ## Explore the project
 
 [CI checks and release setup](.github/WORKFLOWS.md) · [Actions runs](https://github.com/statusrook/statusrook/actions)

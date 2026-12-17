@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.request import urlopen
 from pathlib import Path
 
 REPO = "statusrook/statusrook"
@@ -176,6 +177,27 @@ def beta_evidence(service, target):
     write(service + ".provenance.json", provenance)
 
 
+def check_candidate_signature(channel):
+    trust = TRUST if channel == "beta" else [
+        "--certificate-identity", IDENTITY.replace("refs/heads/main", "refs/heads/stg"),
+        "--certificate-oidc-issuer", ISSUER]
+    candidate = DIR / "candidate.json"
+    verify = ("cosign", "verify-blob", "--bundle", DIR / "candidate.json.sigstore.json", *trust)
+    run(*verify, candidate)
+    with tempfile.TemporaryDirectory() as tmp:
+        altered = Path(tmp) / "candidate.json"
+        data = json.loads(candidate.read_bytes())
+        data["attempt"] += 1
+        altered.write_bytes(public_export.canonical(data))
+        try:
+            run(*verify, altered)
+        except subprocess.CalledProcessError:
+            # Recheck the original so a broken verifier cannot satisfy the negative test.
+            run(*verify, candidate)
+        else:
+            raise ValueError("Signature accepted substituted candidate")
+
+
 def publish():
     ref = os.environ["GITHUB_REF_NAME"]
     channel = {"stg": "stg", "main": "beta"}[ref]
@@ -214,6 +236,7 @@ def publish():
         "images": images, "files": {p.name: digest(p) for p in DIR.iterdir()},
     })
     sign("candidate.json")
+    check_candidate_signature(channel)
     require(api(f"commits/{ref}")["sha"] == sha, "Branch advanced during build")
     promote_pair(images, channel + "-" + sha, channel)
 
@@ -244,6 +267,31 @@ def validate_evidence(sha, run_id, attempt):
     public_export.verify(data, sha)
     require(public_export.canonical(data) == (DIR / "catalog.json").read_bytes(), "Noncanonical export")
     return record
+
+
+def check_public_release(tag, sha):
+    # An authenticated GitHub client can see private repositories and drafts.
+    # Inspect public metadata directly and never follow asset URLs from the response.
+    version(tag.removeprefix("v"))
+    require(tag.startswith("v") and re.fullmatch(GIT_SHA, sha), "Invalid release identity")
+    def public(path):
+        with urlopen(f"https://api.github.com/{API}/{path}", timeout=30) as response:
+            return json.load(response)
+
+    require(public(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Check published Git tag")
+    published = public(f"releases/tags/{tag}")
+    require(published["tag_name"] == tag and not published["draft"] and not published["prerelease"]
+            and (published["body"] or "").strip(), "Missing public release notes")
+    expected = {p.name: "sha256:" + digest(p) for p in DIR.iterdir()}
+    required = {"source.tar.gz", "release.json", "release.json.sigstore.json", "website.json",
+                "website.json.sigstore.json", "candidate.json", "candidate.json.sigstore.json"}
+    for service in SERVICES:
+        required.update(f"{service}-{arch}.spdx.json" for arch in ARCHES)
+    require(required <= expected.keys(), "Missing release evidence")
+    assets = published["assets"]
+    require(len(assets) == len(expected) and
+            {a["name"]: a.get("digest") for a in assets if a["state"] == "uploaded"} == expected,
+            "Published asset checksum mismatch")
 
 
 def stable(promote):
@@ -319,7 +367,7 @@ def stable(promote):
     run("gh", "release", "upload", tag, *sorted(DIR.iterdir()), "--clobber")
     promote_pair(images, tag, "latest")
     run("gh", "release", "edit", tag, "--draft=false", "--latest")
-    require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Check published Git tag")
+    check_public_release(tag, sha)
 
 
 def tests():
@@ -340,6 +388,8 @@ if __name__ == "__main__":
         publish()
     elif command in {"verify", "promote"}:
         stable(command == "promote")
+    elif command == "check-public":
+        check_public_release(*sys.argv[2:])
     elif command == "test":
         tests()
     else:

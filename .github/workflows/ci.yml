@@ -53,10 +53,10 @@ jobs:
         run: |
           pnpm audit --audit-level high
           for task in lint typecheck test; do pnpm -r --if-present run "$task"; done
-      - name: Check catalog keyboard and mobile flows
+      - name: Check keyboard, contrast and mobile flows on three engines
         run: |
-          pnpm exec playwright install --with-deps chromium --only-shell
-          pnpm exec playwright test tests/e2e/catalog.spec.mjs
+          pnpm exec playwright install --with-deps chromium firefox webkit
+          pnpm exec playwright test tests/e2e --browser=all
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64
@@ -160,9 +160,12 @@ jobs:
           pnpm run test:smoke
           pnpm run test:integration
           bash tests/images/first-run.sh
+          pnpm run test:external-db
+          pnpm run test:upgrade
+          node tests/integration/restore.mjs
           if [[ "$CHANNEL" == beta ]]; then
             pnpm exec playwright install --with-deps chromium --only-shell
-            for suite in e2e external-db upgrade; do pnpm run "test:$suite"; done
+            pnpm run test:e2e
           fi
   publish:
     name: Sign and publish channel
