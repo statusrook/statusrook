@@ -43,6 +43,7 @@ jobs:
           reuse lint
           python .github/ci/contracts.py
           python .github/ci/test_contracts.py
+          python .github/ci/test_postgres.py
           python tests/providers/test_observations.py
           node tests/providers/provider-manifest.mjs --check
           python .github/ci/test_release.py
