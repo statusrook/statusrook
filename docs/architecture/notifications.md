@@ -1,6 +1,6 @@
 # Notification architecture
 
-> Design specification for a future release. Implementation is tracked in the [project milestones](https://github.com/statusrook/statusrook/milestones).
+The [app evaluator](../../apps/app/src/notifications/evaluate.mjs) processes up to 100 events in sequence every five seconds. Each transaction records zero-match receipts too. The [dispatcher](../../apps/app/src/notifications/dispatch.mjs) accepts transport implementations by channel kind. With KEYRING_FILE mounted, the app registers [SMTP and signed webhook transports](../../apps/app/src/notifications/transports.mjs). Without it, new destination configuration is unavailable and dispatch remains inactive. DELIVERY_PAUSED pauses dispatch while evaluation continues. Operators manage rules, preview matches and inspect history under Notifications. Only recently authenticated administrators can change destination credentials.
 
 **Guarantee** — one durable intent per event and destination for normal matching, at-least-once external attempts with bounded retries. A remote receiver can accept a request just before the sender crashes. Only a cooperating receiver can suppress every duplicate.
 
@@ -36,3 +36,34 @@ The fixture grants DML on the queue and its common job partition, access to the 
 The durable intent is the delivery authority. After an interruption, the queue job expires with zero queue-managed retries. The sweeper finds the expired intent lease and re-enqueues its ID. The replacement worker increments the generation and records ambiguity. A late acknowledgement from the old generation is ignored. This does not prevent a duplicate at an external receiver. The loaded fixture has one synthetic destination and does not exercise transport or per-channel ordering.
 
 If a pg-boss upgrade needs owner privileges during ordinary delivery, keep the migration role separate and use direct table leases instead. Select due records with `FOR UPDATE SKIP LOCKED`, update their expiry and generation in the same transaction, and settle results with a generation guard. Keep the same intent deduplication and retry schedule. Re-run interruption and duplicate-attempt tests before switching.
+
+## Validating a webhook
+
+Pass the unmodified bytes to the verifier before JSON parsing. The timestamp is Unix time in seconds. The key is the UTF-8 signing secret configured on the destination. Reject timestamps outside a five-minute window and reject mismatched delivery IDs.
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+function verify(headers, raw, secret) {
+  const id = headers['x-statusrook-id']
+  const time = headers['x-statusrook-timestamp']
+  const signature = headers['x-statusrook-signature']
+  if (!/^\d{10}$/.test(time) || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false
+  if (!/^v1=[0-9a-f]{64}$/.test(signature) || typeof id !== 'string') return false
+  const expected = createHmac('sha256', secret).update(time + '.' + id + '.').update(raw).digest()
+  if (!timingSafeEqual(expected, Buffer.from(signature.slice(3), 'hex'))) return false
+  return JSON.parse(raw.toString('utf8')).deliveryId === id
+}
+```
+
+Handle invalid JSON as a rejected delivery. Store each verified ID and the downstream action in one transaction. Keep the IDs for at least 24 hours and acknowledge repeats without repeating the action. Automatic retries retain the same body and ID and compute a fresh signature. Manual replays intentionally use a new ID.
+
+### Chat destinations
+
+Administrators choose Slack, Discord or Teams Workflow and enter the full secret URL in the connection editor. Store this value only in the encrypted configuration. Rotate it at the provider and replace the connection if exposed. Do not put webhook URLs in tickets, logs or screenshots. The sender pins validated public addresses, refuses redirects and discards response content after checking confirmation. Test in a dedicated authorized channel before attaching rules.
+
+* Slack accepts an incoming webhook on hooks.slack.com. The receiver must return HTTP 200 with `ok`. A 404 or 410 is terminal. Replace a revoked hook before replaying. A 429 pauses that destination according to Retry-After.
+* Discord accepts discord.com webhook URLs without query parameters. The sender adds `wait=true` and checks the returned message ID. Configure one destination per webhook so rules share its cooldown. An exhausted bucket delays further sends even after successful delivery.
+* Teams requires a signed Power Platform URL for the **When a Teams webhook request is received** trigger with **Anyone** selected. Use only where tenant policy permits this setting. Tenant and named-user triggers require an identity token this sender cannot provide. Keep those restrictions in place when required. The flow must post the received Adaptive Card to the chosen Teams channel. HTTP acceptance confirms trigger receipt only. Verify the run history and actual card separately.
+
+Assign a second owner with channel access before activation. If the original owner leaves, have the co-owner reconnect the Teams action using an authorized account, confirm the channel, enable the flow, update the encrypted URL if regenerated and verify delivery with a test. If no owner remains, ask the Power Platform administrator to reassign the flow and repair its connections. Record a sanitized run ID and receipt time for the authorized test.

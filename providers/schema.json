@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "StatusRook provider definition v1 (draft)",
+  "title": "StatusRook provider definition v1",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -61,9 +61,14 @@
             "enum": [
               "statuspage",
               "rss",
+              "redis-rss",
               "atom",
               "json",
               "instatus",
+              "postmark",
+              "heroku",
+              "zendesk",
+              "oci",
               "better-stack",
               "aws",
               "azure",
@@ -111,10 +116,86 @@
             "type": "integer",
             "minimum": 120
           },
+          "quotaGroup": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,62}$"
+          },
           "requestsPerHour": {
             "type": "integer",
             "minimum": 1,
             "maximum": 3600
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "collection",
+              "id",
+              "label",
+              "status",
+              "states"
+            ],
+            "properties": {
+              "collection": {
+                "enum": [
+                  "/components",
+                  "/services",
+                  "/data",
+                  "/data/components"
+                ]
+              },
+              "id": {
+                "enum": [
+                  "/id",
+                  "/key"
+                ]
+              },
+              "label": {
+                "enum": [
+                  "/name",
+                  "/label",
+                  "/attributes/name"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "/status",
+                  "/state",
+                  "/attributes/status"
+                ]
+              },
+              "states": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 32,
+                "propertyNames": {
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                  "not": {
+                    "enum": [
+                      "__proto__",
+                      "prototype",
+                      "constructor"
+                    ]
+                  }
+                },
+                "additionalProperties": {
+                  "enum": [
+                    "operational",
+                    "degraded",
+                    "partial",
+                    "major",
+                    "unknown",
+                    "maintenance"
+                  ]
+                }
+              }
+            }
+          },
+          "htmlPermission": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "pattern": "\\S"
           }
         },
         "required": [
@@ -128,7 +209,227 @@
           "staleAfterSeconds",
           "requestsPerHour"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "json"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mapping": {}
+              },
+              "required": [
+                "mapping"
+              ]
+            },
+            "else": {
+              "properties": {
+                "mapping": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "json",
+                    "better-stack"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "type": "array",
+                  "contains": {
+                    "const": "components"
+                  },
+                  "items": {
+                    "enum": [
+                      "components",
+                      "impact"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "better-stack"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "pattern": "^https://[^/?#]+/index[.]json$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "aws",
+                    "azure",
+                    "custom-api"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "events"
+                },
+                "capabilities": {
+                  "const": [
+                    "incidents"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "custom-api"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "pattern": "^https://api\\.github\\.com/repos/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}/issues$"
+                },
+                "requestsPerHour": {
+                  "type": "integer",
+                  "maximum": 60
+                },
+                "quotaGroup": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "const": "html"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "htmlPermission": {},
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "impact"
+                  ]
+                }
+              },
+              "required": [
+                "htmlPermission"
+              ]
+            },
+            "else": {
+              "properties": {
+                "htmlPermission": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "postmark"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "impact"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "heroku",
+                    "oci"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "snapshot"
+                },
+                "capabilities": {
+                  "const": [
+                    "components",
+                    "impact"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "adapter": {
+                  "enum": [
+                    "zendesk"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "coverage": {
+                  "const": "events"
+                },
+                "capabilities": {
+                  "const": [
+                    "incidents"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "review": {

@@ -43,14 +43,26 @@ jobs:
           reuse lint
           python .github/ci/contracts.py
           python .github/ci/test_contracts.py
+          python .github/ci/test_postgres.py
+          python tests/providers/test_observations.py
+          node tests/providers/provider-manifest.mjs --check
           python .github/ci/test_release.py
-          docker compose config --quiet
+          python .github/ci/test_qualification.py
+          docker compose --env-file .env.example config --quiet
           STATUSROOK_DEV_UID=1000 STATUSROOK_DEV_GID=1000 STATUSROOK_DEV_SECRETS=/tmp/statusrook-dev \
             docker compose -f docker-compose-dev.yml config --quiet
       - name: Audit dependencies and run workspace checks
         run: |
           pnpm audit --audit-level high
           for task in lint typecheck test; do pnpm -r --if-present run "$task"; done
+      - name: Scan pinned PostgreSQL on both architectures
+        run: python .github/ci/postgres.py
+      - name: Verify provider definitions and live endpoints
+        run: |
+          pnpm run test:providers
+          pnpm run test:providers:live
+      - name: Check keyboard, contrast and mobile flows on three engines
+        run: bash tests/e2e/run.sh --browser=all --workers=3 --reporter=line
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64
@@ -66,14 +78,16 @@ jobs:
       - name: Container and integration gate
         id: runtime
         env:
-          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
+          PUBLISH_RUNTIME: ${{ (github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') || (github.ref == 'refs/heads/main' && vars.PAUSE_BETA != 'true') }}
         run: bash .github/ci/runtime.sh
   candidates:
     name: Build and scan ${{ matrix.service }}
     needs: checks
     if: >-
       github.event_name == 'push' && github.repository == 'statusrook/statusrook' &&
-      needs.checks.outputs.runtime == 'true' && vars.PUBLISH_IMAGES == 'true'
+      needs.checks.outputs.runtime == 'true' &&
+      ((github.ref == 'refs/heads/stg' && vars.PUBLISH_STAGING == 'true') ||
+       (github.ref == 'refs/heads/main' && vars.PAUSE_BETA != 'true'))
     strategy:
       fail-fast: false
       matrix:
@@ -102,6 +116,7 @@ jobs:
           context: .
           file: apps/${{ matrix.service }}/Dockerfile
           target: runtime
+          build-args: STATUSROOK_REVISION=${{ github.sha }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: statusrook/${{ matrix.service }}:candidate-${{ github.run_id }}-${{ github.run_attempt }}
@@ -150,8 +165,12 @@ jobs:
           docker pull "$COLLECTOR_IMAGE"
           pnpm run test:smoke
           pnpm run test:integration
+          bash tests/images/first-run.sh
+          pnpm run test:external-db
+          pnpm run test:upgrade
+          node tests/integration/restore.mjs
           if [[ "$CHANNEL" == beta ]]; then
-            for suite in e2e install external-db upgrade rollback; do pnpm run "test:$suite"; done
+            bash tests/e2e/run.sh --reporter=line
           fi
   publish:
     name: Sign and publish channel
@@ -194,3 +213,9 @@ jobs:
           path: evidence/
           if-no-files-found: error
           retention-days: 30
+      - name: Record published channel and revision
+        run: |
+          echo "Published both services as \`$CHANNEL\` and \`$CHANNEL-$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$CHANNEL" == beta ]]; then
+            echo "Tested beta SHA for manual stable promotion: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          fi

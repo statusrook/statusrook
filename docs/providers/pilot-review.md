@@ -43,3 +43,17 @@ with open("docs/providers/candidates.csv", newline="") as register:
         ], check=True)
 PY
 ```
+
+## Offline validation for #33 and #34
+
+Run `python3 tests/providers/pilots.py` to inspect the ten review drafts derived from the register. Run `pnpm --filter @statusrook/collector test` to validate the draft schema, endpoint uniqueness, parser behavior and agreement between the register and shipped catalog. The two five-entry batches exercise seven Statuspage summaries, Stripe Atom, Google Cloud JSON and Instatus. Synthetic checks exercise replay, malformed input, available scope IDs and explicit resolution or feed disappearance. These commands make no publisher requests.
+
+Both batches remain on hold with zero accepted sources. Each needs a named reviewer, confirmed terms for automated use, storage and alert forwarding, an approved request budget, and a dated log of 24 hours of permitted observations or equivalent recorded evidence for slow feeds. Follow the [acceptance record](README.md#acceptance-record-per-provider) before changing the register or shipping definitions. The draft rates are proposals only.
+
+## Parser checks on December 17, 2026
+
+The first manual pass at 10:24 UTC yielded nine valid responses. GitHub, Cloudflare, DigitalOcean, Jira Software, Twilio, Discord and npm passed the production Statuspage parser. Stripe passed Atom and Google Cloud passed the incident JSON parser. [Instatus](https://instat.us/summary.json) returned a compact operational page without the two arrays shown in the [public example](https://instatus.com/help/api/public-data). The initial parser rejected it. The revised parser accepts the page-only UP shape as a global signal. It does not close missing incidents. Partial arrays, unknown versions and incomplete failure states still fail validation. The Instatus recheck at 10:29:46 UTC passed, 305 seconds after the initial request. All ten sources now have a valid single-response check.
+
+Run `node tests/providers/check-pilot.mjs` offline to verify and list the ten pinned provider and endpoint pairs. For authorized manual validation, append `--once github` to check a single provider or `--once all` for the entire pilot. The command refuses live requests in CI and never schedules or retries. Respect the per-host minimum interval between invocations and any longer Retry-After. Use a separate log per provider when validating observation windows.
+
+Only the provider ID, endpoint hash, UTC time and validation result go to standard output. The checker uses the collector's request limits and parsers. A successful response establishes compatibility for that payload alone. It cannot establish incident lifecycle coverage, availability over time, permissions or release readiness.

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "hugging-face",
+  "name": "Hugging Face",
+  "category": "saas",
+  "homepage": "https://status.huggingface.co",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "rss",
+      "endpoint": "https://status.huggingface.co/feed.atom",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://huggingface.co/terms-of-service",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Reserve for hosted application workloads. Verify Spaces coverage and automated reuse rights before considering substitution. Live verified 2026-12-17T14:42:12.290Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

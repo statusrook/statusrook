@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "duo",
+  "name": "Cisco Duo",
+  "category": "identity",
+  "homepage": "https://status.duo.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.duo.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://duo.com/legal/terms",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Separate authentication and enrollment services. Do not collect tenant or user identifiers. Live verified 2026-12-17T14:42:02.870Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

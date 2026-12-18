@@ -16,13 +16,13 @@ Use PostgreSQL 17 for the first supported deployment. Tables below define the lo
 |app.api_token|owner_id → user, prefix U, digest U, scopes text[], expires_at, last_used_at?, revoked_at?.|
 |app.audit|actor_id?, action, target_type, target_id?, occurred_at, request_id, sanitized_diff jsonb. Allow inserts, disallow runtime mutation.|
 |catalog.provider|id text PK, name, category, aliases text[], homepage, definition_hash, capabilities jsonb, retired_at?, successor_id? → provider.|
-|catalog.source|provider_id → provider, source_key, adapter, origin, interval_s, coverage, U(provider_id,source_key). Exact endpoint from immutable definition.|
+|catalog.source|provider_id → provider, source_key, adapter, origin, interval_s, coverage, mapping_hash?, retired_at?, U(provider_id,source_key). Exact endpoint from immutable definition.|
 |catalog.dimension|provider_id → provider, kind component/region, upstream_key, label, retired_at?, U(provider_id,kind,upstream_key).|
 |catalog.scope|provider_id → provider, component_id? and region_id? → dimension, mode specific/global/unspecified. U NULLS NOT DISTINCT(provider_id,component_id,region_id,mode). Validate kind and provider using composite FKs or a constraint trigger.|
 |watch.monitor|name, provider_id → provider, enabled, interval_s?, include_unspecified bool, retired_at?. App owns writes.|
 |watch.selection|monitor_id → monitor, dimension_id → dimension, PK(both). Within-kind OR and across-kind AND. Empty kind means all.|
 |watch.period|monitor_id → monitor, start_at, end_at?, revision, frozen selection jsonb, U(monitor_id,revision). Close on disable or edit and open for next enabled revision.|
-|ingest.poll|source_id PK → source, due_at, lease_until?, generation bigint, etag?, modified?, last_attempt?, last_valid?, valid_until?, errors int, retry_after?, error_code?, latency_ms?, snapshot_hash?.|
+|ingest.poll|source_id PK → source, due_at, lease_until?, generation bigint, etag?, modified?, last_attempt?, last_valid?, valid_until?, errors int, retry_after?, error_code?, latency_ms?, snapshot_hash?, baseline_hash?, denied, quarantined, suspended.|
 |ingest.origin|origin PK, next_allowed, blocked_until?, lease_until?, lease_generation. Shared per-host cooldown.|
 |ingest.heartbeat|worker text PK, build, catalog_hash, seen_at, last_cycle_at, pending_count, last_error_code?.|
 |ingest.hour|source_id → source, utc_hour, attempts, valid, unchanged, failures, bytes, PK(source_id,utc_hour).|
@@ -198,3 +198,21 @@ erDiagram
 Monitor periods and observation segments use half-open ranges and exclusion constraints for every row, including closed history. Each UUID contributes two exact numeric coordinates to the index. The schema needs no extra PostgreSQL extension for range exclusion. Provider membership is enforced by composite foreign keys. Retiring a monitor preserves its periods. The collector appends events through one reviewed function that increments the locked counter and inserts the event in the same transaction. App and collector credentials cannot update or delete event rows.
 
 The initial development deployment creates separate owner, app and collector logins. The app can read upstream facts and append audit records. The collector can read watches and write observations. Auth, encrypted channel settings, queue jobs and notification attempts remain outside collector access. Upgrade verification checks these grants again after a prior schema version has been migrated.
+
+## Monitor evidence and health
+
+An enabled monitor revision freezes its component IDs, region IDs and unspecified-scope choice in a watch period. Editing closes the prior period. Disabling or retiring leaves no open period. Empty dimension lists select all values of that kind. Global observations match every selection. Unspecified observations require explicit inclusion.
+
+A successful poll commits the current impact, maintenance flag and observation segments alongside incident revisions. An unchanged validation extends the evidence horizon. Expiry clips the interval even while the worker is down. The next successful check records the intervening gap. Event silence cannot establish recovery. The overview displays stale severity separately as last reported. Incomplete evidence can prove disruption but cannot establish normal operation.
+
+The timeline intersects segments with each frozen period and the requested UTC window. It sums the union of degraded or worse intervals and measures overlapping maintenance independently. Coverage divides known duration by monitored duration and is null outside monitored periods.
+
+The app checks the collector heartbeat every 15 seconds. A missing heartbeat or one at least 60 seconds old opens a collector health episode. While the collector is overdue the app suspends source transitions. Source failures affect only their own evidence. Health and readiness are independent.
+
+### Incremental cleanup
+
+Migration 012 adds `app.prune_expired()`. The running health watcher attempts one transaction per minute, with independent limits of 200 rows each for expired sessions, expired API tokens, expired idempotency records, audit entries older than 90 days and attempts finished over 30 days ago on terminal deliveries without a live cooldown. Locked rows wait for a later batch. A failed transaction rolls back all five deletions. Only the application role has an execution grant. The function has a fixed search path and no cutoff parameters.
+
+Migration 013 keeps that work in an owner-only helper. The application can execute only the fixed, parameterless sweep. It shares a transaction advisory lock with rule evaluation and skips contested rows. It removes up to 200 fully expired hourly counters after 90 days, terminal deliveries after 30 days and evaluated event and receipt pairs after 30 days. Attempts, active recovery dependencies, unprocessed events, outstanding replay children and idempotency records protect their parents. Pending and leased intents remain intact.
+
+The instance history window (30–400 days) applies to ended coverage segments, closed watch periods and terminal incidents. Periods needed for delayed evaluation remain. Each sweep considers up to 100 unreferenced terminal incidents, retiring at most 200 revisions and 200 scope links before removing empty parents. Open incidents and intervals spanning the boundary remain. A failed transaction rolls back deletions and both watermarks. An old SSE cursor resets to a snapshot. Reports predating pruned history fail explicitly even after a later increase in retention. Back up before reducing retention. Increasing it cannot restore deleted history.

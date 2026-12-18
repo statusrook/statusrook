@@ -28,10 +28,12 @@ class DefinitionLoader(yaml.SafeLoader):
 def parse(path, validator):
     if path.is_symlink() or path.stat().st_size > 32768:
         raise ValueError(f"Unsafe source {path}")
+    if path.suffix == ".json":
+        json.loads(path.read_text())
     item = yaml.load(path.read_text(), Loader=DefinitionLoader)
     validator.validate(item)
-    expected = Path("providers", item["category"], item["id"] + ".yaml")
-    if path != expected:
+    expected = Path("providers", item["category"], item["id"] + path.suffix)
+    if path.suffix not in (".json", ".yaml", ".yml") or path != expected:
         raise ValueError(f"Expected {expected}")
     keys = set()
     for source in item["sources"]:
@@ -50,6 +52,34 @@ def parse(path, validator):
     }
 
 
+def approved_ids(rows):
+    seen = set()
+    approved = set()
+    for row in rows:
+        slug = row["ID"]
+        if not slug or slug in seen:
+            raise ValueError(f"Missing or duplicate provider ID: {slug}")
+        seen.add(slug)
+        decision = row["Accepted"].strip().lower()
+        if decision not in ("yes", "no", "beta"):
+            raise ValueError(f"Invalid approval for {slug}")
+        if decision == "no":
+            continue
+        if decision == "beta":
+            if not row["Feed URL"].startswith("https://"):
+                raise ValueError(f"Missing beta endpoint for {slug}")
+            approved.add(slug)
+            continue
+        for field in ("Terms and polling review", "Feed URL", "Minimum cadence",
+                      "Text retention rights", "Fixture review"):
+            value = row[field].strip().lower()
+            if not value or value.startswith(("hold:", "pending", "unconfirmed", "proposed ",
+                                              "disabled", "blocked:", "synthetic only", "synthetic transitions only")):
+                raise ValueError(f"Unresolved {field} for {slug}")
+        approved.add(slug)
+    return approved
+
+
 def catalog():
     schema = json.loads(Path("providers/schema.json").read_text())
     Draft202012Validator.check_schema(schema)
@@ -58,14 +88,19 @@ def catalog():
     validator.validate(yaml.load(example, Loader=DefinitionLoader))
     records = []
     with open("docs/providers/candidates.csv", newline="") as f:
-        approved = {row["ID"] for row in csv.DictReader(f) if row["Accepted"].lower() == "yes"}
-    for path in sorted(Path("providers").rglob("*.y*ml")):
+        approved = approved_ids(csv.DictReader(f))
+    paths = [p for p in Path("providers").rglob("*") if p.suffix in (".json", ".yaml", ".yml")
+             and p.name not in ("schema.json", "approved.json")]
+    for path in sorted(paths):
         item = parse(path, validator)
         if item["id"] not in approved:
             raise ValueError(f"Missing provider approval record for {path}")
         records.append(item)
     if len(records) != len({item["id"] for item in records}):
         raise ValueError("Repeated provider ID")
+    missing = approved.difference(item["id"] for item in records)
+    if missing:
+        raise ValueError(f"Missing approved definitions: {sorted(missing)}")
     return records
 
 

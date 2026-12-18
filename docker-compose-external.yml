@@ -1,0 +1,71 @@
+# Standalone deployment for an existing PostgreSQL 17 server.
+x-runtime: &runtime
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  migrate:
+    depends_on: {}
+    <<: *runtime
+    image: ${APP_IMAGE:?Set the verified app image}
+    command: ["node", "packages/db/src/migrate.mjs"]
+    environment:
+      STATUSROOK_EXTERNAL_DB: "1"
+      MIGRATION_DB_URL_FILE: /run/secrets/owner
+    secrets: [db_ca, owner]
+  app:
+    <<: *runtime
+    image: ${APP_IMAGE:?Set the verified app image}
+    restart: unless-stopped
+    # Terminate HTTPS at a local proxy. Disable SSE buffering and preserve Last-Event-ID.
+    ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
+    environment:
+      STATUSROOK_EXTERNAL_DB: "1"
+      PUBLIC_URL: ${PUBLIC_URL:?Set the public HTTPS origin}
+      APP_DB_URL_FILE: /run/secrets/app
+      AUTH_SECRET_FILE: /run/secrets/signing
+      KEYRING_FILE: /run/secrets/keyring
+      DELIVERY_PAUSED: ${DELIVERY_PAUSED:-false}
+      POLL_FLOOR_SECONDS: ${POLL_FLOOR_SECONDS:-60}
+    secrets: [db_ca, app, signing, keyring]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/v1/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+  collector:
+    <<: *runtime
+    image: ${COLLECTOR_IMAGE:?Set the verified collector image}
+    restart: unless-stopped
+    environment:
+      STATUSROOK_EXTERNAL_DB: "1"
+      COLLECTOR_DB_URL_FILE: /run/secrets/collector
+    secrets: [db_ca, collector]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --input-type=module
+        - -e
+        - |
+          import {database,connectionStringFromFile} from './packages/db/src/index.mjs'
+          const db=database(await connectionStringFromFile('COLLECTOR_DB_URL_FILE'))
+          const result=await db.query("SELECT FROM ingest.heartbeat WHERE worker='collector' AND seen_at>now()-interval '60 seconds'")
+          await db.end()
+          process.exitCode=result.rowCount?0:1
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+secrets:
+  db_ca: {file: ./secrets/production/db-ca.pem}
+  owner: {file: ./secrets/production/owner}
+  app: {file: ./secrets/production/app}
+  collector: {file: ./secrets/production/collector}
+  signing: {file: ./secrets/production/signing}
+  keyring: {file: ./secrets/production/keyring}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "netlify",
+  "name": "Netlify",
+  "category": "cloud",
+  "homepage": "https://www.netlifystatus.com",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://www.netlifystatus.com/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.netlifystatus.com/api",
+    "reviewedOn": "2026-12-16",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: confirm Netlify polling, distribution, attribution and forwarding Live verified 2026-12-17T14:41:53.280Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

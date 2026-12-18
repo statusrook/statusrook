@@ -16,6 +16,8 @@ Revisit [Docker-Sponsored Open Source](https://www.docker.com/community/open-sou
 
 ## Staging release evidence
 
-The public repositories exist under the verified project namespace. The CI publication path requires both publishable service targets, the release acceptance suites and write credentials in the `docker-staging` environment. The local development images have a separate entry point and test role setup.
+The public repositories exist under the verified project namespace. A push to `stg` with the repository variable `PUBLISH_STAGING=true` tests both services and uses the protected `docker-staging` environment to push candidates. A successful push workflow on `main` publishes beta automatically. Only the manual **Promote stable** workflow on `main` publishes version tags and latest. Use `PAUSE_BETA=true` or `PAUSE_STABLE=true` to suspend a channel. The staging tags are public on the same repositories as release tags. Docker Hub creates the tags on push. The local development images have a separate entry point and test role setup.
 
 After an authorized staging run publishes candidates and both final tags, verify from a client with no stored Docker Hub credentials. Inspect and pull both `stg` and `stg-<commit SHA>` for each service. Check that each index includes linux/amd64 and linux/arm64 and that both tags point to the same index for that service. Add the verified workflow and anonymous pull results to [issue #20](https://github.com/statusrook/statusrook/issues/20).
+
+Staging promotion now repeats the index check around anonymous pulls of both architectures for each final tag. The publish job logs all eight references and platform digests and attempts to restore previous moving tags on failure. Run `python3 .github/ci/test_release.py` offline to exercise the matrix. A simulated run cannot establish public availability.

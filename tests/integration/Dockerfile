@@ -6,10 +6,14 @@ COPY apps/app/package.json ./apps/app/
 COPY apps/collector/package.json ./apps/collector/
 COPY packages/db/package.json ./packages/db/
 COPY packages/shared/package.json ./packages/shared/
+COPY packages/shared/src ./packages/shared/src
 COPY tests/feasibility/package.json ./tests/feasibility/
 RUN pnpm install --frozen-lockfile
+COPY providers ./providers
 COPY packages/db ./packages/db
 COPY apps/app ./apps/app
+COPY apps/collector/src ./apps/collector/src
+COPY docs/api/openapi.json ./docs/api/openapi.json
 COPY tests/integration ./tests/integration
 USER node
 CMD ["node", "--test", "tests/integration/*.test.mjs"]

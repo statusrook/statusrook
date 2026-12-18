@@ -7,8 +7,8 @@ on:
         required: true
         type: string
       beta_sha:
-        description: Full tested beta commit SHA
-        required: true
+        description: Tested beta SHA (defaults to the main commit selected at dispatch)
+        required: false
         type: string
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 
 env:
   VERSION: ${{ inputs.version }}
-  BETA_SHA: ${{ inputs.beta_sha }}
+  BETA_SHA: ${{ inputs.beta_sha || github.sha }}
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -28,11 +28,11 @@ jobs:
     steps:
       - name: Require an enabled release on main
         env:
-          ENABLED: ${{ vars.PUBLISH_IMAGES }}
+          PAUSED: ${{ vars.PAUSE_STABLE }}
         run: |
           test "$GITHUB_REPOSITORY" = statusrook/statusrook
           test "$GITHUB_REF" = refs/heads/main
-          test "$ENABLED" = true
+          test "$PAUSED" != true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -40,10 +40,16 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - run: bash .github/ci/tools.sh
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r .github/ci/requirements.txt
       - name: Verify originating run, signatures, platforms and scan results
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/ci/release.py verify
+      - name: Rescan the verified bundle database before approval
+        run: python .github/ci/postgres.py --compose evidence/docker-compose.yml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-${{ github.run_id }}-${{ github.run_attempt }}
@@ -81,3 +87,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/ci/release.py promote
+
+  install:
+    name: Install public version on ${{ matrix.arch }}
+    needs: promote
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - name: Confirm published version and install anonymously
+        run: |
+          for service in app collector; do
+            ref="statusrook/$service:v$VERSION"
+            digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
+            test "$digest" = "$(cat "evidence/$service.digest")"
+            docker pull "statusrook/$service@$digest"
+          done
+          export APP_IMAGE="statusrook/app@$(cat evidence/app.digest)"
+          export COLLECTOR_IMAGE="statusrook/collector@$(cat evidence/collector.digest)"
+          cp evidence/{docker-compose.yml,init-roles.sql,init-secrets.mjs} .
+          cp evidence/env.example .env.example
+          bash tests/images/first-run.sh

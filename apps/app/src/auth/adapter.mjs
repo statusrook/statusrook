@@ -7,9 +7,10 @@ import { hashPassword, verifyPassword } from './passwords.mjs'
 import { sendProblem } from '../api/problem.mjs'
 import * as schema from './schema.mjs'
 
-export function createAuth(connection, { origin, secret, development }) {
+export function createAuth(connection, { origin, secret, development }, plugins = []) {
   return betterAuth({
     baseURL: origin,
+    plugins,
     secret,
     database: drizzleAdapter(drizzle(connection), { provider: 'pg', schema, transaction: false }),
     emailAndPassword: {

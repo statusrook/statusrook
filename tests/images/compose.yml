@@ -1,0 +1,67 @@
+# Disposable acceptance environment. The two application images must already be local.
+x-runtime: &runtime
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: statusrook
+      POSTGRES_PASSWORD: fixture-only
+    tmpfs: [/var/lib/postgresql/data]
+    volumes:
+      - ../integration/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "statusrook"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  migrate:
+    <<: *runtime
+    image: ${APP_IMAGE:?}
+    command: ["node", "packages/db/src/migrate.mjs"]
+    environment:
+      MIGRATION_DB_URL_FILE: /run/secrets/owner
+    secrets: [owner]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  app:
+    <<: *runtime
+    image: ${APP_IMAGE:?}
+    environment:
+      APP_DB_URL_FILE: /run/secrets/app
+      AUTH_SECRET_FILE: /run/secrets/signing
+      PUBLIC_URL: https://status.example.org
+    secrets: [app, signing]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/v1/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 25
+  collector:
+    <<: *runtime
+    image: ${COLLECTOR_IMAGE:?}
+    environment:
+      COLLECTOR_DB_URL_FILE: /run/secrets/collector
+    secrets: [collector]
+
+networks:
+  default:
+    internal: true
+
+secrets:
+  owner:
+    file: ${FIXTURES:?}/owner
+  app:
+    file: ${FIXTURES:?}/app
+  collector:
+    file: ${FIXTURES:?}/collector
+  signing:
+    file: ${FIXTURES:?}/signing

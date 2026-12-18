@@ -1,3 +1,7 @@
+import { transports } from './notifications/transports.mjs'
+import { readKeyring } from './notifications/secrets.mjs'
+import { startNotifications } from './notifications/dispatch.mjs'
+import { watchHealth } from './api/evidence.mjs'
 import { readFile } from 'node:fs/promises'
 import { connectionStringFromFile, database } from '@statusrook/db'
 import { buildServer } from './api/server.mjs'
@@ -14,11 +18,21 @@ async function main() {
   if (!Number.isInteger(pollFloor) || pollFloor < 60 || pollFloor > 86400) throw new Error('Invalid poll floor')
   const pool = database(await connectionStringFromFile('APP_DB_URL_FILE'))
   try {
+    const ring = process.env.KEYRING_FILE ? await readKeyring(process.env.KEYRING_FILE) : null
     const server = await buildServer(pool, {
+      ring,
       origin: configuredOrigin.origin, development: development && loopback, secret, pollFloor,
+      oidcFile: process.env.OIDC_CONFIG_FILE,
       pauseDelivery: process.env.DELIVERY_PAUSED === 'true',
     })
+    const stopNotifications = await startNotifications(pool, {
+      transports: ring ? transports() : {},
+      paused: process.env.DELIVERY_PAUSED === 'true', keyringFile: process.env.KEYRING_FILE,
+    })
+    const stopHealth = watchHealth(pool)
     const close = async () => {
+      stopHealth()
+      await stopNotifications()
       await server.close()
       await pool.end()
     }

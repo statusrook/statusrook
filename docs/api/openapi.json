@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "StatusRook planned interface",
+    "title": "StatusRook REST API",
     "version": "1.0.0",
-    "description": "Design only. See 07-api.md for cross-field validation, auth and retry semantics. Probes live and ready are minimal, unauthenticated and served under /api/v1."
+    "description": "See docs/api/README.md for authentication, cross-field validation and retry semantics. Minimal probes are public under /api/v1."
   },
   "servers": [
     {
@@ -55,6 +55,16 @@
           },
           "default": {
             "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "description": "Pending migrations or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Probe"
+                }
+              }
+            }
           }
         }
       }
@@ -1283,7 +1293,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserProvisioned"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserProvisioned"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "description": "Idempotent replay with the original user ID only."
+                    }
+                  ]
                 }
               }
             },
@@ -2235,7 +2263,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -2244,7 +2272,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -2280,6 +2308,19 @@
               "format": "uuid"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "preset",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "7d",
+                "30d",
+                "90d"
+              ]
+            }
           }
         ],
         "responses": {
@@ -2302,7 +2343,8 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "x-token-scope": "reports:read"
+        "x-token-scope": "reports:read",
+        "description": "Select a preset or both UTC bounds. The end is exclusive. Custom windows must end in the past and span at most 366 days."
       }
     },
     "/events": {
@@ -2977,6 +3019,7 @@
     "/password-setup": {
       "post": {
         "operationId": "redeemPasswordSetup",
+        "x-minimum-role": "public",
         "security": [],
         "requestBody": {
           "required": true,
@@ -3052,6 +3095,31 @@
                           "admin"
                         ]
                       }
+                    },
+                    "setup": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "step",
+                        "origin",
+                        "zone"
+                      ],
+                      "properties": {
+                        "step": {
+                          "enum": [
+                            "smtp",
+                            "provider",
+                            "complete"
+                          ]
+                        },
+                        "origin": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "zone": {
+                          "type": "string"
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -3063,6 +3131,52 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-minimum-role": "viewer"
+      }
+    },
+    "/setup/skip-smtp": {
+      "post": {
+        "operationId": "skipSmtp",
+        "x-minimum-role": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "SMTP skipped"
           },
           "default": {
             "$ref": "#/components/responses/Problem"
@@ -3156,6 +3270,9 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "oidc": {
+            "type": "boolean"
+          },
           "claimed": {
             "type": "boolean"
           }
@@ -3235,6 +3352,19 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "pairs": {
+            "type": "array",
+            "description": "Only explicitly known component and region UUID pairs, in that order.",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           }
         },
@@ -3363,6 +3493,45 @@
                 },
                 "scope": {
                   "type": "string"
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "partial",
+                    "complete"
+                  ]
+                },
+                "lastReportedImpact": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown",
+                        "operational",
+                        "degraded",
+                        "partial",
+                        "major"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nextAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -3527,6 +3696,26 @@
                     "specific",
                     "unspecified"
                   ]
+                },
+                "component": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "region": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -3544,6 +3733,9 @@
               "unavailable",
               "pending"
             ]
+          },
+          "sourceKey": {
+            "type": "string"
           }
         },
         "required": [
@@ -3622,6 +3814,60 @@
                 "type": "null"
               }
             ]
+          },
+          "late": {
+            "type": "boolean"
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "component",
+                    "region"
+                  ]
+                },
+                "key": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "end": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3682,6 +3928,21 @@
                 "newIncidents": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "name": {
+                  "type": "string"
+                },
+                "providerId": {
+                  "type": "string"
+                },
+                "maintenanceEvents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coveragePercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
                 }
               },
               "required": [
@@ -3692,15 +3953,39 @@
                 "impactSeconds",
                 "maintenanceSeconds",
                 "incidents",
-                "newIncidents"
+                "newIncidents",
+                "name",
+                "providerId",
+                "maintenanceEvents",
+                "coveragePercent"
               ]
             }
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "regionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
           "from",
           "to",
-          "rows"
+          "rows",
+          "provenance",
+          "componentId",
+          "regionId"
         ]
       },
       "ChannelInput": {
@@ -3981,6 +4266,10 @@
           },
           "test": {
             "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
@@ -4313,6 +4602,20 @@
                     "unavailable",
                     "pending"
                   ]
+                },
+                "sourceKey": {
+                  "type": "string"
+                },
+                "validUntil": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -4323,6 +4626,13 @@
                 "freshness"
               ]
             }
+          },
+          "collectorRunning": {
+            "type": "boolean"
+          },
+          "asOfSeq": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [

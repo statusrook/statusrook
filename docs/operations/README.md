@@ -1,6 +1,8 @@
 # GitHub Actions release design
 
-> This is the target release design. See [current automation and activation requirements](../../.github/WORKFLOWS.md). Publishing stays disabled until the services and their release tests exist.
+See the [qualification record](qualification.md) for load tests and the offline release rehearsal.
+
+> This is the target release design. See [current automation and activation requirements](../../.github/WORKFLOWS.md). Main pushes publish beta after checks. Stable promotion requires a manual run on main.
 
 ## Publication policy
 
@@ -39,3 +41,9 @@ Default contents:read, no persisted checkout credentials. Pin actions at verifie
 - Record previous latest pair. On partial failure keep draft private, restore mutable tags only if still pointing to the attempted digests, never overwrite conflicting version tags, and resume only identical steps. If a public version is wrong, issue a corrected version and advisory. Rehearse concurrent, expired, substituted, partial and duplicate dispatches. Keep unrelated credentials out of all jobs.
 
 Block any critical vulnerability, exploitable high, leaked secret, unsigned artifact or failed upgrade. Other highs require a written non-exploitability assessment, owner and expiry ≤14 days. Recheck before promotion. First release with no previous stable uses a frozen pilot schema fixture and records the substitution.
+
+### Beta rehearsal before the first stable release
+
+With both local runtime images selected in APP_IMAGE and COLLECTOR_IMAGE, run `pnpm run test:install`, `pnpm run test:external-db`, `pnpm run test:e2e` and `pnpm run test:upgrade`. The upgrade drill uses migrations 1–11 frozen by SHA-256 in tests/upgrade/verify.mjs, creates a synthetic setting and backs up before migration. It checks the new schema with both images, restores to a separate database and verifies the frozen checksums and retained setting. Replace the fixture with the prior signed stable pair once available.
+
+The beta publishing path verifies the signed image indexes, requires per-architecture SPDX packages and exports BuildKit SLSA provenance from each immutable index. The signed candidate covers those files. Anonymous checks pull the beta and revision tags on both architectures and compare index digests before and after pulls. Running the local tests never enables publication. Live beta verification remains pending release approval and the private pilot.

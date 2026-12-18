@@ -43,7 +43,7 @@ The [PostgreSQL probes](../../tests/feasibility/README.md) verify the Better Aut
 
 For first-admin claim, acquire the singleton row lock in a Drizzle transaction, validate its digest and expiry, and build the auth adapter over that same transaction. Write the user and credential through the adapter and record the administrator and consumption before committing. The probe rolls back all four writes on a synthetic failure and rejects a second concurrent claim or replay. Keep Argon2id work off the locked section and apply attempt limits before starting a production claim. The native hash probe uses the parameters above and the same verify callback as login.
 
-Retest the transaction and cookie behavior after changing the pinned Better Auth or Drizzle versions. Implementation of the public-facing claim flow, session timing, operator recovery and OIDC remains in the corresponding application issues.
+Retest the transaction and cookie behavior after changing the pinned Better Auth or Drizzle versions. The code flow and remaining binding work are described below.
 
 ## Local identity in the foundation
 
@@ -52,3 +52,36 @@ Versioned API sessions expose the application's effective role, permissions and 
 Reset and setup commands return the one-use token to the invoking console. Password setup accepts it in a same-origin request body. Issuing a reset and changing privileges revoke sessions. Password changes consume the token and revoke sessions atomically. A serialized check protects the last enabled local administrator. Settings audit stores changed field names, and access audit stores role and enabled state. Neither stores passwords, setup tokens or channel secrets.
 
 Channel encryption uses AES-256-GCM with a versioned payload, a random 96-bit nonce and authenticated channel and key IDs. To rotate, install a keyring with the old and new keys, marking the new key active. Invoke the host command `rotate-keys` with that mounted keyring. It rewrites stale ciphertext under transaction and row locks, leaving the logical channel version intact. Retire the old key after checking stored key IDs and retain any key needed to restore backups. Runtime errors expose only a generic failure when ciphertext verification fails.
+
+## Onboarding and stream permissions
+
+Public setup state reveals only whether the instance is claimed. The initial claim stores the timezone atomically. Only authenticated administrators can record a skipped SMTP step. The write requires the same Origin and CSRF controls as monitor edits. Repetition preserves the original timestamp and produces no extra audit record.
+
+The event endpoint accepts session cookies and decimal cursors only. It limits each account to three streams per app process and checks access again before each three-second poll without advancing idle activity. A revoked session ends the stream. Viewers receive no health details. Hidden changes advance only the cursor. Event payloads omit revisions, upstream text, credentials and channel settings. A missing sequence, future cursor or backlog above 1,000 events requires a fresh snapshot.
+
+## Configuring the OIDC code flow
+
+The app enables the sign-in link only when `OIDC_CONFIG_FILE` points to a deployment-supplied JSON file. Mount it read-only for UID 65532 under `/run/secrets`. Use a registered confidential client and set these six fields in the private file.
+
+|Field|Value|
+|---|---|
+|issuer|Exact HTTPS issuer identifier, including any path|
+|authorization|Pinned HTTPS authorization endpoint|
+|token|Pinned HTTPS endpoint supporting client_secret_basic|
+|jwks|Pinned HTTPS public key set URL|
+|clientId|Registered client ID|
+|secret|Client secret, never committed|
+
+Register exactly `PUBLIC_URL/api/auth/oidc/callback` with the actual HTTPS origin. Start at `/api/auth/oidc/start`. The code flow requests openid and email. It uses S256, a five-minute single-use state bound to a Secure HttpOnly cookie, and a nonce. Transactions are process-local, so route the callback to the same app process. A restart requires a new sign-in. Protect endpoint configuration as trusted deployment input, restrict app egress and suppress query strings in proxy logs.
+
+The app pins endpoints instead of performing discovery. It accepts RS256 with the configured issuer and sole audience, checks authorized party when supplied, verifies time claims and refreshes cached JWKS once on key mismatch. No userinfo or offline access is requested. Neither access tokens nor ID tokens are persisted. Only an explicit issuer and subject grant for an enabled principal can obtain a session. A supplied email must match that principal. A private Better Auth endpoint creates and signs the ordinary local session inside the grant check transaction. Local logout revokes that session.
+
+Keep a tested local administrator available. Missing or invalid configuration and issuer outages leave password login independent. Without a pre-existing grant the callback denies access.
+
+### Administer a binding
+
+In Settings, open Users and choose **Manage single sign-on** on the intended account. Verify the pinned issuer and the exact, case-sensitive subject independently with the identity provider. Do not infer a subject from an email address. Sign in again if the last authentication was more than five minutes ago.
+
+Bind, replace or remove the subject. Each change ends the target user's browser sessions, including the current session for a self-change. A transaction updates the version and records actor, target and action in the audit log without storing subjects or credentials there. Duplicate assignments and stale edits fail. Local passwords remain available. Only the configured issuer is managed. The application role can delete bindings after migration 011.
+
+During an issuer outage use local sign-in. If the passphrase is unavailable, follow the [host reset procedure](../installation/README.md) for an existing local administrator. Keep the one-use token private. After setting the new passphrase, verify login and review the audit trail. If the issuer configuration itself is invalid, correct the mounted file and restart the app before editing bindings.

@@ -15,7 +15,7 @@ export function requireOrigin(request, origin) {
 const csrf = (secret, authSession) => createHmac('sha256', secret)
   .update('statusrook-csrf-v1:').update(authSession).digest('base64url')
 
-export async function authorize(pool, auth, config, request, permission, { write = false, recent = false } = {}) {
+export async function authorize(pool, auth, config, request, permission, { write = false, recent = false, background = false } = {}) {
   if (write) requireOrigin(request, config.origin)
   const result = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
   if (!result) throw new Problem(401, 'Sign in required')
@@ -38,26 +38,37 @@ export async function authorize(pool, auth, config, request, permission, { write
       throw new Problem(403, 'CSRF token invalid')
     }
   }
+  const principal = { id: session.user_id, role: session.role, csrfToken, permissions: [...permissions[session.role]] }
+  // Automatic dashboard refreshes must not extend the idle timeout.
+  if (!write && (background || request.headers['x-statusrook-background'] === '1')) return principal
   const touched = await pool.query(`UPDATE auth.session SET last_activity_at=clock_timestamp()
     WHERE id=$1 AND expires_at>clock_timestamp() AND last_activity_at>clock_timestamp()-interval '30 minutes'`, [sessionId])
   if (!touched.rowCount) throw new Problem(401, 'Sign in required')
-  return { id: session.user_id, role: session.role, csrfToken, permissions: [...permissions[session.role]] }
+  return principal
 }
 
 // Bounded per-process budgets, keyed on the direct connection by default.
 export function throttle({ limit, windowMs, capacity = 2048 }) {
+  for (const value of [limit, windowMs, capacity]) {
+    if (!Number.isSafeInteger(value) || value < 1) throw new Error('Invalid request budget')
+  }
   const reservations = new Map()
   return (key) => {
     const now = Date.now()
+    const reject = until => {
+      const error = new Problem(429, 'Try again later')
+      error.retryAfter = Math.max(1, Math.ceil((until - now) / 1000))
+      throw error
+    }
     const state = reservations.get(key)
     if (!state || now >= state.until) {
       if (reservations.size >= capacity) {
         for (const [entry, value] of reservations) if (now >= value.until) reservations.delete(entry)
-        if (reservations.size >= capacity && !reservations.has(key)) throw new Problem(429, 'Try again later')
+        if (reservations.size >= capacity && !reservations.has(key)) reject(now + windowMs)
       }
       reservations.set(key, { until: now + windowMs, count: 1 })
     } else if (state.count >= limit) {
-      throw new Problem(429, 'Try again later')
+      reject(state.until)
     } else {
       state.count++
     }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "andrews-arnold",
+  "name": "Andrews & Arnold",
+  "category": "isp",
+  "homepage": "https://aastatus.net",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "atom",
+      "endpoint": "https://aastatus.net/atom.cgi",
+      "coverage": "events",
+      "capabilities": [
+        "incidents"
+      ],
+      "intervalSeconds": 900,
+      "minimumSeconds": 900,
+      "requestsPerHour": 4,
+      "staleAfterSeconds": 2700
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.aa.net.uk/legal/terms/",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Confirm Atom dialect and network versus maintenance scope. Live verified 2026-12-17T14:42:03.767Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

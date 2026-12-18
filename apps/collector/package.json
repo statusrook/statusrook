@@ -4,11 +4,18 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node src/catalog/build.mjs > dist/catalog.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "dev": "node --watch src/worker.mjs"
+    "dev": "node --watch src/worker.mjs",
+    "test": "node src/catalog/build.mjs > /dev/null && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@statusrook/db": "workspace:*"
+    "@statusrook/db": "workspace:*",
+    "@statusrook/shared": "workspace:*",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "parse5": "8.1.1",
+    "saxes": "6.0.0",
+    "yaml": "2.9.1"
   }
 }

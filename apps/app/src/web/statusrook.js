@@ -1,8 +1,16 @@
+import { dashboard } from './catalog.js'
 const view = document.querySelector('#view')
 const heading = document.querySelector('#title')
 const notice = document.querySelector('#notice')
 const logout = document.querySelector('#logout')
-let session
+let session, oidc
+
+document.querySelector('.skip').addEventListener('click', (event) => {
+  event.preventDefault()
+  const target = view.querySelector('.workspace') ?? view
+  target.focus()
+  target.scrollIntoView({ block: 'start' })
+})
 
 function element(tag, text, attributes = {}) {
   const item = document.createElement(tag)
@@ -14,8 +22,14 @@ function element(tag, text, attributes = {}) {
 async function api(path, method = 'GET', body, headers = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET' && session) headers['X-CSRF-Token'] = session.csrfToken
-  const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  const response = await fetch(path, { method, headers, signal: method === 'GET' ? AbortSignal.timeout(10000) : undefined, body: body === undefined ? undefined : JSON.stringify(body) })
   if (response.status === 204) return
+  if (response.status === 401 && headers['X-StatusRook-Background']) {
+    session = undefined
+    logout.hidden = true
+    login()
+    throw new Error('Sign in again')
+  }
   const result = await response.json()
   if (!response.ok) throw new Error(result.title || 'Request was declined')
   return result
@@ -81,6 +95,7 @@ function login() {
     await api('/api/auth/sign-in/email', 'POST', data)
     await load()
   }), action('Set or reset a passphrase', passwordSetup))
+  if (oidc) view.append(element('a', 'Sign in with single sign-on', { href: '/api/auth/oidc/start' }))
 }
 function passwordSetup() {
   heading.textContent = 'Set a passphrase'
@@ -111,14 +126,35 @@ async function adminView() {
       row.append(element('p', user.email + ' · ' + user.role + (user.enabled ? '' : ' · disabled')))
       row.append(form([{ ...role, value: user.role }, { name: 'enabled', label: 'Enabled', type: 'checkbox', value: user.enabled }],
         'Update access', async (data) => {
-          await api('/api/v1/users/' + user.id, 'PUT', data)
+          await api('/api/v1/users/' + user.id, 'PUT', data, { 'If-Match': '"' + user.version + '"' })
           await renderUsers()
           notice.textContent = 'Access updated.'
         }))
       if (user.enabled) row.append(action('Issue reset token', async () => {
-        const result = await api('/api/v1/users/' + user.id + '/reset', 'POST', {})
+        const result = await api('/api/v1/users/' + user.id + '/reset', 'POST', {}, { 'Idempotency-Key': crypto.randomUUID() })
         showToken(result.token)
       }))
+      if (oidc) {
+        const panel = element('div')
+        row.append(action('Manage single sign-on', async () => {
+          const path = '/api/v1/users/' + user.id + '/identity'
+          const response = await fetch(path)
+          if (!response.ok) throw new Error('Check the identity provider configuration.')
+          const { issuer, subject } = await response.json()
+          const headers = { 'If-Match': response.headers.get('etag') }
+          async function save(method, value) {
+            await api(path, method, value, { ...headers })
+            if (user.id === session.id) return load()
+            await renderUsers()
+            notice.textContent = 'Binding updated. Existing sessions ended.'
+          }
+          panel.replaceChildren(element('p', 'Issuer · ' + issuer),
+            element('p', 'Changes end all sessions for this user. Local passwords remain valid.'))
+          if (user.enabled) panel.append(form([{ name: 'subject', label: 'Exact subject', value: subject }],
+            subject ? 'Replace subject' : 'Bind subject', data => save('PUT', { issuer, subject: data.subject })))
+          if (subject) panel.append(action('Remove binding', () => save('DELETE')))
+        }), panel)
+      }
       users.append(row)
     }
     if (nextCursor) {
@@ -137,7 +173,7 @@ async function adminView() {
     settings.version = updated.version
     notice.textContent = 'Settings saved.'
   }), element('h2', 'Users'), form([name, email, role], 'Create user', async (data) => {
-    const created = await api('/api/v1/users', 'POST', data)
+    const created = await api('/api/v1/users', 'POST', data, { 'Idempotency-Key': crypto.randomUUID() })
     showToken(created.token)
     await renderUsers()
   }), oneUse, users)
@@ -149,6 +185,7 @@ async function load() {
     session = undefined
     logout.hidden = true
     const setup = await api('/api/v1/setup')
+    oidc = setup.oidc === true
     if (!setup.claimed) {
       heading.textContent = 'Set up StatusRook'
       notice.textContent = 'Use the one-use setup token from the host console.'
@@ -163,11 +200,27 @@ async function load() {
     try { session = await api('/api/v1/session') }
     catch { login(); return }
     logout.hidden = false
-    heading.textContent = 'Overview'
-    notice.textContent = ''
-    await api('/api/v1/overview')
-    view.replaceChildren(element('p', 'No provider results yet.'), element('p', 'Signed in as ' + session.role + '.'))
-    if (session.permissions.includes('admin')) await adminView()
+    const step = session.setup?.step
+    if (!location.search && step === 'smtp') {
+      heading.textContent = 'Finish setting up StatusRook'
+      notice.textContent = 'Administrator created. Confirm your instance details.'
+      view.replaceChildren(
+        element('p', session.setup.origin + ' · ' + session.setup.zone),
+        element('a', 'Review timezone in Settings', { href: '/?view=settings' }),
+        element('h2', 'Optional email delivery'),
+        element('p', 'Continue without SMTP. You can issue password setup tokens from Settings.'),
+        action('Skip SMTP and choose a provider', async () => {
+          await api('/api/v1/setup/skip-smtp', 'POST', {})
+          location.assign('/?view=providers')
+        }),
+      )
+      return
+    }
+    if (!location.search && step === 'provider') {
+      location.replace('/?view=providers')
+      return
+    }
+    await dashboard({api,element,action,session,view,notice,heading,adminView})
   } catch {
     notice.textContent = 'StatusRook could not load. Verify the database is ready and reload this page.'
   }

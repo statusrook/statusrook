@@ -15,10 +15,21 @@ jobs:
           persist-credentials: false
       - run: bash .github/ci/tools.sh check
       - run: trivy fs --no-progress --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r .github/ci/requirements.txt
+      - name: Rescan the pinned bundled database on both architectures
+        run: python .github/ci/postgres.py
       - name: Scan available release indexes without registry credentials
-        if: vars.PUBLISH_IMAGES == 'true'
+        if: github.repository == 'statusrook/statusrook' && github.ref == 'refs/heads/main'
+        env:
+          STAGING: ${{ vars.PUBLISH_STAGING }}
         run: |
-          for tag in stg beta latest; do
+          tags=()
+          if [[ "$STAGING" == true ]]; then tags+=(stg); fi
+          tags+=(beta latest)
+          for tag in "${tags[@]}"; do
             if [[ "$tag" == latest && -z "$(git ls-remote --tags https://github.com/statusrook/statusrook.git 'refs/tags/v*')" ]]; then continue; fi
             for service in app collector; do
               for platform in linux/amd64 linux/arm64; do

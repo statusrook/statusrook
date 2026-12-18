@@ -1,6 +1,14 @@
 # Initial provider integration register
 
-[candidates.csv](candidates.csv) ranks 120 distinct candidates across 11 categories. The first ten are the private pilot, the next 90 form the working stable target, and 20 are substitutes. Reviewed page leads on 14 December 2026. There are 101 pages with readable content, 11 with limited content and 8 unconfirmed. These are discovery observations from public web results. A returned page does not establish a usable API, current reachability, rights or uptime. **Zero entries are approved for release today.**
+[candidates.csv](candidates.csv) ranks 120 distinct candidates across 11 categories. The first ten are the private pilot, the next 90 form the working stable target, and 20 are substitutes. Reviewed page leads on 14 December 2026. There are 101 pages with readable content, 11 with limited content and 8 unconfirmed. These are discovery observations from public web results. A returned page does not establish a usable API, current reachability, rights or uptime. **The maintainer has accepted 101 coded providers for hardware beta testing in #120. Their JSON files are included in the runtime catalog. Stable qualification remains separate.**
+
+See the [December 17 polling plan](polling-plan.md) for current endpoint discovery, proposed methods, blocked sources and reproducible checks.
+
+See [adding and testing a provider](adding-providers.md) for the JSON template, file validation command and live build checks.
+
+See the [100 working verified providers](verified-providers.md) and the dated verification record, including complete tested JSON configurations. Fastly responded but failed parser validation and is excluded from that list.
+
+See [provider monitoring](ui.md) for browsing, monitoring switches, scope editing and status labels.
 
 ## First ten in priority order
 
@@ -40,3 +48,9 @@ Batch P1 covers rows 1–5 and P2 rows 6–10. B01–B18 are five-row stable bat
 4. Add synthetic fixtures for each supported transition, invalid payload, replay and unknown states. Run sanctioned low-rate smoke checks independently from pull-request CI. Keep a dated observation log with no customer content. Require 24 hours of permitted checks or equivalent recorded evidence for slow feeds and a passing conformance suite.
 5. Update register with reviewer, accepted revision and next review date. Include only approved metadata, not vendor incident text, logos or raw snapshots, in website export. Recheck changes and review quarterly. On rights changes suspend, document migration and release a removal. Offline installations need an operator update.
 6. Replace rejected rows with reserve entries of comparable utility, keeping IDs stable. If fewer than 100 qualify, research additional candidates and move the release date. Support 101–250 by repeating the same five-provider issue template. Track new pipeline intake separately from supported count.
+
+See the [B01–B03 discovery review](stable-review.md) for individual feed leads and outstanding decisions.
+
+See the [B04–B07 qualification notes](b04-b07.md) for 20 additional API guides, policy links, scope questions and the offline observation checker.
+
+The [B08–B11 review](b08-b11.md) covers snapshot and event feeds, one blocked interface and a separate reserve.

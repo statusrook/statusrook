@@ -9,11 +9,12 @@
   <script type="module" src="/assets/statusrook.js"></script>
 </head>
 <body>
+  <a class="skip" href="#view">Skip to content</a>
   <header><a href="/">StatusRook</a><button id="logout" hidden>Sign out</button></header>
   <main>
     <h1 id="title">StatusRook</h1>
     <p id="notice" role="status" aria-live="polite">Loading instance…</p>
-    <div id="view"></div>
+    <div id="view" tabindex="-1"></div>
     <noscript>Enable JavaScript to use the local dashboard.</noscript>
   </main>
 </body>

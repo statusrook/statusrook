@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "elastic-cloud",
+  "name": "Elastic Cloud",
+  "category": "data",
+  "homepage": "https://status.elastic.co",
+  "sources": [
+    {
+      "key": "public",
+      "adapter": "statuspage",
+      "endpoint": "https://status.elastic.co/api/v2/summary.json",
+      "coverage": "snapshot",
+      "capabilities": [
+        "components",
+        "incidents",
+        "maintenance",
+        "impact"
+      ],
+      "intervalSeconds": 300,
+      "minimumSeconds": 300,
+      "requestsPerHour": 12,
+      "staleAfterSeconds": 900
+    }
+  ],
+  "review": {
+    "termsUrl": "https://www.elastic.co/legal",
+    "reviewedOn": "2026-12-17",
+    "textPolicy": "facts-only",
+    "evidence": "Maintainer accepted for hardware beta testing in #120. Candidate implementation. hold: Verify component groups and incident lifecycle against /api. Live verified 2026-12-17T14:41:58.395Z: HTTP 200, nonempty response, production adapter validation passed."
+  }
+}

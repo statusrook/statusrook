@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { transaction } from '@statusrook/db'
 import { invalid, Problem } from '../api/problem.mjs'
 import { zoneInput } from '../api/zone.mjs'
@@ -86,8 +86,32 @@ async function resetToken(client, userId) {
   return token
 }
 
-export async function issueReset(pool, userId, actor, requestId, { localAdmin = false } = {}) {
+// Serialize retries and commit the receipt with the mutation. Never persist a one-use token.
+async function issueOnce(pool, actor, request, work) {
+  if (!request) return transaction(pool, work)
+  const { route, key, body, secret } = request
+  if (typeof key !== 'string' || !/^[\w-]{8,128}$/.test(key)) throw invalid()
+  const hash = createHmac('sha256', secret).update(JSON.stringify(body)).digest()
+  const params = [actor, route, digest(key)]
   return transaction(pool, async (client) => {
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [actor + route + key])
+    const { rows: [prior] } = await client.query(
+      'SELECT resource_id,body_hmac FROM app.idempotency WHERE actor_id=$1 AND route=$2 AND key_digest=$3 AND expires_at>now()', params)
+    if (prior) {
+      if (!prior.body_hmac.equals(hash)) throw new Problem(409, 'Request key already used')
+      return { id: prior.resource_id }
+    }
+    const result = await work(client)
+    await client.query(`INSERT INTO app.idempotency(actor_id,route,key_digest,body_hmac,resource_id,status,expires_at)
+      VALUES($1,$2,$3,$4,$5,201,now()+interval '24 hours')
+      ON CONFLICT(actor_id,route,key_digest) DO UPDATE SET resource_id=$5,body_hmac=$4,expires_at=excluded.expires_at`,
+      [...params,hash,result.id])
+    return result
+  })
+}
+
+export async function issueReset(pool, userId, actor, requestId, { localAdmin = false, request } = {}) {
+  const result = await issueOnce(pool, actor, request, async (client) => {
     const { rows: [user] } = await client.query(`
       SELECT user_id, enabled, role FROM app.principal WHERE user_id=$1 FOR UPDATE`, [userId])
     if (!user?.enabled || localAdmin && user.role !== 'admin') throw new Problem(404, 'User unavailable')
@@ -97,16 +121,17 @@ export async function issueReset(pool, userId, actor, requestId, { localAdmin = 
     }
     const token = await resetToken(client, userId)
     await audit(client, actor, 'user.reset-issued', 'principal', userId, {}, requestId)
-    return token
+    return { id: userId, token }
   })
+  return request ? result : result.token
 }
 
-export async function provision(pool, { email, name, role, enabled }, actor, requestId) {
+export async function provision(pool, { email, name, role, enabled }, actor, requestId, request) {
   if (enabled !== undefined && enabled !== true) throw invalid()
   email = canonicalEmail(email)
   name = nameInput(name)
   role = roleInput(role)
-  return transaction(pool, async (client) => {
+  return issueOnce(pool, actor, request, async (client) => {
     const { rows: [user] } = await client.query(`INSERT INTO auth."user"(id,email,name)
       VALUES(gen_random_uuid(),$1,$2) ON CONFLICT(email) DO NOTHING RETURNING id,email,name`, [email,name])
     if (!user) throw new Problem(409, 'Email is already assigned')
@@ -141,14 +166,15 @@ export async function redeemReset(pool, { token, password }, requestId) {
   })
 }
 
-export async function setPrincipal(pool, userId, body, actor, requestId) {
+export async function setPrincipal(pool, userId, body, actor, requestId, version) {
   if (typeof body.enabled !== 'boolean') throw invalid()
   if (body.role !== undefined) roleInput(body.role)
   return transaction(pool, async (client) => {
     // Serialize role/enable changes so two admins cannot simultaneously remove the last one.
     await client.query('SELECT singleton FROM app.settings WHERE singleton FOR UPDATE')
-    const { rows: [old] } = await client.query('SELECT enabled,role FROM app.principal WHERE user_id=$1 FOR UPDATE', [userId])
+    const { rows: [old] } = await client.query('SELECT enabled,role,version FROM app.principal WHERE user_id=$1 FOR UPDATE', [userId])
     if (!old) throw new Problem(404, 'User unavailable')
+    if (old.version !== version) throw new Problem(412, 'Version mismatch')
     const role = body.role ?? old.role
     const { rows: [updated] } = await client.query(`UPDATE app.principal
       SET enabled=$2,role=$3,version=version+1,updated_at=now() WHERE user_id=$1
