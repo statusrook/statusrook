@@ -32,6 +32,10 @@ The offline initializer uses DAC_OVERRIDE to access the private host directory o
 
 Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External PostgreSQL TLS, role isolation, upgrade and isolated restore have automated fixtures. Repeat recovery drills against your own backups before relying on them.
 
+### Patched Alpine PostgreSQL dependency
+
+The bundled PostgreSQL 17.12 dependency uses the [qualified StatusRook image](../security/database-dependencies.md) with Alpine's BusyBox 1.38.0-r13 fixes. Its PostgreSQL engine, libc, entrypoint, UID/GID 70 and data layout remain identical to the earlier Alpine pin. Existing Alpine PostgreSQL 17 installations can use the updated pinned image with the same volume and secrets after taking a normal backup. No SQL migration is introduced by this package remediation. Keep the previous configuration and backup available for recovery. Follow the separate restore procedure below when moving from a Debian-based database.
+
 ### Existing Debian-based beta databases
 
 The bundled PostgreSQL 17 image now uses Alpine to remove vulnerable Debian libraries. Its PostgreSQL user is UID/GID 70. Do not mount an existing Debian-created database volume into this image or change existing secret ownership in place. Preserve the old Compose file, image and volume. Pause sends, stop app/collector writes, take an encrypted logical backup with the matching old client and restore into a new empty Alpine PostgreSQL 17 volume with the same role credentials. Recreate roles first, then restore with `pg_restore --exit-on-error --single-transaction`. Rebuilding indexes through logical restore also avoids carrying indexes across libc/locale implementations. Verify counts, roles, account access, history and keyring decryption before switching the app. Keep the previous volume for rollback. Never run both collectors against live traffic.

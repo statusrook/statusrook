@@ -1,10 +1,20 @@
 """Negative cases for database scan classification. Synthetic advisories only."""
 import copy
 import unittest
-from postgres import classify, stream, platforms
+from postgres import classify, stream, platforms, database_image
 
 
 class DatabaseScanTests(unittest.TestCase):
+    def test_only_pinned_known_database_repositories_are_accepted(self):
+        digest = "@sha256:" + "a"*64
+        for image in ("postgres:17-alpine" + digest, "statusrook/postgres:candidate-123-1" + digest):
+            self.assertEqual(database_image(image), image)
+        for image in ("postgres:latest", "statusrook/postgres:latest" + digest,
+                      "other/postgres:candidate-123-1" + digest, "postgres:17-alpine@sha256:invalid",
+                      "statusrook/postgres:candidate-123-1" + digest + "\n"):
+            with self.subTest(image=image), self.assertRaises(ValueError):
+                database_image(image)
+
     def setUp(self):
         self.report = {"Results": [{"Type": "gobinary", "Target": "usr/local/bin/gosu",
             "Vulnerabilities": [{"VulnerabilityID": "CVE-fixture", "PkgName": "stdlib"}]}]}

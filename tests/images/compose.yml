@@ -10,7 +10,7 @@ x-runtime: &runtime
 
 services:
   postgres:
-    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    image: statusrook/postgres:candidate-50350558101-1@sha256:2b038819f62e868e632646935a3aff93c3ee928b00ba66be946cd6fe0425e55e
     environment:
       POSTGRES_DB: statusrook
       POSTGRES_PASSWORD: fixture-only

@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.request import urlopen
 from pathlib import Path
 
@@ -100,6 +101,29 @@ def sign_release_file(filename):
     sign(filename)
     run("cosign", "verify-blob", "--bundle", DIR / (filename + ".sigstore.json"),
         *STABLE_TRUST, DIR / filename)
+
+
+def verify_image(target, wait_for_upload=False):
+    command = ("cosign", "verify", *TRUST, target)
+    if not wait_for_upload:
+        run(*command)
+        return
+    # Docker Hub can acknowledge an upload before referrer discovery sees it.
+    # Retry only the exact absence result, never an invalid signature/identity.
+    for delay in (0, 5, 10, 20):
+        if delay:
+            time.sleep(delay)
+        result = subprocess.run(command, capture_output=True, text=True)
+        print(result.stdout, end="")
+        print(result.stderr, end="", file=sys.stderr)
+        if result.returncode == 0:
+            return
+        missing = result.stderr.strip().splitlines() == [
+            "Error: no signatures found", "error during command execution: no signatures found"]
+        if result.returncode != 10 or not missing:
+            result.check_returncode()
+    result.check_returncode()
+
 
 
 def existing(ref):
@@ -223,7 +247,7 @@ def publish():
         require(platforms(target) == json.loads((DIR / (s + ".platforms.json")).read_text()), "Platform mismatch")
         run("cosign", "sign", "--yes", target)
         if channel == "beta":
-            run("cosign", "verify", *TRUST, target)
+            verify_image(target, wait_for_upload=True)
             beta_evidence(s, target)
         images[s] = index
     write("catalog.json", data)

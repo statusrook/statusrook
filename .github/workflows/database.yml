@@ -1,0 +1,151 @@
+name: Qualify patched PostgreSQL
+on:
+  push:
+    branches: [stg]
+    paths: [database/**, .github/workflows/database.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: database-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'statusrook/statusrook' && (github.ref == 'refs/heads/stg' || github.ref == 'refs/heads/main')
+    name: Test and build PostgreSQL on ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    environment: ${{ github.ref == 'refs/heads/main' && 'docker-beta' || 'docker-staging' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build and exercise the patched FTP resume path
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: database/Dockerfile
+          target: regression
+          platforms: linux/${{ matrix.arch }}
+          push: false
+      - name: Authenticate to Docker Hub
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${USERNAME:?Missing Docker Hub username}" "${TOKEN:?Missing Docker Hub token}"
+          printf '%s' "$TOKEN" | docker login -u "$USERNAME" --password-stdin
+      - name: Publish the tested architecture candidate
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: database/Dockerfile
+          target: runtime
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          tags: statusrook/postgres:candidate-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.arch }}
+          build-args: STATUSROOK_REVISION=${{ github.sha }}
+          sbom: true
+          provenance: mode=max
+      - name: Record the architecture index
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p evidence
+          printf '%s\n' "$DIGEST" > "evidence/$ARCH.digest"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgres-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+  qualify:
+    name: Scan and sign both PostgreSQL architectures
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: ${{ github.ref == 'refs/heads/main' && 'docker-beta' || 'docker-staging' }}
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r .github/ci/requirements.txt
+      - run: bash .github/ci/tools.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: postgres-*-${{ github.run_attempt }}
+          merge-multiple: true
+          path: evidence
+      - name: Authenticate to Docker Hub
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${USERNAME:?Missing Docker Hub username}" "${TOKEN:?Missing Docker Hub token}"
+          printf '%s' "$TOKEN" | docker login -u "$USERNAME" --password-stdin
+      - name: Compose the index and qualify exact immutable children
+        run: |
+          set -o pipefail
+          ref="statusrook/postgres:candidate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for arch in amd64 arm64; do
+            grep -Eq '^sha256:[0-9a-f]{64}$' "evidence/$arch.digest"
+          done
+          docker buildx imagetools create --tag "$ref" \
+            "statusrook/postgres@$(cat evidence/amd64.digest)" \
+            "statusrook/postgres@$(cat evidence/arm64.digest)"
+          digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
+          target="$ref@$digest"
+          python .github/ci/postgres.py --image "$target" > evidence/postgres-scan.jsonl
+          printf '%s\n' "$target" > evidence/postgres.image
+          cosign sign --yes "$target"
+          identity="https://github.com/statusrook/statusrook/.github/workflows/database.yml@$GITHUB_REF"
+          # A registry can acknowledge an upload before referrer discovery sees it.
+          for delay in 0 5 10 20; do
+            if [ "$delay" != 0 ]; then sleep "$delay"; fi
+            if cosign verify --certificate-identity "$identity" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$target" 2> evidence/verify.error; then
+              break
+            else
+              status=$?
+            fi
+            cat evidence/verify.error >&2
+            test "$status" -eq 10
+            printf 'Error: no signatures found\nerror during command execution: no signatures found\n' > evidence/missing.error
+            cmp evidence/verify.error evidence/missing.error
+            if [ "$delay" = 20 ]; then exit 1; fi
+          done
+          mkdir -p evidence/anonymous
+          docker --config evidence/anonymous buildx imagetools inspect "$target" --raw > evidence/public-index.json
+          python -c 'import json; [print(r["arch"],r["platformImage"]) for r in map(json.loads,open("evidence/postgres-scan.jsonl"))]' > evidence/public-pulls.txt
+          while read -r arch image; do
+            docker --config evidence/anonymous pull --platform "linux/$arch" "$image"
+          done < evidence/public-pulls.txt
+          echo "Qualified PostgreSQL: \`$target\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgres-qualified-${{ github.run_attempt }}
+          path: |
+            evidence/*.digest
+            evidence/*.json
+            evidence/*.jsonl
+            evidence/*.image
+          if-no-files-found: error
+          retention-days: 30

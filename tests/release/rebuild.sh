@@ -25,8 +25,8 @@ for service in app collector; do
   test "$(docker image inspect --format '{{.Architecture}}' "statusrook/$service:rebuild-$sha-$arch")" = "$arch"
 done
 # Compose's missing policy can find a different platform under the same index.
-postgres=$(awk '$1 == "image:" && $2 ~ /^postgres:/ {print $2}' docker-compose.yml)
-[[ "$postgres" =~ ^postgres:17-(bookworm|alpine)@sha256:[0-9a-f]{64}$ ]]
+postgres=$(awk '$1 == "image:" && ($2 ~ /^postgres:/ || index($2,"statusrook/postgres:") == 1) {print $2}' docker-compose.yml)
+[[ "$postgres" =~ ^(postgres:17-(bookworm|alpine)|statusrook/postgres:candidate-[0-9]+-[0-9]+)@sha256:[0-9a-f]{64}$ ]]
 docker pull --platform "$DOCKER_DEFAULT_PLATFORM" "$postgres"
 bash tests/images/smoke.sh
 bash tests/images/first-run.sh

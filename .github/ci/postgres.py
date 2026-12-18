@@ -71,13 +71,18 @@ def platforms(index):
     return children
 
 
+def database_image(value):
+    if not re.fullmatch(r"(?:postgres:17-alpine|statusrook/postgres:candidate-[0-9]+-[0-9]+)@sha256:[0-9a-f]{64}", value):
+        raise ValueError("Expected a pinned upstream or qualified StatusRook PostgreSQL index")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compose", default="docker-compose.yml")
+    parser.add_argument("--image", help="Pinned database candidate to qualify before updating Compose")
     args = parser.parse_args()
-    image = yaml.safe_load(Path(args.compose).read_text())["services"]["postgres"]["image"]
-    if not re.fullmatch(r"postgres:17-alpine@sha256:[0-9a-f]{64}", image):
-        raise ValueError("Expected the pinned PostgreSQL 17 Alpine index")
+    image = database_image(args.image or yaml.safe_load(Path(args.compose).read_text())["services"]["postgres"]["image"])
     children = platforms(json.loads(run("docker", "buildx", "imagetools", "inspect", image, "--raw")))
     for arch in ("amd64", "arm64"):
         platform_image = image.split("@", 1)[0] + "@" + children[arch]

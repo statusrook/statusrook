@@ -21,7 +21,7 @@ chmod 0444 "$tmp/roles.sql"
 db=$(docker run -d --rm --cpus 2 --memory 1g --publish 127.0.0.1::5432 \
   -e POSTGRES_DB=statusrook -e POSTGRES_PASSWORD="$password" \
   -v "$tmp/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro" \
-  postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325)
+  statusrook/postgres:candidate-50350558101-1@sha256:2b038819f62e868e632646935a3aff93c3ee928b00ba66be946cd6fe0425e55e)
 for i in {1..45}; do
   if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d statusrook >/dev/null; then break; fi
   sleep 1
