@@ -4,7 +4,7 @@ x-node: &node
     context: .
     dockerfile: packages/db/Dockerfile.dev
   user: "${STATUSROOK_DEV_UID:?Use develop.mjs}:${STATUSROOK_DEV_GID:?Use develop.mjs}"
-x-pg: &postgres-image postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+x-pg: &postgres-image statusrook/postgres:candidate-50350558101-1@sha256:2b038819f62e868e632646935a3aff93c3ee928b00ba66be946cd6fe0425e55e
 
 services:
   postgres:
