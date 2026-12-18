@@ -6,7 +6,7 @@ Reviewed source revision `77db4e2d589918e6acad65dc59ea9ec56db5a374` for #86, #89
 |---|---|
 |#86 resource and reliability|One-hour baseline passed, 3600 seconds with 250 simulated sources and ten readers. API/UI/first-attempt p95 64.3/2873.2/4735.7 ms. The maintainer waived the 24-hour test.|
 |#89 security review|Negative tests, canary checks, runtime isolation and private reporting route review passed. Database dependency findings were resolved with an Alpine base and binary analysis. No security exceptions accepted.|
-|#92 public docs|Installation pins and current feature documentation corrected. Fresh automated install and installed browser walkthrough passed. Fresh human walkthrough and actual first-alert receipt pending.|
+|#92 public docs|Installation pins and current feature documentation corrected. Fresh automated install and installed browser walkthrough passed. Maintainer reported the requested manual checks complete and approved proceeding, recorded 2026-12-18 UTC. See the sign-off below.|
 
 ## Host and runtime
 
@@ -93,8 +93,8 @@ For the load run, use `bash tests/performance/run.sh hour` on an awake host and 
 
 ## Human and release sign-off
 
-The application remains running for manual review. Complete the [fresh tester checklist](support.md#fresh-tester-record-for-92), including real synthetic alert receipt in an authorized test destination. No webhook or mail credential was supplied during the automated check, so external receipt remains unverified. Do not infer it from simulated transport success.
+The application remains running. On 2026-12-18 UTC the maintainer reported, “Manual checks complete. Good to go, approved,” in response to the requested manual walkthrough and first-alert verification. This records the maintainer’s beta acceptance for #92. Destination type, receiving-channel details, browser, elapsed time and delivery telemetry were not supplied or independently captured. Automated checks did not send an external alert. The [fresh tester checklist](support.md#fresh-tester-record-for-92) remains available for repeat installations.
 
 The private reporting setting is enabled and its URL reaches GitHub's authenticated reporting boundary. No report was submitted. No receipt or maintainer response-time claim is made.
 
-A PR to main waits for automated checks, the load result and the maintainer's manual verification. A push to main publishes beta after its gates. Only the separately approved manual stable workflow publishes version tags and latest.
+Automated checks, the hour baseline and maintainer manual approval are recorded. The maintainer approved opening the PR to main. A push to main publishes beta after its gates. Only the separately approved manual stable workflow publishes version tags and latest.
