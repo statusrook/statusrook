@@ -1,5 +1,6 @@
 """Registry operations for GitHub-hosted runners. Never execute a release input."""
 import public_export
+import catalog_freeze
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.request import urlopen
 from pathlib import Path
 
@@ -102,6 +104,28 @@ def sign_release_file(filename):
         *STABLE_TRUST, DIR / filename)
 
 
+def verify_image(target, wait_for_upload=False):
+    command = ("cosign", "verify", *TRUST, target)
+    if not wait_for_upload:
+        run(*command)
+        return
+    # Docker Hub can acknowledge an upload before referrer discovery sees it.
+    # Retry only the exact absence result, never an invalid signature/identity.
+    for delay in (0, 5, 10, 20):
+        if delay:
+            time.sleep(delay)
+        result = subprocess.run(command, capture_output=True, text=True)
+        print(result.stdout, end="")
+        print(result.stderr, end="", file=sys.stderr)
+        if result.returncode == 0:
+            return
+        missing = result.stderr.strip().splitlines() == [
+            "Error: no signatures found", "error during command execution: no signatures found"]
+        if result.returncode != 10 or not missing:
+            result.check_returncode()
+    result.check_returncode()
+
+
 def existing(ref):
     proc = subprocess.run(["docker", "buildx", "imagetools", "inspect", ref, "--format",
                            "{{.Manifest.Digest}}"], text=True, capture_output=True)
@@ -140,6 +164,12 @@ def promote_pair(images, immutable, moving):
                 retag(service, images[service], moving)
         # Validate an anonymous client sees both tags.
         with tempfile.TemporaryDirectory() as config:
+            # Desktop installs Buildx under the user's Docker config. Preserve
+            # only that executable; never inherit auths or credential helpers.
+            plugin = Path(os.environ.get("DOCKER_CONFIG", Path.home() / ".docker")) / "cli-plugins/docker-buildx"
+            if plugin.is_file():
+                (Path(config) / "cli-plugins").mkdir()
+                (Path(config) / "cli-plugins/docker-buildx").symlink_to(plugin.resolve())
             for service in SERVICES:
                 for tag in (immutable, moving):
                     ref = f"{image(service)}:{tag}"
@@ -223,7 +253,7 @@ def publish():
         require(platforms(target) == json.loads((DIR / (s + ".platforms.json")).read_text()), "Platform mismatch")
         run("cosign", "sign", "--yes", target)
         if channel == "beta":
-            run("cosign", "verify", *TRUST, target)
+            verify_image(target, wait_for_upload=True)
             beta_evidence(s, target)
         images[s] = index
     write("catalog.json", data)
@@ -270,7 +300,7 @@ def validate_evidence(sha, run_id, attempt):
         require(re.fullmatch(DIGEST, index) and (DIR / (s+".digest")).read_text().strip() == index,
                 "Index mismatch")
         require(inspect(f"{image(s)}:beta-{sha}") == index, "Substituted beta tag")
-        run("cosign", "verify", *TRUST, f"{image(s)}@{index}")
+        verify_image(f"{image(s)}@{index}")
     data = json.loads((DIR / "catalog.json").read_bytes())
     public_export.verify(data, sha)
     require(public_export.canonical(data) == (DIR / "catalog.json").read_bytes(), "Noncanonical export")
@@ -334,6 +364,7 @@ def stable(promote):
     images = record["images"]
     data = json.loads((DIR / "catalog.json").read_text())
     require(data["sha"] == sha and len(data["providers"]) >= 100, "Stable catalog must contain 100+ providers")
+    catalog_freeze.require_stable(sha, data["providers"])
     if not promote:
         for service, index in images.items():
             require(scan(service, index, False) == json.loads((DIR / (service+".platforms.json")).read_text()),

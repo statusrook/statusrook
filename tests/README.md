@@ -1,5 +1,7 @@
 # Test layout
 
+For #85, `python .github/ci/catalog_freeze.py --check` binds the 101-provider inventory to the definitions, schema, approval manifest and review register; `python .github/ci/test_catalog_freeze.py` checks drift and refusal of beta-only stable promotion. For #88, the optional manual stable-workflow rehearsal runs release policy tests and `python tests/release/promotion.py` against a disposable loopback registry on Linux. It verifies both architectures and both tag pairs, interruption, conflict rejection and idempotent resume. See [qualification](../docs/operations/qualification.md#signed-content-and-promotion-87-88) for reproduction and Docker Desktop limits. No public registry credentials are used.
+
 |Directory|Purpose|
 |---|---|
 |integration|Real PostgreSQL roles, queue, auth and API boundaries|

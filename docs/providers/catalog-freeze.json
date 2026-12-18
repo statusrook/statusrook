@@ -1,0 +1,2052 @@
+{
+  "adapterFamilies": {
+    "atom": 25,
+    "azure": 1,
+    "better-stack": 1,
+    "gcp": 1,
+    "heroku": 1,
+    "instatus": 1,
+    "oci": 1,
+    "postmark": 1,
+    "redis-rss": 1,
+    "rss": 9,
+    "statuspage": 58,
+    "zendesk": 1
+  },
+  "categories": {
+    "cloud": 15,
+    "collaboration": 15,
+    "communications": 6,
+    "data": 11,
+    "developer": 16,
+    "identity": 6,
+    "isp": 4,
+    "network": 6,
+    "observability": 9,
+    "payments": 5,
+    "saas": 8
+  },
+  "inputsSha256": {
+    "docs/providers/candidates.csv": "9704cf22be6f7e6b63c3b727a49bf4dc10b95f64f95498c44b085ecd9a943fe3",
+    "providers/approved.json": "23016dec443589fa1aa2ab73b90d870a5a101a243209aa41dac45ae56d2e711c",
+    "providers/schema.json": "1cbbc8d5aa93f513ab04a4aeecb89513a63844ffd4f0013660633f880e49177a"
+  },
+  "providerCount": 101,
+  "providers": [
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "azure"
+      ],
+      "category": "cloud",
+      "definitionDigest": "bda994a1b9e0e169c9c2cc9eddafd18424fb11723bc58fb7eecfc29b17a326f6",
+      "id": "azure",
+      "path": "providers/cloud/azure.json",
+      "quotaGroups": [
+        "https://azure.status.microsoft"
+      ],
+      "sha256": "6973d75a4a3f34af60005b2e2d6f35c43baa0cd756498ac413d4138222b5ca4c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "412c49739268c2d829b801dfef0bea0434439180fe21e6abcc965f23f1d80c9f",
+      "id": "digitalocean",
+      "path": "providers/cloud/digitalocean.json",
+      "quotaGroups": [
+        "https://status.digitalocean.com"
+      ],
+      "sha256": "14d5327f188394965e402669f54ba0ecb0cb48dbca6b2a3d203f7d349d07bc96",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "cloud",
+      "definitionDigest": "cf72f4ec0e43c85fdfe59ad6c6a7ca7ea9e3b68c63d868c9a3274fdf1edaf33c",
+      "id": "fly-io",
+      "path": "providers/cloud/fly-io.json",
+      "quotaGroups": [
+        "https://status.flyio.net"
+      ],
+      "sha256": "30ed886725c769c7dd851657c5dcca189c3dcd93cf6f0e54c642d3354bd7258c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "gcp"
+      ],
+      "category": "cloud",
+      "definitionDigest": "49575eb77cbb8e8186e7671f13f48bbb65c98ef99e21e33d1948a1bef93d77c1",
+      "id": "google-cloud",
+      "path": "providers/cloud/google-cloud.json",
+      "quotaGroups": [
+        "https://status.cloud.google.com"
+      ],
+      "sha256": "2c1f0882e2a26f63a41117af2efd1f310745b62a40649802be08c23b6822fa5c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "heroku"
+      ],
+      "category": "cloud",
+      "definitionDigest": "2500771aae798934305f69c0f9b356064eb7c36105096adb6c5eeb078a394742",
+      "id": "heroku",
+      "path": "providers/cloud/heroku.json",
+      "quotaGroups": [
+        "https://status.heroku.com"
+      ],
+      "sha256": "bc3bac63a9f03cccf180f5fe55666b09faa9f2dbf413a5a7ec6e4bbe57463a8b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "cloud",
+      "definitionDigest": "9c202b0122982b415bc86c85a8c3f941b184def23c3fb2d3e033dae2f678b1e8",
+      "id": "hetzner",
+      "path": "providers/cloud/hetzner.json",
+      "quotaGroups": [
+        "https://status.hetzner.com"
+      ],
+      "sha256": "4fc2c292592bf4e2ff3608da246a33f4db927cd9f9fcb6d5a72f27e0f5c05f76",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "cloud",
+      "definitionDigest": "84c715b6414a28c78a762c37b48f398d33cd2fbe4eb0e74ded0e54b2e43a7588",
+      "id": "ibm-cloud",
+      "path": "providers/cloud/ibm-cloud.json",
+      "quotaGroups": [
+        "https://cloud.ibm.com"
+      ],
+      "sha256": "d696ca817c92fd124b384ed8a491bdb0976a09b43d418b32dc5a941d9d682add",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "1fb09d27b5f305a9b366caf129df2b385ec06fd9617e3183421262e972690a86",
+      "id": "linode",
+      "path": "providers/cloud/linode.json",
+      "quotaGroups": [
+        "https://status.linode.com"
+      ],
+      "sha256": "133a8fc82d0a98016de036e7e87e7bf944889a99387f73937729d7e62c716e5d",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "766718fe49af41979889a932c8ee324cfdcee91ee7dceabf040f564e2ea3908a",
+      "id": "netlify",
+      "path": "providers/cloud/netlify.json",
+      "quotaGroups": [
+        "https://www.netlifystatus.com"
+      ],
+      "sha256": "4791b729fc717fe2aaa4d926ae93967435efa29688803ca7bbbbdcdee59f7733",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "oci"
+      ],
+      "category": "cloud",
+      "definitionDigest": "62c1ceae206a0f3f2a2869fb9d55e5645276121e71b7b922608e84c3fa4f875a",
+      "id": "oracle-cloud",
+      "path": "providers/cloud/oracle-cloud.json",
+      "quotaGroups": [
+        "https://ocistatus.oraclecloud.com"
+      ],
+      "sha256": "759a94fd213802c6e328328cb90045ecdb6ee421d10810f5b49a9164b7d2eef6",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "aa369f67e684717b10b690c5013e4c0d2cb4996468e8e59b395c2966a80e0724",
+      "id": "ovhcloud",
+      "path": "providers/cloud/ovhcloud.json",
+      "quotaGroups": [
+        "https://public-cloud.status-ovhcloud.com"
+      ],
+      "sha256": "4a61f3b0b518462ecd35a60376a7ddbaf900ddbbaa9f2570b3e34b05c4c8dc15",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "2d924cf09c3ee884f0aed44940611732e43438e0f96a418435e090e01188b306",
+      "id": "render",
+      "path": "providers/cloud/render.json",
+      "quotaGroups": [
+        "https://status.render.com"
+      ],
+      "sha256": "de06fd6a4a99edf9abca0c8b7c394ff1bde53998e77cfda4b92485b0f2160a8f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "1b112f875cb0cf67acdcbe1f7b4b32b63e4e20c37f79688d9df8c8b4cd141787",
+      "id": "scaleway",
+      "path": "providers/cloud/scaleway.json",
+      "quotaGroups": [
+        "https://status.scaleway.com"
+      ],
+      "sha256": "12dbb47766c3c51ccf590483e7f6963451aff015d6c2160e82950ed35c1b9371",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "cloud",
+      "definitionDigest": "1847d51a6c19143783a93b60c218bf40cea57215be71a2d0f050b4ca3af80262",
+      "id": "vercel",
+      "path": "providers/cloud/vercel.json",
+      "quotaGroups": [
+        "https://www.vercel-status.com"
+      ],
+      "sha256": "41c8f58f00b2818aa317f3d925fcbd5642c58f10ca716d1909c9d5b5f7eb7317",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "cloud",
+      "definitionDigest": "f715a6004510a1e802afc2d19513f511ef3118d3949208ae3a11142a85602cda",
+      "id": "vultr",
+      "path": "providers/cloud/vultr.json",
+      "quotaGroups": [
+        "https://status.vultr.com"
+      ],
+      "sha256": "d2a94c142941a1f01b8f6e4924b6736d7938defc259db468e82e4b758b38f1b0",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "a91b949695410382e50e558e5cea6061951355d3b2a43ddaf281755cdbd5598e",
+      "id": "airtable",
+      "path": "providers/collaboration/airtable.json",
+      "quotaGroups": [
+        "https://status.airtable.com"
+      ],
+      "sha256": "1edd124f6cd6ceb1130baacb07ae0aa1be3d31153523d3bc01f9cf9dbb05c517",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "25e60a63fa82325324f1e5c4cf59d357cc8b07eb0fb3450892379fd38cf085a3",
+      "id": "asana",
+      "path": "providers/collaboration/asana.json",
+      "quotaGroups": [
+        "https://status.asana.com"
+      ],
+      "sha256": "9bde79d0e0f4068a5d3b78a616971b5d4dc48a15c612cfe2629da9d85a88586d",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "c5ff013a6da47ee2f87adb829f5c0a94cebe316aa5b21008796867410f987c90",
+      "id": "atlassian-jira",
+      "path": "providers/collaboration/atlassian-jira.json",
+      "quotaGroups": [
+        "https://jira-software.status.atlassian.com"
+      ],
+      "sha256": "775e1565353c9da4848214614dc3f0abfdf939aaf55da314ed15f52cf38eba62",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "dac59417c26c771e7e813e4cff39104ac4638ea151667c8e844e8df146bda0bd",
+      "id": "box",
+      "path": "providers/collaboration/box.json",
+      "quotaGroups": [
+        "https://status.box.com"
+      ],
+      "sha256": "4425b8b3b3705f817656018f57f54ced3dd2b8c9ece86649362e1a4473184e44",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "24dabc469da92e869f56e3c42300ddf5e24af357d941370b56569b01a576cd01",
+      "id": "clickup",
+      "path": "providers/collaboration/clickup.json",
+      "quotaGroups": [
+        "https://status.clickup.com"
+      ],
+      "sha256": "6eeaf9b0ea0615d4efe32af0cf6aa6a4e9b74b9c3c91631bad0e5185f1e785ee",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "94a39eaec1676f516345106172438f6246d735489540a23967f5147de1095ec8",
+      "id": "confluence",
+      "path": "providers/collaboration/confluence.json",
+      "quotaGroups": [
+        "https://confluence.status.atlassian.com"
+      ],
+      "sha256": "f4a0da1c9e8f7f27daf880dd4a9a6c95384c5db309773cd09b0830cfab5c8da4",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "ac344940b6cda65558a85afc191aaa2fe5e612862e8fe28a1c1f781ee648373f",
+      "id": "dropbox",
+      "path": "providers/collaboration/dropbox.json",
+      "quotaGroups": [
+        "https://status.dropbox.com"
+      ],
+      "sha256": "1e07ecd560aa10676e0de21fb37cfeacb53c91e05b9acb641a71b4e5345c598b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "d5b14693680d494a44e5dd22f316b075943bc56c923e62f4395496562a8b46af",
+      "id": "figma",
+      "path": "providers/collaboration/figma.json",
+      "quotaGroups": [
+        "https://status.figma.com"
+      ],
+      "sha256": "64f257dd6820a33f8be8b8ad3b09014de6186a4c3f5e6dce1ff244860057b26f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "c07c2f3fd0dddd2669d6a30b795cb9e1c4ce4ffba820319784ee95369ad9b77f",
+      "id": "google-workspace",
+      "path": "providers/collaboration/google-workspace.json",
+      "quotaGroups": [
+        "https://www.google.com"
+      ],
+      "sha256": "7aca0bd26949a2300a1d7f0e17b8b5c9dea4d7320633b0d467f012b5cb924b84",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "bd6c44a564888c66081499b993818738bb7d5ad53089e2ffef2673918ccc9268",
+      "id": "linear",
+      "path": "providers/collaboration/linear.json",
+      "quotaGroups": [
+        "https://linearstatus.com"
+      ],
+      "sha256": "ff1c74a1fabd9883e7cf2894c50357861aa4e0a203d1d6a02d519cd29e48258a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "0cf7449b548c4b43841477076fd4991a4c74d30d363d8ad6a90304f7e2ba2505",
+      "id": "monday",
+      "path": "providers/collaboration/monday.json",
+      "quotaGroups": [
+        "https://status.monday.com"
+      ],
+      "sha256": "151d2bd08b836b8ee7118c41ef5801e9d97bb2b6235cb7e80e350da01aa55e57",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "b0fd111a8f16218c455aeb8b9cfc1b3e33b9f3934bfa936e7225b840665cc448",
+      "id": "notion",
+      "path": "providers/collaboration/notion.json",
+      "quotaGroups": [
+        "https://www.notion-status.com"
+      ],
+      "sha256": "379390784cd485a1acccc917fc75f812b76657064e5313fbb0ac3529962c2b7a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "b5afe4f13a7071e08403447729aa813fa61b7c9df7c6a9f496592acbbb623df8",
+      "id": "slack",
+      "path": "providers/collaboration/slack.json",
+      "quotaGroups": [
+        "https://slack-status.com"
+      ],
+      "sha256": "186b10531017dca0f32c28ebc7184ee7531f4acda5920065cdcf2117aa92efef",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "ffbb93521a3fa7289c4b9be0cce5c22f06dccd8bfde85237e01e963a621fabf6",
+      "id": "trello",
+      "path": "providers/collaboration/trello.json",
+      "quotaGroups": [
+        "https://trello.status.atlassian.com"
+      ],
+      "sha256": "84429ec4ced2ca026382fc83d5b1b57648aafab5b642c10caddb2116b429abd6",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "collaboration",
+      "definitionDigest": "d09701a265014b67acfd3d2dc6e026b4539ccad4a2c5f21fe5c08c37bce33d44",
+      "id": "zoom",
+      "path": "providers/collaboration/zoom.json",
+      "quotaGroups": [
+        "https://www.zoomstatus.com"
+      ],
+      "sha256": "249b5d4094b9571c8da6a7c860937f02496703332df76370bdeabb6dc19c137a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "communications",
+      "definitionDigest": "52eeeb66f70b268d8d383f8583ab9c9c08e4f776e3b26c5a34afb218adf3e20c",
+      "id": "discord",
+      "path": "providers/communications/discord.json",
+      "quotaGroups": [
+        "https://discordstatus.com"
+      ],
+      "sha256": "ca2eec32b3c45f6a48ef9cf5551fb28c3327f9753345bbbfddeb4f9d506d4fef",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "communications",
+      "definitionDigest": "c78d1b98baf814fc152ccfd54b2fc21d94cbdd5f2871e7d717d19334a7d31b34",
+      "id": "mailgun",
+      "path": "providers/communications/mailgun.json",
+      "quotaGroups": [
+        "https://status.mailgun.com"
+      ],
+      "sha256": "be591d1364538f75ee14587c6a94487d01cae1227ebfb82f62ca0d53526c5fcc",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "postmark"
+      ],
+      "category": "communications",
+      "definitionDigest": "42b10589e30b154f7831b07c6e038486dd7bc849cce8a26c482546e0248fb297",
+      "id": "postmark",
+      "path": "providers/communications/postmark.json",
+      "quotaGroups": [
+        "https://status.postmarkapp.com"
+      ],
+      "sha256": "ac95a176989114aae2789fe20a0a100d80e19e8545b0026ca736a83a4678cb3b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "communications",
+      "definitionDigest": "1efb8ea7c8a7b7c486e2a9d36b93ebfc81117a975de270e8a2165a8f13a00e02",
+      "id": "resend",
+      "path": "providers/communications/resend.json",
+      "quotaGroups": [
+        "https://resend-status.com"
+      ],
+      "sha256": "1b9f62e467313912d7ad47818a1c6ef8434e34ada2ec0797c62503c464e654a8",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "communications",
+      "definitionDigest": "2fcc69afa70ab6833ee9fe3a7a4975a64092bca24d29ff170dcd282904c724e3",
+      "id": "twilio",
+      "path": "providers/communications/twilio.json",
+      "quotaGroups": [
+        "https://status.twilio.com"
+      ],
+      "sha256": "7a0ba5c824404df1b35955b15f46e56ceae7628a161a2c3668d112c9d35ea62c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "zendesk"
+      ],
+      "category": "communications",
+      "definitionDigest": "7e0850007c375dca56c4af125e300eb85e945dad4ed81301411594f791e27a17",
+      "id": "zendesk",
+      "path": "providers/communications/zendesk.json",
+      "quotaGroups": [
+        "https://status.zendesk.com"
+      ],
+      "sha256": "b3716d3bab9ae4f9e3df4e4e096d763816aef427ba056a0beedde549867e912c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "5899f14abcbdf25d12a788ad8e82b1b69fbe762ceb0210144eed4e40323cd302",
+      "id": "cockroachdb",
+      "path": "providers/data/cockroachdb.json",
+      "quotaGroups": [
+        "https://status.cockroachlabs.cloud"
+      ],
+      "sha256": "8b62d1b39bb90cc75f8172b0db4b4a537485b89d02a96b6f955f2d819830b4e5",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "425b00b07f0aa935348a74b8d6167a4b23c360394dd27151f375b3ba3c3eac8c",
+      "id": "confluent",
+      "path": "providers/data/confluent.json",
+      "quotaGroups": [
+        "https://status.confluent.cloud"
+      ],
+      "sha256": "32008ab264f61f27416a73845a81dc0c1284de49d62fafc75493a929e1b34a1a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "data",
+      "definitionDigest": "bb114d0e5f6ec0506bcdbdb4da7bd2312acf42de041e0f6bd36bc268daad262b",
+      "id": "databricks",
+      "path": "providers/data/databricks.json",
+      "quotaGroups": [
+        "https://status.databricks.com"
+      ],
+      "sha256": "1d2b7156edb84bc224e47e4257248ac01e4638c0fc9bfa0b2067fe6f9592b1ad",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "a0f261f22d4338040a2787c1bc41c2d2d2e20f3de65e55d010c113e491c80933",
+      "id": "elastic-cloud",
+      "path": "providers/data/elastic-cloud.json",
+      "quotaGroups": [
+        "https://status.elastic.co"
+      ],
+      "sha256": "d7a47cf6d0b30fdbd6ac473458f7cc910d6989521b3cc1fc95ca51fc0577d23d",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "1c545682dd4d73b4f48e0670687508bd3eb78f5758a06f445082f75f1e692153",
+      "id": "mongodb",
+      "path": "providers/data/mongodb.json",
+      "quotaGroups": [
+        "https://status.mongodb.com"
+      ],
+      "sha256": "72e752718cc5a51276d3ef3750b346cb4a9b9e9a762f56fd4e35fa0557b7ca35",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "data",
+      "definitionDigest": "8eeb1e645636f8b81743474b5532042461ff652963c39ad7e0106f3b6dd3a810",
+      "id": "neon",
+      "path": "providers/data/neon.json",
+      "quotaGroups": [
+        "https://neonstatus.com"
+      ],
+      "sha256": "d474a42c541a90bd0d1fb65791fe30db016d2a185b84211c0c1be5046c34bce9",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "data",
+      "definitionDigest": "254143aefce01e42b0a92b5e3d92c1398bd1a0644ef5c45f0ef7f7e7f1ac7901",
+      "id": "planetscale",
+      "path": "providers/data/planetscale.json",
+      "quotaGroups": [
+        "https://www.planetscalestatus.com"
+      ],
+      "sha256": "dd058f5a8312290d757d5eaa3a9248079a78e92ac38383913d979bfe93e6c158",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "redis-rss"
+      ],
+      "category": "data",
+      "definitionDigest": "5ed612be4a1e796f9341e1b7316e9edf1557350ee083d9b2f1d51112a95e0c6d",
+      "id": "redis-cloud",
+      "path": "providers/data/redis-cloud.json",
+      "quotaGroups": [
+        "https://status.redis.io"
+      ],
+      "sha256": "773c0935d594853cb6703cb6c5027bdb41b1b8d26c7ed9f8b0ddbb998231297e",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "06c5d6b4833124e858ae278f3b7b505b5396dac8b8a4f7d3f880c29ccb1af1fc",
+      "id": "snowflake",
+      "path": "providers/data/snowflake.json",
+      "quotaGroups": [
+        "https://status.snowflake.com"
+      ],
+      "sha256": "f8ebadb30ac746a7e44123215d8a32e4eba27d8966b777e4b029f8409c2ddfe6",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "data",
+      "definitionDigest": "88b7fee1eb32b20a3befd2c4692da7ec4f8a9dcd49adab501b6e86ceb07640d7",
+      "id": "supabase",
+      "path": "providers/data/supabase.json",
+      "quotaGroups": [
+        "https://status.supabase.com"
+      ],
+      "sha256": "afff95c3745a268c17905254c4ea28232ddf8b8ec49409b5d3c1216f86e4d201",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "data",
+      "definitionDigest": "d87f53563dbfd81e1793e373d0c4f0dfa3ea63091e9261753fe161c7d2bb9f4b",
+      "id": "upstash",
+      "path": "providers/data/upstash.json",
+      "quotaGroups": [
+        "https://status.upstash.com"
+      ],
+      "sha256": "84d81f7cd80678783c82b9ed2f10fc99e332d876af04a2cb252253faba7b30b8",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "acfee55d695eed7437d87e58ea529f03eee337c571cd5441ea3c83eae87e9922",
+      "id": "bitbucket",
+      "path": "providers/developer/bitbucket.json",
+      "quotaGroups": [
+        "https://bitbucket.status.atlassian.com"
+      ],
+      "sha256": "759938b61e6f62b64863a2cf4f5db2176c28832febbdbf0bf4a78f3cdfb667ca",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "ab1afeb848991637424ca69da5f8e490ac3e212559fe5eb7bb19e58b858ee851",
+      "id": "buildkite",
+      "path": "providers/developer/buildkite.json",
+      "quotaGroups": [
+        "https://www.buildkitestatus.com"
+      ],
+      "sha256": "ed54270e22d8b76fc8423a303a836d6873c40556207a09856a042ed31ea41794",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "ee5ca5f7e3721baed119b446f4ef69e5723682c5d51af28e83d4e75d1fece2de",
+      "id": "circleci",
+      "path": "providers/developer/circleci.json",
+      "quotaGroups": [
+        "https://status.circleci.com"
+      ],
+      "sha256": "9347201782904f5c75357993ef102fe839dc052520c4709f7a1cb8b747ac247a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "f32baf3d3aff4890b835c775298408bd503df2ac907f74c23827a464102ba928",
+      "id": "codecov",
+      "path": "providers/developer/codecov.json",
+      "quotaGroups": [
+        "https://status.codecov.com"
+      ],
+      "sha256": "e4e48c264f040269ed19002b19ec9453934eba5253f24044e113eef0ff9ed5ed",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "0e8a40120c97d5cb3c67e73e154a19659fc28e4aee3aaf9837db7889066f1102",
+      "id": "crates-io",
+      "path": "providers/developer/crates-io.json",
+      "quotaGroups": [
+        "https://status.crates.io"
+      ],
+      "sha256": "33d54f6a711277f57bf08bdb7c03eaa797d6853baaa7f357cf4aab45ca90bdb2",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "developer",
+      "definitionDigest": "7aa6daf4b882332a154afc0f79688073a528a9cd5ada8eebd5745461801306d9",
+      "id": "docker",
+      "path": "providers/developer/docker.json",
+      "quotaGroups": [
+        "https://www.dockerstatus.com"
+      ],
+      "sha256": "fd63b740d0bebf639cee77d7f0b4706051db2df43739d05e54cf63fc8ee1a000",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "a8f517c92a29f394bdf9ed5c0d9a97e7d4010eee0c4a751c7ed580e80152ea4d",
+      "id": "expo",
+      "path": "providers/developer/expo.json",
+      "quotaGroups": [
+        "https://status.expo.dev"
+      ],
+      "sha256": "a90c75b0d516a743538d384fd1c4974b79205429c606118250092c715126a0b1",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "feb07d7c2b9d828b10258505ebceeb84c4195459b11de9bd12cf9b1191b77b10",
+      "id": "github",
+      "path": "providers/developer/github.json",
+      "quotaGroups": [
+        "https://www.githubstatus.com"
+      ],
+      "sha256": "3fb6f266eb35e38e819133d16fde65045e2fd559e6b12bebb02dfc53163b1509",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "developer",
+      "definitionDigest": "3fb6c2d005051c04f95cd3413404c31e1bbb7d53839ee27fa4e61056ae38b705",
+      "id": "gitlab",
+      "path": "providers/developer/gitlab.json",
+      "quotaGroups": [
+        "https://status.gitlab.com"
+      ],
+      "sha256": "d9db0e23f3d31b59cf24ccd67591618b2fe1f31048f611fc3def1d62f7dbb34b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "developer",
+      "definitionDigest": "edf5f4578ba3a0b7bd673b68e7aa547119c190651dfc2e3d3fb3976749815d4b",
+      "id": "hashicorp",
+      "path": "providers/developer/hashicorp.json",
+      "quotaGroups": [
+        "https://status.hashicorp.com"
+      ],
+      "sha256": "9e88cb2d52debb25aba78ce3fdb10c2cfd427adba0bea22967ce622a562c5a7f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "a6aefc0ec4eba8104e5e484393192248b5215ea400b5090e25f0cb9418fc129f",
+      "id": "launchdarkly",
+      "path": "providers/developer/launchdarkly.json",
+      "quotaGroups": [
+        "https://status.launchdarkly.com"
+      ],
+      "sha256": "c6170f3424ee92995fcfee395c8b790ec062af8509f1cda0cd58dc291e7e38f5",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "45ac8e571b2d7beff29103691fff155d4401f6d3e2c5bd540015b52f6ea7abb3",
+      "id": "npm",
+      "path": "providers/developer/npm.json",
+      "quotaGroups": [
+        "https://status.npmjs.org"
+      ],
+      "sha256": "eaee7598bf9d2860df61dbec1dd77b052563eb1c2f4a5dd8631f6846fedd73c3",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "4aaebd44ccdb5268f69ada7505ad9032a5c5ac91589a46609feb7320a7b909dd",
+      "id": "postman",
+      "path": "providers/developer/postman.json",
+      "quotaGroups": [
+        "https://status.postman.com"
+      ],
+      "sha256": "0e2c9c391e62ed8e1e9b81a609621196d38c855a9a8cb9c5d625cea50852aa83",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "79968a3dc0de23da10d5fe56e068ab4d17e6b455a93a75ceb895eb0c99dd926e",
+      "id": "pypi",
+      "path": "providers/developer/pypi.json",
+      "quotaGroups": [
+        "https://status.python.org"
+      ],
+      "sha256": "d0d5b8add02c953b11961d96a7674fdafebf7e2eebdb44f2673aaa9cb2385ccd",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "b1cd838b6e404152e0e1d1d181f06a095de78edae813b0d0051fd14e8de29404",
+      "id": "rubygems",
+      "path": "providers/developer/rubygems.json",
+      "quotaGroups": [
+        "https://status.rubygems.org"
+      ],
+      "sha256": "a972f9c8173567b314d506513f3ff6031549c1a3c06b006cc94ad96df99019be",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "developer",
+      "definitionDigest": "4f94c0daea4dca9a02f7f1ae3bb808c0828d29d85bc452ae9a9cc432336279b9",
+      "id": "travis-ci",
+      "path": "providers/developer/travis-ci.json",
+      "quotaGroups": [
+        "https://www.traviscistatus.com"
+      ],
+      "sha256": "3def49e7e9cfbf1ad632e68b0529575b2b91478ed0e814a41d3de142732bc89b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "identity",
+      "definitionDigest": "4933207eb27b538d27262d3e0e3f59fcb0ef2141478f332b88c1f5eb974ee37e",
+      "id": "bitwarden",
+      "path": "providers/identity/bitwarden.json",
+      "quotaGroups": [
+        "https://status.bitwarden.com"
+      ],
+      "sha256": "68bab3ac441c09a9db24da7b2fd4b4fb4397d60f5cc087a0bfee750d042abddd",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "identity",
+      "definitionDigest": "51f7b3a7e2ad1856aa0c834b4e3b3dc3b7a5ba6792f51a426daea342397a26d9",
+      "id": "clerk",
+      "path": "providers/identity/clerk.json",
+      "quotaGroups": [
+        "https://status.clerk.com"
+      ],
+      "sha256": "965b42cdf049c055476bd97f42488d6f345b2956de3f588eab8330d1a26efc47",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "identity",
+      "definitionDigest": "81f033d7c3e13ea6114276ccbcf47bedfa344652200da91581b1854857608203",
+      "id": "duo",
+      "path": "providers/identity/duo.json",
+      "quotaGroups": [
+        "https://status.duo.com"
+      ],
+      "sha256": "0a4e559f2e435687c481842c82a4bc002c3a693c7f5d9242ca32358e10e61251",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "identity",
+      "definitionDigest": "d320251e0876f0ad7bd3cbe175769417fb997a9b9bbe5042499b1b84d9215b0e",
+      "id": "jumpcloud",
+      "path": "providers/identity/jumpcloud.json",
+      "quotaGroups": [
+        "https://status.jumpcloud.com"
+      ],
+      "sha256": "34b88d289c924a499f41e015fbdf77b466a3b9e507cd060da2602894dae3537c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "identity",
+      "definitionDigest": "27ef864e64082c83d6efa5bc3aba47a139b439090b140a5b0912beca01dba6f2",
+      "id": "onepassword",
+      "path": "providers/identity/onepassword.json",
+      "quotaGroups": [
+        "https://status.1password.com"
+      ],
+      "sha256": "922ae1de681b32c496becf59bd3cc56152ef9e19b0a69cc6f59de4d2ac13c6b4",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "identity",
+      "definitionDigest": "d941a383393f8cf65ec2cd711d8505fc568defeef42740b7a4abb20575e93fdd",
+      "id": "workos",
+      "path": "providers/identity/workos.json",
+      "quotaGroups": [
+        "https://status.workos.com"
+      ],
+      "sha256": "d5a42e4ab15b465c0755802cac643a8c3adfe4c25834f64aef40b2f64c9d05b1",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "isp",
+      "definitionDigest": "60d3711863f4ddb4e7fd75b2a74e365f1dece844d8f1f1889746b0402c89376f",
+      "id": "aarnet",
+      "path": "providers/isp/aarnet.json",
+      "quotaGroups": [
+        "https://status.aarnet.edu.au"
+      ],
+      "sha256": "b832d397f9830f93890558d7d51647b36e01483de52d7c5fcef5c135a0061d57",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "isp",
+      "definitionDigest": "9444bbd69e0f814105c980a7f9b5eefaa055354cd918cf49c33c3accd213e2be",
+      "id": "andrews-arnold",
+      "path": "providers/isp/andrews-arnold.json",
+      "quotaGroups": [
+        "https://aastatus.net"
+      ],
+      "sha256": "e0bf2e842f5e1abb681c3b1c762c30114dda3aafd3978252d0c71e447d5a617c",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "isp",
+      "definitionDigest": "a210de7c93b836c8535fcca5a77605c2bab43e669be6238968937da4367fc200",
+      "id": "sonic",
+      "path": "providers/isp/sonic.json",
+      "quotaGroups": [
+        "https://sonicstatus.com"
+      ],
+      "sha256": "0d88ee4fe15f7e61805954429eedf878300375067b2af5bd2e3460d15892659f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "isp",
+      "definitionDigest": "3aecc8800ecf115c379013af2d27c4742879cfa861b72b6445362b115c1acc6d",
+      "id": "zen-internet",
+      "path": "providers/isp/zen-internet.json",
+      "quotaGroups": [
+        "https://status.zen.co.uk"
+      ],
+      "sha256": "659d76461f64746394a0a162bb03c25647d44dc523b418923e684e0e81cfe52b",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "network",
+      "definitionDigest": "d32083b4af20fc58c6ccbea5daf21bc00fe9160b57aaebf9f2bf6cc1af8ab961",
+      "id": "akamai",
+      "path": "providers/network/akamai.json",
+      "quotaGroups": [
+        "https://www.akamaistatus.com"
+      ],
+      "sha256": "7430210b5c9cbb0920779c5dbe860916402d6eb57f6032eec83fc763cd6333d8",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "network",
+      "definitionDigest": "daad6754ca3b3a390d62eec92df009c0c08c6926080d9e5c2ac913e7ca6868ff",
+      "id": "bunny",
+      "path": "providers/network/bunny.json",
+      "quotaGroups": [
+        "https://status.bunny.net"
+      ],
+      "sha256": "980fab55901215885a41fe82a3efe5e6f388ac5bdc35db643a088e07e3d5e3ee",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "network",
+      "definitionDigest": "52da38366942ddc85c38802c16abee4bbd5e7ec9fa3044522b25e390483fd46c",
+      "id": "cloudflare",
+      "path": "providers/network/cloudflare.json",
+      "quotaGroups": [
+        "https://www.cloudflarestatus.com"
+      ],
+      "sha256": "8cfb535f4f0f7b210ef708af19513d418d429c24e4de18f8783c01eedec16f8a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "network",
+      "definitionDigest": "c22c23c045a1472d257df6bb19825a3564cc9e56ce2e78b3efa264649d2b6a52",
+      "id": "fastly",
+      "path": "providers/network/fastly.json",
+      "quotaGroups": [
+        "https://www.fastlystatus.com"
+      ],
+      "sha256": "31c003a398f403ad42e01ba355066433db9e0a43d34552c52036ab5a261b5244",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "network",
+      "definitionDigest": "7e84ba8c5c595ddc4c4e005048a22880f9e2caeebb578fdd05c05d41c5f74cf4",
+      "id": "ngrok",
+      "path": "providers/network/ngrok.json",
+      "quotaGroups": [
+        "https://status.ngrok.com"
+      ],
+      "sha256": "9490570c664df23d992dc4c8f1c562d028d8d906117d18521ac4ada3db518e25",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "network",
+      "definitionDigest": "75a786ce944848b2712c1c08489b512f75d0405b2f53322986e94afdca40ed59",
+      "id": "tailscale",
+      "path": "providers/network/tailscale.json",
+      "quotaGroups": [
+        "https://status.tailscale.com"
+      ],
+      "sha256": "a38c17ed691ece609321f4fe3117063514a4f7005728c0164666698af4f4075f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "better-stack"
+      ],
+      "category": "observability",
+      "definitionDigest": "38d153d4b60b08d7a00989c4484ba341f33daf1bd5d33bb3d836f7e6db69146c",
+      "id": "better-stack",
+      "path": "providers/observability/better-stack.json",
+      "quotaGroups": [
+        "https://status.betterstack.com"
+      ],
+      "sha256": "26a677c8e4239ee8bfb0d192fc5bddcb935dfa46c7460f527f4c071cbbd08ac7",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "observability",
+      "definitionDigest": "4cad7377dbed01ceb2dfe38ec091835414195cb9e0e4cd4b1213d7f7b671eb8f",
+      "id": "datadog",
+      "path": "providers/observability/datadog.json",
+      "quotaGroups": [
+        "https://status.datadoghq.com"
+      ],
+      "sha256": "12a897b1b80cf225b84d6fd8e181148bffdf34bc5ef5e1eaec2e134058c0a83f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "observability",
+      "definitionDigest": "e4049ab8783161628d5edc2f7d5c9793af2e334d04cee12ba8e2cc3369b50c86",
+      "id": "grafana-cloud",
+      "path": "providers/observability/grafana-cloud.json",
+      "quotaGroups": [
+        "https://status.grafana.com"
+      ],
+      "sha256": "066e73df40bfec1d08cb0cb085b93029ae18ae540b357615fdf3f399006f9e17",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "observability",
+      "definitionDigest": "0a2df30f562faa942ccf9dee610432bb5b06d9e4a7d09ce7cbc476cc87b8239f",
+      "id": "honeycomb",
+      "path": "providers/observability/honeycomb.json",
+      "quotaGroups": [
+        "https://status.honeycomb.io"
+      ],
+      "sha256": "11fe229c8b5f5bc4d496045919365c9ad8965da09be104968e2030ccb4f34b8f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "observability",
+      "definitionDigest": "d5e6f121168287cd66ca7f514a19ece2790115aeb3ef997f3320d8c031bed8a6",
+      "id": "incident-io",
+      "path": "providers/observability/incident-io.json",
+      "quotaGroups": [
+        "https://status.incident.io"
+      ],
+      "sha256": "83f7517b8a07ab4f63ebaef8845b3f111f8f5918ad97439af419f06009bf99db",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "instatus"
+      ],
+      "category": "observability",
+      "definitionDigest": "a3617bcea439a950fed412928c12dd20b3da1332f28328119d1056dd0eb26cf5",
+      "id": "instatus",
+      "path": "providers/observability/instatus.json",
+      "quotaGroups": [
+        "https://instat.us"
+      ],
+      "sha256": "376fd64658399f1970fc546db1db0b00c93e8a097d3ca14fcf089499ccfbff51",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "observability",
+      "definitionDigest": "282edd5a925fffdb3ca89341aa1a1ceb4a9d5c5764083b6a7f483cd4c2adf342",
+      "id": "new-relic",
+      "path": "providers/observability/new-relic.json",
+      "quotaGroups": [
+        "https://status.newrelic.com"
+      ],
+      "sha256": "25b435ca5920c07088ea4226cff5e959ee66e31a8b588f118c95639721e4a383",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "observability",
+      "definitionDigest": "baa69ec875a156031cd3d672b99af07d64b1ebd3f52309a55511fc52de705fde",
+      "id": "sentry",
+      "path": "providers/observability/sentry.json",
+      "quotaGroups": [
+        "https://status.sentry.io"
+      ],
+      "sha256": "499b1dde7dd3b87b0dbacf1a6ad6c79c2c1fe20182fc72b29123eb1c94184e7e",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "observability",
+      "definitionDigest": "9bf337e4c3ccb9a0e074563bc15ba45557903a791314e0f9d2909d25a661fc66",
+      "id": "statuspage",
+      "path": "providers/observability/statuspage.json",
+      "quotaGroups": [
+        "https://metastatuspage.com"
+      ],
+      "sha256": "659783c2bf1b8bf41609b90f8a41f103a88bdeb2f6a59272c3a098959cc27cfa",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "payments",
+      "definitionDigest": "3f290530ca18e2d18af7ef41458a787582e851a0f7a10e7ebb3493a9d1c75fcb",
+      "id": "gocardless",
+      "path": "providers/payments/gocardless.json",
+      "quotaGroups": [
+        "https://www.gocardless-status.com"
+      ],
+      "sha256": "fd9f5a68e4bf16834b8bcf513c7c8d33d335fb0b87c3e508bff654779e997cf2",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "payments",
+      "definitionDigest": "d9f4cb55195de7f4537007c27ae4b65877a8307c9d8ec723cbe0cc0b693a1742",
+      "id": "paddle",
+      "path": "providers/payments/paddle.json",
+      "quotaGroups": [
+        "https://paddlestatus.com"
+      ],
+      "sha256": "7025d54f8f2a0880f7954431b1915655ed1697fe73f51325116d2e4c6d453c8f",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "payments",
+      "definitionDigest": "df5c8e27b1463e7eccfdb12a0313c6e6c7e40e840056893c0c4bf81e839a9b91",
+      "id": "paypal",
+      "path": "providers/payments/paypal.json",
+      "quotaGroups": [
+        "https://www.paypal-status.com"
+      ],
+      "sha256": "15fe961d5db5798c85c01639189e1b947b0e6dd06a94963d3e60dfe6e43c513a",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "payments",
+      "definitionDigest": "be5e10e40137ce141bc2b892fc7d311e859864235f3f5e323fcdf3c2c9725387",
+      "id": "plaid",
+      "path": "providers/payments/plaid.json",
+      "quotaGroups": [
+        "https://status.plaid.com"
+      ],
+      "sha256": "fd3761fcc58e1052b67c5f1e93744b41874cec66132a072792f37ed2666803a4",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "payments",
+      "definitionDigest": "05b5ca87100a4fb4cbb71849e54e5fdf22136d6fca263aee69b0cc80e882da77",
+      "id": "stripe",
+      "path": "providers/payments/stripe.json",
+      "quotaGroups": [
+        "https://www.stripestatus.com"
+      ],
+      "sha256": "bf3a781514fa441126378de56008c20cd05201a635b926954931bbfbeed6f45d",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "3f0cf1000c5138556caa514e91c4e0163a00ac5628d5da858f5fce33de6108d7",
+      "id": "anthropic",
+      "path": "providers/saas/anthropic.json",
+      "quotaGroups": [
+        "https://status.claude.com"
+      ],
+      "sha256": "0d1d44511dedce6878d598f501e7f34257fc110d44018bad818848dc4927a858",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "5c55f1dc26cfb521970d28fc0b564347bfc9534f34ab358f64176fa92fee002e",
+      "id": "cloudinary",
+      "path": "providers/saas/cloudinary.json",
+      "quotaGroups": [
+        "https://status.cloudinary.com"
+      ],
+      "sha256": "a3f11c1d2b8f2aaeb0bc7abe9874eabae70476954581f9cd4f353f0906580df1",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "ca8767779652fb0476ff0172bab6933d092bbf91291aff600f02bcf5ffe5cca1",
+      "id": "contentful",
+      "path": "providers/saas/contentful.json",
+      "quotaGroups": [
+        "https://www.contentfulstatus.com"
+      ],
+      "sha256": "f7ec1492fd35736692b65788d5cc1416ce86555c7efc673a41eef97ed9f9a8b5",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "e573e34fbd9c5e0cc05bd445633fd31946ee961b438e2cde29c147becae8dcbb",
+      "id": "hubspot",
+      "path": "providers/saas/hubspot.json",
+      "quotaGroups": [
+        "https://status.hubspot.com"
+      ],
+      "sha256": "0d986637f9bb943ad3b9c0c9e5f7c027eeff424e06b9de67700b6a3df9cb53af",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "rss"
+      ],
+      "category": "saas",
+      "definitionDigest": "ba05455ece644375b79d29ac83ca64298bcd981d9f093d57a3448be3c56cd81b",
+      "id": "hugging-face",
+      "path": "providers/saas/hugging-face.json",
+      "quotaGroups": [
+        "https://status.huggingface.co"
+      ],
+      "sha256": "ddda8f439a642081835d50c4aa359043b1e314a7f5566ef258ac4189670d802d",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "atom"
+      ],
+      "category": "saas",
+      "definitionDigest": "d241dd39736307980f42ca34d65250459c2cf68cbbd53451ffa66e13904276b1",
+      "id": "openai",
+      "path": "providers/saas/openai.json",
+      "quotaGroups": [
+        "https://status.openai.com"
+      ],
+      "sha256": "7cc8e59a5e275b68a3fc0b2c61f0f914ec9eff5aea1f9d70347f7fcf50b40769",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "55d0c8e87ee10220c846d2d2e8a4730dfac25a39a03a1a1b48bb1358d5ca9021",
+      "id": "sanity",
+      "path": "providers/saas/sanity.json",
+      "quotaGroups": [
+        "https://www.sanity-status.com"
+      ],
+      "sha256": "80332a68f1cb284cc8f1249f4f0421044a6ce666cff2b02f9e75144d2386a741",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    },
+    {
+      "acceptance": "beta",
+      "adapters": [
+        "statuspage"
+      ],
+      "category": "saas",
+      "definitionDigest": "2fcd2d9d221c7919984b0514b886724ef4b629800e9993795c38b092642ec8b1",
+      "id": "shopify",
+      "path": "providers/saas/shopify.json",
+      "quotaGroups": [
+        "https://www.shopifystatus.com"
+      ],
+      "sha256": "e02b0f12b150ba6c07a8bfd95dd9937be91fae6b3bdcd0b9e7181c21416ba095",
+      "unresolved": [
+        "Stable approval",
+        "Terms and polling review",
+        "Minimum cadence",
+        "Text retention rights"
+      ]
+    }
+  ],
+  "quotaGroupCount": 101,
+  "schemaVersion": 1,
+  "sharedQuotaGroups": {},
+  "stableApprovedCount": 0,
+  "stableReady": false
+}

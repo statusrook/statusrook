@@ -112,6 +112,10 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(stable["jobs"]["promote"]["needs"], "verify")
         self.assertEqual(stable["jobs"]["promote"]["environment"], "docker-stable")
         self.assertNotIn("docker/build-push-action", str(stable))
+        self.assertEqual(stable["jobs"]["verify"]["if"], "!inputs.rehearsal")
+        self.assertEqual(stable["jobs"]["rehearse"]["if"], "inputs.rehearsal")
+        self.assertNotIn("environment", stable["jobs"]["rehearse"])
+        self.assertEqual(stable["on"]["workflow_dispatch"]["inputs"]["rehearsal"]["default"], "false")
         self.assertEqual(app["on"]["push"]["branches"], ["stg", "main"])
         self.assertIn("github.event_name == 'push'", app["jobs"]["candidates"]["if"])
         self.assertEqual(app["jobs"]["publish"]["needs"], "acceptance")
@@ -172,6 +176,7 @@ class PromotionTests(unittest.TestCase):
                     patch.object(release, "output", return_value=""), patch.object(release, "api") as api, \
                     patch.object(release, "existing", return_value=None), patch.object(release, "promote_pair") as promote, \
                     patch.object(release, "check_public_release") as public, \
+                    patch.object(release.catalog_freeze, "require_stable"), \
                     patch.object(release, "validate_evidence", return_value={"images": images}):
                 release.write("catalog.json", {"sha": sha, "providers": list(range(100))})
                 (release.DIR / "env.example").write_text("APP_IMAGE=x\nCOLLECTOR_IMAGE=y\n")
