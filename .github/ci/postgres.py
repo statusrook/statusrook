@@ -55,6 +55,22 @@ def run(*args):
     return subprocess.check_output(args, text=True)
 
 
+def platforms(index):
+    children = {}
+    for item in index.get("manifests", []):
+        platform = item.get("platform", {})
+        arch = platform.get("architecture")
+        if platform.get("os") != "linux" or arch not in ("amd64", "arm64"):
+            continue
+        digest = item.get("digest", "")
+        if arch in children or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            raise ValueError("Invalid or duplicate database platform")
+        children[arch] = digest
+    if set(children) != {"amd64", "arm64"}:
+        raise ValueError("Database index must contain AMD64 and ARM64")
+    return children
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--compose", default="docker-compose.yml")
@@ -62,14 +78,16 @@ def main():
     image = yaml.safe_load(Path(args.compose).read_text())["services"]["postgres"]["image"]
     if not re.fullmatch(r"postgres:17-alpine@sha256:[0-9a-f]{64}", image):
         raise ValueError("Expected the pinned PostgreSQL 17 Alpine index")
+    children = platforms(json.loads(run("docker", "buildx", "imagetools", "inspect", image, "--raw")))
     for arch in ("amd64", "arm64"):
+        platform_image = image.split("@", 1)[0] + "@" + children[arch]
         with tempfile.TemporaryDirectory(prefix="statusrook-pg-scan-") as directory:
             path = Path(directory)
-            run("docker", "pull", "--platform", "linux/" + arch, image)
+            run("docker", "pull", "--platform", "linux/" + arch, platform_image)
             subprocess.run(["trivy", "image", "--platform", "linux/" + arch, "--scanners", "vuln",
                             "--severity", "HIGH,CRITICAL", "--no-progress", "--format", "json",
-                            "--output", str(path / "trivy.json"), image], check=True)
-            container = run("docker", "create", "--platform", "linux/" + arch, image, "true").strip()
+                            "--output", str(path / "trivy.json"), platform_image], check=True)
+            container = run("docker", "create", "--platform", "linux/" + arch, platform_image, "true").strip()
             if not re.fullmatch(r"[a-f0-9]{64}", container):
                 raise ValueError("Unexpected inspection container ID")
             try:
@@ -84,7 +102,7 @@ def main():
             if report.get("Metadata", {}).get("OS", {}).get("Family") != "alpine":
                 raise ValueError("Database OS inventory was not detected")
             assessed = classify(report, go)
-            print(json.dumps({"image": image, "arch": arch, "gosuSha256": hashlib.sha256((path / "gosu").read_bytes()).hexdigest(),
+            print(json.dumps({"image": image, "platformImage": platform_image, "arch": arch, "gosuSha256": hashlib.sha256((path / "gosu").read_bytes()).hexdigest(),
                               "goScanner": GO_CHECK, "goConfig": next(r["config"] for r in go if "config" in r),
                               "unresolvedHighCritical": 0, "absentVulnerableSymbols": assessed}), flush=True)
 

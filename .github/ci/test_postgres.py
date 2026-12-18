@@ -1,7 +1,7 @@
 """Negative cases for database scan classification. Synthetic advisories only."""
 import copy
 import unittest
-from postgres import classify, stream
+from postgres import classify, stream, platforms
 
 
 class DatabaseScanTests(unittest.TestCase):
@@ -11,6 +11,15 @@ class DatabaseScanTests(unittest.TestCase):
         self.go = [{"config": {"scan_level": "symbol", "scan_mode": "binary"}},
                    {"osv": {"id": "GO-fixture", "aliases": ["CVE-fixture"]}},
                    {"finding": {"osv": "GO-fixture", "trace": [{"module": "stdlib", "package": "os"}]}}]
+
+    def test_platforms_resolve_distinct_immutable_children(self):
+        children = [{"platform": {"os": "linux", "architecture": arch}, "digest": "sha256:" + char * 64}
+                    for arch, char in (("amd64", "a"), ("arm64", "b"))]
+        self.assertEqual(platforms({"manifests": children}), {"amd64": "sha256:" + "a"*64, "arm64": "sha256:" + "b"*64})
+        for bad in ({}, {"manifests": children[:1]}, {"manifests": children + children[:1]},
+                    {"manifests": [children[0], {**children[1], "digest": "tag"}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                platforms(bad)
 
     def test_only_analyzed_absent_symbols_pass(self):
         self.assertEqual(classify(self.report, self.go), ["CVE-fixture"])
