@@ -25,7 +25,8 @@ CMD ["node", "dist/index.js"]
 FROM workspace AS production-dependencies
 RUN pnpm --filter @statusrook/app... install --prod --frozen-lockfile
 
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime
+# Wolfi glibc 2.44-r37 includes the CP1255/CP1258 fix for CVE-2026-146838.
+FROM cgr.dev/chainguard/glibc-dynamic@sha256:1b4cf2ab0f4b5757fa656026cc2aec75a823fd535f22aca7dc55249ffc3ed4d2 AS runtime
 WORKDIR /opt/statusrook
 ENV NODE_ENV=production
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
