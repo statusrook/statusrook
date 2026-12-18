@@ -103,3 +103,7 @@ This check neither configures a destination nor sends an external alert. Complet
 ### Bundled database dependency gate (#89)
 
 Run `python .github/ci/test_postgres.py` for negative classification cases, then `python .github/ci/postgres.py` with Docker, Buildx, Trivy and the hashed Python CI dependencies installed. It scans both architectures of the pinned database. OS findings and unassessed Go findings fail. Known Go-version matches pass only when a fresh pinned govulncheck binary-symbol analysis identifies no affected symbol for every matched advisory. It creates and removes inspection-only containers, never starts a database, and mounts only the public gosu binary into the analyzer. See [the assessment and limits](../docs/security/database-dependencies.md). Stable verification uses `--compose evidence/docker-compose.yml` after signature and file-hash verification.
+
+### Browser container checks
+
+Run `bash tests/e2e/run.sh --reporter=line` from the repository root for Chromium, or add `--browser=all --workers=3` for all three engines. The wrapper uses the pinned Playwright image, no network, read-only source/dependency mounts and temporary container output. Application checks, main runtime checks and beta acceptance use this same wrapper, so they do not depend on a browser download or runner browser cache. Native `pnpm test:e2e` remains available with locally installed Playwright browsers.

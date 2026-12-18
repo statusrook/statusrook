@@ -28,7 +28,8 @@ pnpm run test:integration
 pnpm run test:smoke
 pnpm run test:external-db
 if [[ $GITHUB_REF == refs/heads/main || ${GITHUB_BASE_REF:-} == main ]]; then
-  for suite in e2e install upgrade; do
+  bash tests/e2e/run.sh --reporter=line
+  for suite in install upgrade; do
     pnpm run "test:$suite"
   done
 fi
