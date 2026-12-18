@@ -10,10 +10,12 @@ pnpm run build
 pnpm -r --if-present run typecheck
 ```
 
-The two build targets compile empty TypeScript entry points. Both final images run as the non-root `node` user on a pinned multi-platform Node Debian Bookworm slim base. CI builds and runs both targets on Linux amd64 and arm64. On your machine, enable both platforms in Docker Buildx, then reproduce the check.
+The app and collector copy Node from the pinned Debian Bookworm build stage into a shared, digest-pinned Chainguard `glibc-dynamic` runtime. Both services run as `65532:65532`. The [Wolfi glibc 2.44-r37 build](https://github.com/wolfi-dev/os/commit/8c79aa06f49c1509568e119f58bc5f81527803da) includes the [CP1255 and CP1258 correction](https://github.com/bminor/glibc/commit/622b721b2376ca512bcc4e671c26f1de9555d9a8) for CVE-2026-146838. Update both runtime digests together and scan the final app and collector images on Linux amd64 and arm64.
+
+To check the separate Debian-based `foundation` targets, enable both platforms in Docker Buildx and run the following command.
 
 ```sh
 bash .github/ci/foundation-images.sh
 ```
 
-Each container prints its build marker and exits. The test checks its platform, Node version and user with networking disabled. PostgreSQL 17, native dependencies, auth and queue adapters are separate runtime acceptance work. See the [release workflow](../../.github/WORKFLOWS.md) for the service image requirements.
+Each foundation container prints its build marker and exits. The test checks its platform, Node version and user with networking disabled. See the [release workflow](../../.github/WORKFLOWS.md) for the service image requirements.
