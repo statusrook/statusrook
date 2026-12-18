@@ -11,7 +11,7 @@ bash tests/performance/run.sh hour > hour.jsonl
 bash tests/performance/run.sh day > day.jsonl
 ```
 
-Ten concurrent authenticated requests share a session. Each group reads all 250 monitors, then rests one second. Every 10.5 seconds one source alternates between impact and recovery through the incident reducer. One Chromium page measures time from commit acknowledgement to rendered state. The delivery worker calls an in-process webhook returning 204. Five-minute freshness updates simulate healthy sources. This excludes upstream polling, vendor delay, network delivery and the frozen catalog.
+Ten concurrent authenticated requests share a session. The load fixture explicitly raises its internal actor budgets to exercise the read path above a single production user’s quota; production defaults are verified separately by the quota tests. Each group reads all 250 monitors, then rests one second. Every 10.5 seconds one source alternates between impact and recovery through the incident reducer. One Chromium page measures time from commit acknowledgement to rendered state. The delivery worker calls an in-process webhook returning 204. Five-minute freshness updates simulate healthy sources. This excludes upstream polling, vendor delay, network delivery and the frozen catalog.
 
 Cumulative checkpoints start at one minute and continue hourly. Require successful exit and a final record at or beyond the selected duration. Check the first hour separately. Use nearest-rank p95 below 500 ms for API reads, 5,000 ms for the UI and 30,000 ms for the first attempt. Review p99, peak memory, database growth and queue age over time. Sampled queue age includes idle periods as zero. Time to first lease measures queued deliveries even between samples.
 

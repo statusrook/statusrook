@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises'
 import { eventRoute } from './events.mjs'
 import { transaction, ready } from '@statusrook/db'
 import Fastify from 'fastify'
+import rateLimit from '@fastify/rate-limit'
 import { audit, canonicalEmail, claim, issueReset, provision, redeemReset, setPrincipal } from '../auth/accounts.mjs'
 import { createAuth, forwardAuth } from '../auth/adapter.mjs'
 import { authorize, requireOrigin, throttle } from '../auth/session.mjs'
@@ -36,11 +37,21 @@ const input = (request) => {
 
 export async function buildServer(pool, config) {
   const server = Fastify({ logger: false, trustProxy: false, bodyLimit: 32 * 1024 })
+  // Bound pre-authentication work on the direct peer; never trust forwarded IP headers.
+  await server.register(rateLimit, {
+    global: true, max: 6000, timeWindow: 60_000, cache: 2048,
+    errorResponseBuilder: () => new Problem(429, 'Try again later'),
+  })
+  const readLimit = throttle({ limit: config.requestLimits?.read ?? 120, windowMs: 60_000 })
+  const writeLimit = throttle({ limit: config.requestLimits?.write ?? 30, windowMs: 60_000 })
   const auth = createAuth(pool, config)
   const guarded = (permission, handler, options) => async (request, reply) => {
-    const principal = request.headers.authorization !== undefined
-      ? await bearer(pool, config, request, permission)
+    const reserve = ['GET', 'HEAD'].includes(request.method) ? readLimit : writeLimit
+    const token = request.headers.authorization !== undefined
+    const principal = token
+      ? await bearer(pool, config, request, permission, reserve)
       : await authorize(pool, auth, config, request, permission, options)
+    if (!token) reserve(principal.id)
     return handler(request, reply, principal)
   }
   const sensitive = { write: true, recent: true }
@@ -58,9 +69,13 @@ export async function buildServer(pool, config) {
     if (!config.development) reply.header('strict-transport-security', 'max-age=31536000')
     return payload
   })
-  server.setNotFoundHandler((_request, reply) => sendProblem(reply, 404, 'Resource unavailable'))
+  server.setNotFoundHandler({ preHandler: server.rateLimit() },
+    (_request, reply) => sendProblem(reply, 404, 'Resource unavailable'))
   server.setErrorHandler((error, _request, reply) => {
-    if (error instanceof Problem) return sendProblem(reply, error.status, error.message)
+    if (error instanceof Problem) {
+      if (error.retryAfter) reply.header('retry-after', String(error.retryAfter))
+      return sendProblem(reply, error.status, error.message)
+    }
     if (error.statusCode === 413) return sendProblem(reply, 413, 'Request too large')
     if (error.statusCode === 415) return sendProblem(reply, 415, 'Unsupported content type')
     if (error.statusCode === 400) return sendProblem(reply, 400, 'Invalid request')
@@ -106,7 +121,9 @@ export async function buildServer(pool, config) {
   })
   server.post('/api/auth/sign-out', guarded('read',
     (request, reply) => forwardAuth(auth, config.origin, request, reply), { write: true }))
-  eventRoute(server, pool, config.origin, req => authorize(pool, auth, config, req, 'read', { background: true }))
+  eventRoute(server, pool, config.origin,
+    req => authorize(pool, auth, config, req, 'read', { background: true }),
+    actor => readLimit(actor.id))
   server.get('/api/v1/session', guarded('read', async (_request, _reply, principal) => {
     if (principal.role !== 'admin') return principal
     const { rows: [setup] } = await pool.query(`SELECT CASE WHEN EXISTS(SELECT FROM watch.monitor)

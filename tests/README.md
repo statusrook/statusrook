@@ -107,3 +107,9 @@ Run `python .github/ci/test_postgres.py` for negative classification cases, then
 ### Browser container checks
 
 Run `bash tests/e2e/run.sh --reporter=line` from the repository root for Chromium, or add `--browser=all --workers=3` for all three engines. The wrapper uses the pinned Playwright image, no network, read-only source/dependency mounts and temporary container output. Application checks, main runtime checks and beta acceptance use this same wrapper, so they do not depend on a browser download or runner browser cache. Native `pnpm test:e2e` remains available with locally installed Playwright browsers.
+
+### Request budgets and database scan platform selection
+
+Run `node --test apps/app/test/rate-limits.test.mjs` for expiry/capacity and pre-authentication peer denials. `bash tests/integration/run.sh` includes default 120-read/30-write windows with real sessions, a read token and concurrent requests. Bulk functional fixtures deliberately use higher internal actor budgets so endpoint coverage is separate from quota testing. Runtime startup does not accept those overrides from environment or HTTP.
+
+The database scanner resolves separate child digests before pulling AMD64 and ARM64. This works with Docker’s classic image store, which cannot attach two platform images to one immutable index reference. The Python tests reject missing, duplicate or invalid platform descriptors.

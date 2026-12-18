@@ -26,7 +26,7 @@ const origin = 'http://127.0.0.1:8080'
 const secret = () => randomBytes(32).toString('hex')
 const password = secret(),
   email = 'bench@example.org'
-const config = { origin, secret: secret(), development: true, pollFloor: 300, pauseDelivery: false }
+const config = { requestLimits: { read: 10000, write: 10000 }, origin, secret: secret(), development: true, pollFloor: 300, pauseDelivery: false }
 const server = await buildServer(pool, config)
 let browser,
   stop,

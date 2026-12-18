@@ -38,7 +38,7 @@ test('OIDC code exchange, rotation, replay, collision and local session boundari
     const data = encode({ alg: 'RS256', kid }) + '.' + encode(claims)
     return { id_token: data + '.' + sign('sha256', Buffer.from(data), signer ?? keys.privateKey).toString('base64url') }
   }
-  const server = await buildServer(pool, { origin, secret: randomBytes(32).toString('hex'), oidcFile, oidcRequest })
+  const server = await buildServer(pool, { requestLimits: { read: 10000, write: 10000 }, origin, secret: randomBytes(32).toString('hex'), oidcFile, oidcRequest })
   inspectContracts(t, true)(server)
   t.after(async () => {
     await server.close()

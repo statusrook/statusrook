@@ -98,3 +98,9 @@ The application remains running. On 2026-12-18 UTC the maintainer reported, “M
 The private reporting setting is enabled and its URL reaches GitHub's authenticated reporting boundary. No report was submitted. No receipt or maintainer response-time claim is made.
 
 Automated checks, the hour baseline and maintainer manual approval are recorded. The maintainer approved opening the PR to main. A push to main publishes beta after its gates. Only the separately approved manual stable workflow publishes version tags and latest.
+
+## PR #122 CI follow-up, 2026-12-18
+
+GitHub’s classic Docker image store rejected the second architecture pull under the same index reference. The scanner now resolves and validates distinct AMD64/ARM64 child digests before pull, scan and binary inspection. Both scans passed locally, and six negative classification/platform tests passed.
+
+CodeQL also identified API routes without a general request limiter. The app now applies pre-authentication peer limits and the documented per-user read/write budgets, including shared session/token identity and safe Retry-After responses. Three new unit cases and a database-backed quota case passed, bringing workspace tests to 240 and integration tests to 43. The encrypted restore drill still passed. The historical hour baseline above remains attributed to its original source; it is not a measurement of the new limiter.
