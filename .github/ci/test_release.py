@@ -1,5 +1,6 @@
 """Exercise negative release paths without Docker Hub or OIDC credentials."""
 import json
+import subprocess
 import tempfile
 from pathlib import Path
 import unittest
@@ -9,6 +10,35 @@ import release
 
 
 class ReleasePolicy(unittest.TestCase):
+    def test_signature_upload_discovery_is_bounded(self):
+        missing = subprocess.CompletedProcess([], 10, "", "Error: no signatures found\nerror during command execution: no signatures found\n")
+        good = subprocess.CompletedProcess([], 0, "verified\n", "")
+        with patch.object(release.subprocess, "run", side_effect=[missing, missing, good]) as verify, \
+                patch.object(release.time, "sleep") as sleep:
+            release.verify_image("signed-index", wait_for_upload=True)
+            self.assertEqual(verify.call_count, 3)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10])
+            self.assertTrue(all(release.IDENTITY in c.args[0] for c in verify.call_args_list))
+        with patch.object(release.subprocess, "run", return_value=missing) as verify, \
+                patch.object(release.time, "sleep") as sleep:
+            with self.assertRaises(subprocess.CalledProcessError):
+                release.verify_image("unsigned-index", wait_for_upload=True)
+            self.assertEqual(verify.call_count, 4)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10, 20])
+
+    def test_invalid_signatures_and_read_only_checks_never_retry(self):
+        for stderr in ("Error: certificate identity mismatch", "Error: invalid signature", "Error: no signatures found\nother error"):
+            with patch.object(release.subprocess, "run", return_value=subprocess.CompletedProcess([], 10, "", stderr)) as verify, \
+                    patch.object(release.time, "sleep") as sleep:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    release.verify_image("index", wait_for_upload=True)
+                self.assertEqual(verify.call_count, 1)
+                sleep.assert_not_called()
+        with patch.object(release, "run") as verify, patch.object(release.time, "sleep") as sleep:
+            release.verify_image("index")
+            verify.assert_called_once_with("cosign", "verify", *release.TRUST, "index")
+            sleep.assert_not_called()
+
     def test_versions(self):
         release.tests()
 

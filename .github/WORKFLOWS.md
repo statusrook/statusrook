@@ -34,6 +34,10 @@ Pull requests build both non-root runtime targets and test them against an isola
 
 ## Stable release
 
+Select `rehearsal=true` on **Promote stable** to run rejection, interrupted publication and resume checks against a disposable loopback registry. That job has no publisher credentials or protected environment and does not move Docker Hub tags. The default remains `false` for actual manual version/latest publication. See [the rehearsal procedure](../docs/operations/qualification.md#signed-content-and-promotion-87-88).
+
+The [catalog freeze](../docs/providers/release-catalog.md) is checked on every build. Actual stable verification requires resolved stable reviews from the selected beta commit; the beta-only catalog cannot satisfy that check by count alone. Cosign 3.1.7 is selected explicitly. Immediate signature discovery after upload has a bounded retry for the exact absence result; signature and identity failures remain blocking.
+
 Wait for the **Application** push run on main to succeed. Check the beta SHA in the job summary. Open [Promote stable](https://github.com/statusrook/statusrook/actions/workflows/stable.yml), choose **Run workflow**, select `main`, and enter a numeric version such as `1.0.0`. Leave the beta SHA empty to use the main commit at dispatch. To promote an earlier tested ancestor, paste its full lower-case 40-character SHA. The workflow never resolves the moving beta tag as its source.
 
 Both images receive `v1.0.0` and `latest` from the verified beta indexes without rebuilding. The Git tag and GitHub Release use `v1.0.0`. After publication, fresh unprivileged runners install the published pair on AMD64 and ARM64. If a post-publication check fails, the release may already be public. Inspect it before attempting recovery.

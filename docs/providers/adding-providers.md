@@ -1,5 +1,7 @@
 # Adding and testing providers
 
+After intentional definition or review changes, refresh and review the [catalog freeze](release-catalog.md) with `python .github/ci/catalog_freeze.py --write`. CI checks that the inventory matches the committed definitions and register.
+
 Copy [the base JSON template](../../templates/providers/network/new-provider.json) to providers/<category>/<id>.json. Choose an immutable provider ID and matching filename. Set the name, category, homepage, exact HTTPS source endpoint, adapter, capabilities, polling limits and review metadata. The template uses the shared Statuspage adapter. See the [schema](../../providers/schema.json) and [adapter guide](adapters.md) for other formats.
 
 For example, create providers/network/example-provider.json with id example-provider and category network. Replace every example.org URL before attempting a live check. An API returning JSON must use an adapter matching its response format. Select json with an explicit component mapping for generic component APIs. Existing configurations such as [Cloudflare](../../providers/network/cloudflare.json), [Heroku](../../providers/cloud/heroku.json) and [Zendesk](../../providers/communications/zendesk.json) demonstrate different API contracts.

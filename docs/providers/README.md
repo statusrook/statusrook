@@ -6,7 +6,7 @@ See the [December 17 polling plan](polling-plan.md) for current endpoint discove
 
 See [adding and testing a provider](adding-providers.md) for the JSON template, file validation command and live build checks.
 
-See the [100 working verified providers](verified-providers.md) and the dated verification record, including complete tested JSON configurations. Fastly responded but failed parser validation and is excluded from that list.
+See the [initial 100-provider verification](verified-providers.md) and its dated configurations. Fastly subsequently passed after future-dated feed items were correctly deferred. See the [101-provider frozen inventory and remaining stable reviews](release-catalog.md).
 
 See [provider monitoring](ui.md) for browsing, monitoring switches, scope editing and status labels.
 

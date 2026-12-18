@@ -1,0 +1,30 @@
+{
+  "sourceRevision": "3dcf2f42d4d08eb9b406f671d5277615e0968fec",
+  "workflow": "https://github.com/statusrook/statusrook/actions/runs/50331465170",
+  "startedAt": "2026-12-18T15:52:39Z",
+  "completedAt": "2026-12-18T15:53:07Z",
+  "policyTests": {
+    "release": 10,
+    "qualification": 13
+  },
+  "scope": "Synthetic OCI indexes in a disposable loopback registry; public stable publication jobs skipped",
+  "result": {
+    "result": "passed",
+    "registry": "isolated-loopback",
+    "images": {
+      "app": "sha256:0d6e2586c1d8bb7797c3a1fdc0ce8027b30e25571be398f6bb5c842738490d88",
+      "collector": "sha256:7f89aab5eaaeb62daf118656b2b50ce75be7a011ee942524f5e61871d4acb4e0"
+    },
+    "version": "v0.0.0",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "anonymousPulls": 16,
+    "registryOnly": false,
+    "conflictingDigestRejected": true,
+    "interruptedAfterFirstTag": true,
+    "resumedWithoutRebuild": true,
+    "repeatedRunWroteNothing": true
+  }
+}
