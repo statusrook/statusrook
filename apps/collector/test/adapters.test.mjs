@@ -129,6 +129,15 @@ test('Instatus compact operational summary provides only a page signal', () => {
     assert.throws(() => parse(instatusSummary, { page: { ...page, status } }))
 })
 
+test('Zen Internet RSS uses a standalone Z for UTC and still requires a timezone', () => {
+  const parseDate = zone => feed('rss')(Buffer.from(
+    '<rss><channel><item><guid>fault</guid><pubDate>Fri, 18 Dec 2026 20:11:19' + zone +
+    '</pubDate></item></channel></rss>'), { 'content-type': 'text/xml' }, {}, new Date('2026-12-19T00:00:00Z'))
+  assert.equal(parseDate(' Z').incidents[0].reportedAt, '2026-12-18T20:11:19.000Z')
+  assert.deepEqual(parseDate(' Z'), parseDate(' +0000'))
+  for (const zone of ['', ' XYZ', ' Z extra']) assert.throws(() => parseDate(zone), /invalid-feed/)
+})
+
 test('RSS defers future publications and publishes them once due without permitting premature conditional hits', async () => {
   const { evaluate } = await import('../src/poll/result.mjs')
   const now = new Date('2026-12-17T12:00:00Z')
