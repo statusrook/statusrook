@@ -2,7 +2,7 @@
 
 The bundled installation runs the app, collector and PostgreSQL 17. One temporary container applies database migrations. Only the app binds a host port, on loopback. Use Docker Engine and Compose v2 with Linux AMD64 or ARM64 containers. A public pull needs no Docker Hub login, local build or website checkout. [Docker Hub rate limits](https://docs.docker.com/docker-hub/usage/pulls/) may apply.
 
-Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`, `init-secrets.mjs` and the environment example. Keep all four from the same build. The repository example pins **staging revision 7623627** for installation testing. That pair predates the new notification editor. Published candidate bundles substitute their own image digests. Do not deploy staging as a stable release. For release verification see the [workflow guide](../../.github/WORKFLOWS.md).
+Use a verified release bundle containing `docker-compose.yml`, `init-roles.sql`, `init-secrets.mjs` and the environment example. Keep the Compose file and initializer together from the same reviewed source or release bundle. The updated source uses Alpine PostgreSQL; the older staging bundle from the run below still contains Debian PostgreSQL and needs the migration procedure below before conversion. The repository example pins **staging revision 77db4e2** for installation testing, including the 101-provider browser and notification editor. The [publication run](https://github.com/statusrook/statusrook/actions/runs/50175462437) passed the exact image pair on native AMD64 and ARM64. Published candidate bundles substitute their own image digests. Do not deploy staging as a stable release. For release verification see the [workflow guide](../../.github/WORKFLOWS.md).
 
 ## Start a new bundled instance
 
@@ -28,9 +28,19 @@ docker compose --env-file .env ps -a
 3. Confirm that migrate exited with code 0 and the three other services are healthy. PostgreSQL uses the internal data network and the named `pgdata` volume at `/var/lib/postgresql/data`. The app and collector also have outbound access. Restrict outbound destinations with the [host egress policy](../security/README.md#outbound-policy).
 4. From a trusted terminal run `docker compose exec app node apps/app/src/cli/host.mjs setup-token`. Use the one-use token at the configured HTTPS origin. Sign in, confirm the zone, skip SMTP and choose a provider. The beta catalog contains 101 providers. Selecting one creates monitoring work using its bundled JSON configuration.
 
-The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the PostgreSQL image user (999) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
+The offline initializer uses DAC_OVERRIDE to access the private host directory on Linux and CHOWN to assign each file to its service. The initializer refuses to overwrite existing secrets. Passwords are independently generated and written with mode 0600 for the pinned Alpine PostgreSQL image user (70) or the runtime user (65532). Only the public SQL script needs mode 0644. For manual provisioning use the same file names, owners and encodings in [init-secrets.mjs](../../init-secrets.mjs). Preserve the password and matching URL for each role. The PostgreSQL entrypoint executes [init-roles.sql](../../init-roles.sql) only on first creation. Replacing a password file does not change an existing database login.
 
-Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External database support and the remaining operational procedures below are design targets.
+Back up the database with pg_dump and store the keyring and other configuration secrets separately. Never discard an existing volume to address a startup error. Inspect migration logs, verify mounted file ownership and restore the matching credentials. Use `DELIVERY_PAUSED=true` during recovery. Set both verified image digests together when upgrading. External PostgreSQL TLS, role isolation, upgrade and isolated restore have automated fixtures. Repeat recovery drills against your own backups before relying on them.
+
+### Patched Alpine PostgreSQL dependency
+
+The bundled PostgreSQL 17.12 dependency uses the [qualified StatusRook image](../security/database-dependencies.md) with Alpine's BusyBox 1.38.0-r13 fixes. Its PostgreSQL engine, libc, entrypoint, UID/GID 70 and data layout remain identical to the earlier Alpine pin. Existing Alpine PostgreSQL 17 installations can use the updated pinned image with the same volume and secrets after taking a normal backup. No SQL migration is introduced by this package remediation. Keep the previous configuration and backup available for recovery. Follow the separate restore procedure below when moving from a Debian-based database.
+
+### Existing Debian-based beta databases
+
+The bundled PostgreSQL 17 image now uses Alpine to remove vulnerable Debian libraries. Its PostgreSQL user is UID/GID 70. Do not mount an existing Debian-created database volume into this image or change existing secret ownership in place. Preserve the old Compose file, image and volume. Pause sends, stop app/collector writes, take an encrypted logical backup with the matching old client and restore into a new empty Alpine PostgreSQL 17 volume with the same role credentials. Recreate roles first, then restore with `pg_restore --exit-on-error --single-transaction`. Rebuilding indexes through logical restore also avoids carrying indexes across libc/locale implementations. Verify counts, roles, account access, history and keyring decryption before switching the app. Keep the previous volume for rollback. Never run both collectors against live traffic.
+
+Fresh installations use the updated initializer and need no conversion. Match the initializer, Compose file and password file owners from the same bundle. External PostgreSQL deployments retain their administrator-managed server and roles.
 
 ## Backups and recovery
 
@@ -62,7 +72,7 @@ Paste the returned token into **Set or reset a passphrase**. Tokens expire after
 node packages/db/src/develop.mjs exec app node apps/app/src/cli/host.mjs reset-admin ADMIN_UUID
 ```
 
-The development browser currently supports account setup, sign-in, basic status, settings and user management. Provider polling and a production Compose deployment are separate milestone work.
+The browser supports setup, sign-in, provider selection, monitoring scopes, incidents, reports, notifications and administration. Polling begins after a monitor is enabled. Development uses loopback HTTP. For LAN testing, use the bundled deployment behind an HTTPS proxy bound to the desired interfaces, set PUBLIC_URL to its exact reachable origin and keep PostgreSQL unpublished. A locally issued certificate needs explicit browser trust. Do not expose the development HTTP port on the LAN.
 
 ### Rehearse the restore offline
 

@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    image: statusrook/postgres:candidate-50350558101-1@sha256:2b038819f62e868e632646935a3aff93c3ee928b00ba66be946cd6fe0425e55e
     environment:
       POSTGRES_DB: statusrook
       POSTGRES_PASSWORD: fixture-only

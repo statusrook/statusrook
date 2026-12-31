@@ -9,7 +9,7 @@
 |upgrade|Migration interruption, recovery and historical snapshots|
 |performance|Scheduler fairness, resource limits and soak tests|
 
-Keep unit tests near the relevant source. Pull-request checks must not require external service accounts or contact live providers.
+Keep unit tests near the relevant source. Unit, integration and browser fixtures are deterministic and need no external service accounts. The separate live provider suite intentionally contacts public endpoints during builds and Application CI.
 
 ## Coverage, health and catalog verification
 
@@ -91,3 +91,25 @@ Run pnpm test:providers for deterministic verifier tests and pnpm test:providers
 ### API and retention (#63 and #64)
 
 Run `bash tests/integration/run.sh` with Docker and Python 3. The web and configured OIDC suites require successful coverage of every OpenAPI operation. They validate JSON input and output examples, error envelopes, required headers, role denials, secret-free retry, scoped cursors and conditional writes. The storage suite checks an interrupted sweep, replay reset, bounded backlog draining, restricted execution, history protection and migration from an earlier schema. Tests use disposable databases and synthetic credentials only.
+
+### Installed-instance smoke check (#89 and #92)
+
+Use `node tests/acceptance/installed.mjs` with Node 24, the locked dependencies and Playwright Chromium installed. This opt-in check targets a trusted test installation over HTTPS. Set STATUSROOK_TEST_CREDENTIALS to an owner-only JSON file outside the checkout containing `url`, `email` and `password` for its administrator. For a local CA, set STATUSROOK_TEST_CA to the root certificate path. The readiness request verifies that CA and hostname before the browser uses a temporary certificate exception. No system trust settings change.
+
+The check signs in and out, verifies secure cookies, cache controls, unauthenticated denial, CSRF denial and live SSE through the installed proxy, loads all 101 providers, searches Cloudflare, checks 320 and 1200 pixel layouts and opens the scope and destination editors. On a fresh instance it skips SMTP, enables a Cloudflare monitor, handles the onboarding redirect and checks pause/resume. It leaves that monitor enabled for manual review. Existing Cloudflare monitors are left untouched. Run only against test data.
+
+This check neither configures a destination nor sends an external alert. Complete the [human first-alert walkthrough](../docs/operations/support.md#fresh-tester-record-for-92) separately. Keep the credentials file and screenshots outside the checkout. Exceptions redact the supplied email and password, but treat all test logs as private until reviewed.
+
+### Bundled database dependency gate (#89)
+
+Run `python .github/ci/test_postgres.py` for negative classification cases, then `python .github/ci/postgres.py` with Docker, Buildx, Trivy and the hashed Python CI dependencies installed. It scans both architectures of the pinned database. OS findings and unassessed Go findings fail. Known Go-version matches pass only when a fresh pinned govulncheck binary-symbol analysis identifies no affected symbol for every matched advisory. It creates and removes inspection-only containers, never starts a database, and mounts only the public gosu binary into the analyzer. See [the assessment and limits](../docs/security/database-dependencies.md). Stable verification uses `--compose evidence/docker-compose.yml` after signature and file-hash verification.
+
+### Browser container checks
+
+Run `bash tests/e2e/run.sh --reporter=line` from the repository root for Chromium, or add `--browser=all --workers=3` for all three engines. The wrapper uses the pinned Playwright image, no network, read-only source/dependency mounts and temporary container output. Application checks, main runtime checks and beta acceptance use this same wrapper, so they do not depend on a browser download or runner browser cache. Native `pnpm test:e2e` remains available with locally installed Playwright browsers.
+
+### Request budgets and database scan platform selection
+
+Run `node --test apps/app/test/rate-limits.test.mjs` for expiry/capacity and pre-authentication peer denials. `bash tests/integration/run.sh` includes default 120-read/30-write windows with real sessions, a read token and concurrent requests. Bulk functional fixtures deliberately use higher internal actor budgets so endpoint coverage is separate from quota testing. Runtime startup does not accept those overrides from environment or HTTP.
+
+The database scanner resolves separate child digests before pulling AMD64 and ARM64. This works with Docker’s classic image store, which cannot attach two platform images to one immutable index reference. The Python tests reject missing, duplicate or invalid platform descriptors.

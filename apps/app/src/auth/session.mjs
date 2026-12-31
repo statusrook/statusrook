@@ -49,18 +49,26 @@ export async function authorize(pool, auth, config, request, permission, { write
 
 // Bounded per-process budgets, keyed on the direct connection by default.
 export function throttle({ limit, windowMs, capacity = 2048 }) {
+  for (const value of [limit, windowMs, capacity]) {
+    if (!Number.isSafeInteger(value) || value < 1) throw new Error('Invalid request budget')
+  }
   const reservations = new Map()
   return (key) => {
     const now = Date.now()
+    const reject = until => {
+      const error = new Problem(429, 'Try again later')
+      error.retryAfter = Math.max(1, Math.ceil((until - now) / 1000))
+      throw error
+    }
     const state = reservations.get(key)
     if (!state || now >= state.until) {
       if (reservations.size >= capacity) {
         for (const [entry, value] of reservations) if (now >= value.until) reservations.delete(entry)
-        if (reservations.size >= capacity && !reservations.has(key)) throw new Problem(429, 'Try again later')
+        if (reservations.size >= capacity && !reservations.has(key)) reject(now + windowMs)
       }
       reservations.set(key, { until: now + windowMs, count: 1 })
     } else if (state.count >= limit) {
-      throw new Problem(429, 'Try again later')
+      reject(state.until)
     } else {
       state.count++
     }

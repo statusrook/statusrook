@@ -57,7 +57,9 @@ export function feed(format) {
         if (cloud) check(entry.get('title')?.trim())
         const identity = (entry.get(atom ? 'id' : 'guid') || (redis ? entry.get('link') : null))?.trim()
         check(identity && identity.length <= 2048)
-        const date = entry.get(atom ? 'updated' : 'pubDate')?.trim()
+        const rawDate = entry.get(atom ? 'updated' : 'pubDate')?.trim()
+        // Zen Internet emits the RSS military zone Z (UTC) as a separate token.
+        const date = format === 'rss' ? rawDate?.replace(/ Z$/, ' +0000') : rawDate
         check(date && (atom || /(?:GMT|UTC|[+-]\d{4})$/i.test(date)))
         const reported = atom ? date : new Date(date).toISOString()
         const change = digest(['title', 'description', 'summary', 'content'].map((k) => entry.get(k)?.trim()))

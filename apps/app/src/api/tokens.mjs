@@ -19,7 +19,7 @@ const select =
   'SELECT id,prefix,scopes,expires_at AS "expiresAt" FROM app.api_token WHERE owner_id=$1 AND revoked_at IS NULL'
 const etag = (id) => '"' + id + '"'
 
-export async function bearer(pool, config, req, permission) {
+export async function bearer(pool, config, req, permission, reserve) {
   const match = /^Bearer (sr_[A-Za-z0-9_-]{43})$/i.exec(req.headers.authorization)
   if (!match || !config.origin.startsWith('https://')) throw new Problem(401, 'Invalid credentials')
   const scope = routes.get(req.routeOptions.url)
@@ -35,6 +35,7 @@ export async function bearer(pool, config, req, permission) {
     )
     if (!token) throw new Problem(401, 'Invalid credentials')
     if (!token.scopes.includes(scope)) throw new Problem(403, 'Permission denied')
+    reserve(token.owner_id)
     await db.query('UPDATE app.api_token SET last_used_at=clock_timestamp() WHERE id=$1', [token.id])
     await audit(db, token.owner_id, 'token.use', 'token', token.id, { scope }, req.id)
     return { id: token.owner_id, role: 'viewer', permissions: ['read'] }

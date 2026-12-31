@@ -23,7 +23,7 @@ export async function changes(pool, after, operate) {
   })
 }
 
-export function eventRoute(server, pool, origin, authenticate) {
+export function eventRoute(server, pool, origin, authenticate, reserve) {
   const streams = new Map()
   const shutdown = new AbortController()
   server.addHook('preClose', async () => shutdown.abort())
@@ -39,6 +39,7 @@ export function eventRoute(server, pool, origin, authenticate) {
     )
       throw invalid()
     const actor = await authenticate(req)
+    reserve(actor)
     const count = streams.get(actor.id) ?? 0
     if (count >= 3) {
       reply.header('Retry-After', '15')

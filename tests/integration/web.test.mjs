@@ -24,7 +24,7 @@ const run = promisify(execFile)
 test('the app shell and identity lifecycle use isolated PostgreSQL', { timeout: 60_000 }, async (t) => {
   const pool = connect('statusrook_app')
   const owner = connect('statusrook_owner')
-  const config = { origin, secret, ring:keyring({active:'web',keys:{web:randomBytes(32).toString('base64')}}),lookup:async()=> '93.184.216.34',development: false, pollFloor: 300, pauseDelivery: true }
+  const config = { requestLimits: { read: 10000, write: 10000 }, origin, secret, ring:keyring({active:'web',keys:{web:randomBytes(32).toString('base64')}}),lookup:async()=> '93.184.216.34',development: false, pollFloor: 300, pauseDelivery: true }
   const inspect = inspectContracts(t)
   let server = inspect(await buildServer(pool, config))
   const workspace = await mkdtemp(join(tmpdir(), 'statusrook-test-'))

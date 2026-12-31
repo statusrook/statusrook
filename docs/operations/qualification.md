@@ -11,7 +11,7 @@ bash tests/performance/run.sh hour > hour.jsonl
 bash tests/performance/run.sh day > day.jsonl
 ```
 
-Ten concurrent authenticated requests share a session. Each group reads all 250 monitors, then rests one second. Every 10.5 seconds one source alternates between impact and recovery through the incident reducer. One Chromium page measures time from commit acknowledgement to rendered state. The delivery worker calls an in-process webhook returning 204. Five-minute freshness updates simulate healthy sources. This excludes upstream polling, vendor delay, network delivery and the frozen catalog.
+Ten concurrent authenticated requests share a session. The load fixture explicitly raises its internal actor budgets to exercise the read path above a single production user’s quota; production defaults are verified separately by the quota tests. Each group reads all 250 monitors, then rests one second. Every 10.5 seconds one source alternates between impact and recovery through the incident reducer. One Chromium page measures time from commit acknowledgement to rendered state. The delivery worker calls an in-process webhook returning 204. Five-minute freshness updates simulate healthy sources. This excludes upstream polling, vendor delay, network delivery and the frozen catalog.
 
 Cumulative checkpoints start at one minute and continue hourly. Require successful exit and a final record at or beyond the selected duration. Check the first hour separately. Use nearest-rank p95 below 500 ms for API reads, 5,000 ms for the UI and 30,000 ms for the first attempt. Review p99, peak memory, database growth and queue age over time. Sampled queue age includes idle periods as zero. Time to first lease measures queued deliveries even between samples.
 
@@ -27,7 +27,23 @@ At 2026-12-17 03:41 UTC, revision `46e37cbda2d1bb6ffb33ddb2fc8b36c9c28d77a2`, ar
 |Queued before lease|6|54.6|54.6|54.6|
 |Oldest pending or leased delivery|57|0|58.5|58.5|
 
-Peak sampled Node RSS was 371 MiB for app and driver together, excluding Chromium and PostgreSQL. The database occupied 12,236,467 bytes. This small sample cannot establish sustained sizing. The day run was stopped early at maintainer request. This PR omits the 24-hour test. Neither duration has a passing result here. Keep #86 open for the one-hour measurement, retention evidence (#64), catalog freeze (#85) and reconciliation of the duration requirement.
+The preliminary run was stopped at maintainer request. Its short sample did not establish sustained sizing. The 24-hour test was waived. The replacement one-hour result follows.
+
+### Completed one-hour Mac baseline
+
+The run on source revision `77db4e2d589918e6acad65dc59ea9ec56db5a374` finished at **2026-12-17T23:46:27.675Z**, exited successfully and measured **3600 seconds**, with 250 simulated sources and ten readers. It used the original Debian PostgreSQL 17.12 image, capped at two CPUs and 1 GiB. The app/driver and Chromium ran natively on the shared Apple M1 Max host. [Host details and limits](mac-beta-qualification.md) and [raw checkpoints](evidence/mac-hour-2026-12-17.jsonl) accompany this record.
+
+|Measurement|Samples|p95 ms|p99 ms|Maximum ms|
+|---|---:|---:|---:|---:|
+|Dashboard API|33960|64.3|84.3|271.8|
+|Commit to UI|343|2873.2|3027.9|3055.8|
+|Commit to first attempt|343|4735.7|4992.9|5019.3|
+|Queued before lease|343|22.5|48.3|63.2|
+|Oldest pending or leased delivery|3396|0|0|52|
+
+Peak sampled Node RSS was **366 MiB**, including app and driver but excluding Chromium and PostgreSQL. Database size was **13,948,595 bytes**, growing by 1,589,248 bytes since the first-minute checkpoint. This establishes a measured Mac baseline, not validation of the proposed 2-vCPU/2-GiB reference host or production retention sizing. Simulated delivery excludes upstream and vendor latency.
+
+The maintainer waived the 24-hour test. Retention #64 passed separately. Catalog freeze #85 remains a separate stable gate. During this run the bundled database was patched to an Alpine base. Its independent [65-second regression](evidence/mac-alpine-smoke-2026-12-17.jsonl) passed the same latency targets. The hour result remains attributed to its original source/database baseline.
 
 ## Signed content and promotion (#87, #88)
 
@@ -76,11 +92,11 @@ The CI acceptance matrix tests each exact candidate pair on native AMD64 and ARM
 
 ## Browser and documentation review (#91, #92)
 
-On 2026-12-17 UTC, 27 tests passed with Playwright 1.63.0 in a network-isolated Linux container. Run `pnpm exec playwright install --with-deps chromium firefox webkit` followed by `pnpm exec playwright test tests/e2e --browser=all`. The nine journeys per engine cover the catalog at 320, 360 and 1200 CSS pixels, onboarding and stale data, incidents and maintenance, notification rules, reports and CSV, identity bindings and the README's synthetic alert with an empty catalog.
+On 2026-12-17 UTC, 51 tests passed with Playwright 1.63.0 in a network-isolated Linux container at revision `77db4e2`. Run `pnpm exec playwright install --with-deps chromium firefox webkit` followed by `pnpm exec playwright test tests/e2e --browser=all`. The 17 journeys per engine cover the catalog at 320, 360 and 1200 CSS pixels, onboarding and stale data, incidents and maintenance, notification rules, reports and CSV, identity bindings and the README's synthetic alert with an empty catalog.
 
 WCAG 2.1 AA review found that keyboard users had to traverse repeated navigation (2.4.1). The skip link now focuses the current workspace. Focus indicators use the system text color. Tests check the initial Tab and Enter sequence, visible focus, body and skip-link text at 4.5:1 or better and the focus outline at 3:1 or better in light and dark modes. These samples leave other control states, 200% zoom and assistive technology review open. Verify modal focus return, status announcements and errors with a screen reader on the candidate. Record browser, OS and any remaining barriers.
 
-The [first-alert exercise](support.md#fresh-tester-record-for-92) still requires an independent tester and an authorized receiving endpoint. Browser routes simulate API responses and delivery.
+The maintainer approved the requested [manual walkthrough](support.md#fresh-tester-record-for-92) on 2026-12-18 UTC. The [sign-off record](mac-beta-qualification.md#human-and-release-sign-off) distinguishes that reported acceptance from automated delivery fixtures. The standard browser routes simulate API responses and delivery. The additional [installed-instance check](../../tests/acceptance/installed.mjs) passed against the real Mac application, including fresh onboarding, all 101 providers and live authenticated writes. See [Mac qualification](mac-beta-qualification.md). It does not send external alerts.
 
 ## Public release confirmation (#93)
 
