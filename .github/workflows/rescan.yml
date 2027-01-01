@@ -13,27 +13,41 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash .github/ci/tools.sh check
-      - run: trivy fs --no-progress --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
+      - id: tools
+        run: bash .github/ci/tools.sh check
+      # Each scan below runs even if an earlier one fails, so one finding cannot hide another.
+      - name: Rescan source dependencies
+        run: trivy fs --no-progress --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         with:
           python-version: '3.12'
-      - run: python -m pip install --require-hashes -r .github/ci/requirements.txt
+      - id: python
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python -m pip install --require-hashes -r .github/ci/requirements.txt
       - name: Rescan the pinned bundled database on both architectures
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: python .github/ci/postgres.py
       - name: Scan available release indexes without registry credentials
-        if: github.repository == 'statusrook/statusrook' && github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' && github.repository == 'statusrook/statusrook' && github.ref == 'refs/heads/main' }}
         env:
           STAGING: ${{ vars.PUBLISH_STAGING }}
         run: |
           tags=()
           if [[ "$STAGING" == true ]]; then tags+=(stg); fi
           tags+=(beta latest)
+          failed=()
           for tag in "${tags[@]}"; do
             if [[ "$tag" == latest && -z "$(git ls-remote --tags https://github.com/statusrook/statusrook.git 'refs/tags/v*')" ]]; then continue; fi
             for service in app collector; do
               for platform in linux/amd64 linux/arm64; do
-                trivy image --no-progress --platform "$platform" --severity HIGH,CRITICAL --exit-code 1 "statusrook/$service:$tag"
+                if ! trivy image --no-progress --platform "$platform" --severity HIGH,CRITICAL --exit-code 1 "statusrook/$service:$tag"; then
+                  failed+=("statusrook/$service:$tag $platform")
+                fi
               done
             done
           done
+          if (( ${#failed[@]} )); then
+            printf '::error::Scan failed or found HIGH/CRITICAL vulnerabilities: %s\n' "${failed[@]}"
+            exit 1
+          fi
