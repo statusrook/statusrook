@@ -105,3 +105,35 @@ test('live checks retry transient connection failures within a bounded budget an
   assert.equal(denied.result, 'http-429')
   assert.equal(calls, 1)
 })
+
+test('live checks retry gateway errors, keep persistent outages blocking and never retry ahead of Retry-After', async () => {
+  const item = { ...provider, sources: [{ ...provider.sources[0], requestsPerHour: 4 }] }
+  const probe = async (transport, source = item) => {
+    let calls = 0
+    const [result] = await probeProvider(source, { retryTransport: true, delay: async ms => assert.equal(ms, 5000),
+      transport: async () => transport(++calls) })
+    assert.equal(result.attempts, calls)
+    return result
+  }
+  for (const status of [502, 503, 504]) {
+    const recovered = await probe(call => call === 1 ? response({}, status) : response(snapshot))
+    assert.equal(recovered.result, 'valid')
+    assert.equal(recovered.httpStatus, 200)
+    assert.equal(recovered.attempts, 2)
+    const persistent = await probe(() => response({}, status))
+    assert.equal(persistent.result, 'http-' + status)
+    assert.equal(persistent.attempts, 3)
+    const deferred = await probe(() => response({}, status, { 'retry-after': '60' }))
+    assert.equal(deferred.result, 'http-' + status)
+    assert.equal(deferred.attempts, 1)
+  }
+  for (const status of [403, 404, 500]) assert.equal((await probe(() => response({}, status))).attempts, 1)
+  const budgeted = await probe(() => response({}, 502), { ...item, sources: [{ ...item.sources[0], requestsPerHour: 2 }] })
+  assert.equal(budgeted.attempts, 2)
+  const dropped = await probe(call => {
+    if (call === 1) return response({}, 502)
+    throw Object.assign(Error('certificate'), { code: 'CERT_HAS_EXPIRED' })
+  })
+  assert.equal(dropped.result, 'transport-error')
+  assert.equal(dropped.httpStatus, undefined)
+})
