@@ -7,7 +7,7 @@ All workflow definitions live in [workflows](workflows). Actions use full commit
 |Entry point|What runs|
 |---|---|
 |[Application](workflows/ci.yml) on PRs, pushes to stg and main, or manual dispatch|Read-only dependency, workflow, secret, license, provider, API, Compose and release policy checks. Runs workspace lint, type checking and tests as packages add them.|
-|[Security rescan](workflows/rescan.yml) weekly or manually|Check source and dependencies again. Once publishing is active, rescan both platform images for each channel. Never mutate a tag.|
+|[Security rescan](workflows/rescan.yml) weekly or manually|Check source and dependencies again. Once publishing is active, rescan both platform images for each channel. A failed image does not stop the scans of the others, and any failure fails the run. Never mutate a tag.|
 |[Promote stable](workflows/stable.yml) manually from main|Verify signed successful main beta evidence, rescan and promote the tested pair. No build step.|
 
 Use the GitHub check **Application checks** on pull requests to both branches. A solo maintainer can merge their own PR when checks and review conversations are clear. Keep stg current with main. Tagged releases are immutable. Maintain version history by releasing corrections under new versions.

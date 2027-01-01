@@ -16,7 +16,7 @@ export async function loadProvider(file) {
   return definition(bytes, basename(dirname(path)) + '/' + basename(path))
 }
 
-// Use production HTTP limits and parsing. CI can retry transient connections within a three-attempt budget.
+// Use production HTTP limits and parsing. CI can retry transient connection and gateway failures within a three-attempt budget.
 export async function probeProvider(provider, { transport = request, now = () => new Date(), retryTransport = false, delay = sleep } = {}) {
   const results = []
   const hosts = new Set()
@@ -38,6 +38,7 @@ export async function probeProvider(provider, { transport = request, now = () =>
     do {
       attempts++
       delete result.transportCode
+      delete result.httpStatus
       const signal = AbortSignal.timeout(20000)
       try {
         const job = { source, horizon: source.staleAfterSeconds, id: provider.id + '/' + source.key,
@@ -64,7 +65,9 @@ export async function probeProvider(provider, { transport = request, now = () =>
         result.result = ['unsafe-body', 'redirect', 'wire-limit', 'decoded-limit', 'truncated'].includes(error.message)
           ? error.message : 'transport-error'
       }
-      const retryable = result.result === 'transport-error' && result.transportCode
+      // Never retry sooner than an upstream asked. A Retry-After response stays a failure.
+      const unavailable = ['http-502', 'http-503', 'http-504'].includes(result.result) && !result.retryAfter
+      const retryable = unavailable || (result.result === 'transport-error' && result.transportCode)
       if (!retryTransport || !retryable || attempts >= Math.min(3, source.requestsPerHour) || source.requestsPerHour < 2) break
       await delay(5000)
     } while (true)
